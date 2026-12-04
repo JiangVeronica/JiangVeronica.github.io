@@ -78,6 +78,10 @@ textarea.i{min-height:76px;resize:vertical}
 .br.mo .bl,.br.mo .bv{color:#9aa899}
 .br.mo .bo i{background:#c6d5c2}
 .blk.ip .br .bl{width:106px;font-size:12px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+.mt2{font-size:12px;color:#8a7a4e;margin-top:2px;font-variant-numeric:tabular-nums}
+.mt2.over{color:#b3776a}
+.ochips{display:flex;gap:7px;padding:10px 0 0;flex-wrap:wrap}
+.ochips .chip{font-size:12px;padding:5px 12px}
 #t{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(14px);background:#3d4f39;color:#fff;padding:11px 20px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:86vw;text-align:center;line-height:1.5}
 #t.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #vw{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:80;display:none;align-items:center;justify-content:center}
@@ -119,6 +123,7 @@ textarea.i{min-height:76px;resize:vertical}
 <div class='sh' id='od'>
   <div class='shh'><button class='lk' id='odBack'>返回</button><b id='odTitle'>订单</b><button class='tb' id='odNew'>＋ 新建</button></div>
   <div class='shb'>
+    <div class='ochips' id='ochips'><button class='chip on' data-f=''>全部</button><button class='chip' data-f='在途'>在途</button><button class='chip' data-f='已到货'>已到货</button></div>
     <div id='olist'></div>
     <div id='oform' style='display:none'>
       <div class='fd'><span class='lb'>下单日期</span><input class='i' id='oDate' type='date'></div>
@@ -130,6 +135,7 @@ textarea.i{min-height:76px;resize:vertical}
       <div class='fd'><span class='lb'>其他费用 ¥</span><input class='i' id='oOther' type='number' inputmode='decimal' placeholder='0'></div>
       <div class='r2'><div class='fd'><span class='lb'>来源</span><input class='i' id='oSrc' placeholder='自购 / 代购 / 拼团'></div>
         <div class='fd'><span class='lb'>状态</span><select class='i' id='oState'><option>已到货</option><option>未发货</option><option>在途</option><option>已取消</option></select></div></div>
+      <div class='fd'><span class='lb'>预计到货（可不填）</span><input class='i' id='oEta' type='date'></div>
       <div class='fd'><span class='lb'>备注</span><textarea class='i' id='oRemark' placeholder='可不填'></textarea></div>
       <div class='fd'><div class='hn' id='oSum'>合计 —</div></div>
       <div class='fd' id='oDelBox' style='display:none'><button class='btn dg' id='oDel'>删除这张订单</button></div>
@@ -247,6 +253,13 @@ $('chips').addEventListener('click',function(e){
 });
 
 var cur=null,curBlob=null,curDel=false;
+function edSnapshot(){
+  return [$('fName'),$('fIp'),$('fCat'),$('fSeries'),$('fQty'),$('fPrice'),$('fDate'),
+          $('fLoc'),$('fCh'),$('fSrc'),$('fStatus'),$('fRemark')]
+    .map(function(e){return e.value}).join('\u0001');
+}
+function edDirty(){return edSnapshot()!==edSnap||!!curBlob||curDel}
+var edSnap='';
 function openEd(it){
   cur=it?JSON.parse(JSON.stringify(it)):{id:0,quantity:1,status:'未拆',source_type:'自购',buy_date:today()};
   curBlob=null;curDel=false;
@@ -266,6 +279,7 @@ function openEd(it){
   $('edDelBox').style.display=it?'block':'none';
   buildDl();
   refreshPd();
+  edSnap=edSnapshot();
   $('ed').classList.add('on');
 }
 function buildDl(){
@@ -317,7 +331,10 @@ function compress(file){
     img.src=url;
   });
 }
-$('edCancel').addEventListener('click',function(){$('ed').classList.remove('on')});
+$('edCancel').addEventListener('click',function(){
+  if(edDirty()&&!confirm('有内容还没保存，确定放弃？'))return;
+  $('ed').classList.remove('on');
+});
 $('edSave').addEventListener('click',saveEd);
 function saveEd(){
   var nm=$('fName').value.trim();
@@ -367,8 +384,12 @@ $('bSet').addEventListener('click',openSet);
 $('stBack').addEventListener('click',function(){$('st').classList.remove('on')});
 $('bOrders').addEventListener('click',function(){$('od').classList.add('on');renderOrders()});
 $('odBack').addEventListener('click',function(){
-  if($('oform').style.display!=='none'){closeOrd()}
-  else{$('od').classList.remove('on');render()}
+  if($('oform').style.display!=='none'){
+    if(ordSnapshot()!==oSnap&&!confirm('有内容还没保存，确定放弃？'))return;
+    closeOrd();
+  }else{
+    $('od').classList.remove('on');render();
+  }
 });
 
 function renderSetInfo(){
@@ -392,15 +413,38 @@ function newOid(){
     +String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
 }
 function renderOrders(){
-  var a=S.orders.slice().sort(function(x,y){return String(y.order_date||'').localeCompare(String(x.order_date||''))});
-  if(!a.length){$('olist').innerHTML='<div class="empty">还没有订单。<br>点右上角「＋ 新建」记一张。</div>';return}
+  var a=S.orders.slice();
+  if(oSF)a=a.filter(function(o){return (o.order_state||'')===oSF});
+  a.sort(function(x,y){return String(y.order_date||'').localeCompare(String(x.order_date||''))});
+  if(!a.length){
+    $('olist').innerHTML='<div class="empty">'+(oSF?('没有「'+esc(oSF)+'」的订单。'):'还没有订单。<br>点右上角「＋ 新建」记一张。')+'</div>';
+    return;
+  }
   $('olist').innerHTML=a.map(function(o){
+    var autoId=/^M\d{14}$/.test(o.order_id||'');
+    var title=autoId?(o.order_ip||o.order_id||'—'):(o.order_id||o.order_ip||'—');
+    var sub=[];
+    if(!autoId&&o.order_ip&&o.order_ip!==title)sub.push(o.order_ip);
+    if(o.order_date)sub.push(o.order_date);
+    sub.push('¥'+fmt(ordSum(o)));
+    if(o.order_state)sub.push(o.order_state);
+    var eta='';
+    if(o.eta){
+      var over=(o.eta<today());
+      eta='<div class="mt2'+(over?' over':'')+'">'+(over?'预计到货已过 · ':'预计到货 · ')+esc(o.eta)+'</div>';
+    }
     return '<div class="card" data-oid="'+esc(o.order_id)+'"><div class="tx"><div class="nm">'
-      +esc(o.order_ip||o.order_id)+'</div><div class="mt">'
-      +esc(o.order_date||'')+' · ¥'+fmt(ordSum(o))+' · '+esc(o.order_source||'—')
-      +' · '+esc(o.order_state||'')+'</div></div></div>';
+      +esc(title)+'</div><div class="mt">'+esc(sub.join(' · '))+'</div>'+eta+'</div></div>';
   }).join('');
 }
+$('ochips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip');if(!b)return;
+  oSF=b.getAttribute('data-f');
+  [].forEach.call(this.querySelectorAll('.chip'),function(c){
+    c.classList.toggle('on',c.getAttribute('data-f')===oSF);
+  });
+  renderOrders();
+});
 
 var ocur=null;
 function numOf(id){var v=$(id).value;return v===''?null:(parseFloat(v)||0)}
@@ -411,6 +455,12 @@ function updSum(){
   var cur=$('oCur').value;
   $('oSum').textContent='合计 ¥'+fmt(s)+(cur!=='CNY'?'（汇率 '+($('oRate').value||'1')+'）':'');
 }
+function ordSnapshot(){
+  return [$('oDate'),$('oIp'),$('oCur'),$('oTotal'),$('oRate'),$('oFreight'),
+          $('oOther'),$('oSrc'),$('oState'),$('oEta'),$('oRemark')]
+    .map(function(e){return e.value}).join('\u0001');
+}
+var oSnap='',oSF='';
 function openOrd(o){
   ocur=o?Object.assign({},o):{};
   $('odTitle').textContent=o?'编辑订单':'新建订单';
@@ -422,7 +472,12 @@ function openOrd(o){
   $('oFreight').value=o&&o.intl_freight_cny!=null?o.intl_freight_cny:'';
   $('oOther').value=o&&o.other_fee_cny!=null?o.other_fee_cny:'';
   $('oSrc').value=o?(o.order_source||''):'';
-  $('oState').value=(o&&o.order_state)||'已到货';
+  var sv=(o&&o.order_state)||'已到货',sel=$('oState');
+  if(![].some.call(sel.options,function(x){return x.value===sv})){
+    var op=document.createElement('option');op.value=sv;op.textContent=sv;sel.appendChild(op);
+  }
+  sel.value=sv;
+  $('oEta').value=o?(o.eta||''):'';
   $('oRemark').value=o?(o.order_remark||''):'';
   $('oDelBox').style.display=(o&&o.order_id)?'':'none';
   updSum();
@@ -430,6 +485,7 @@ function openOrd(o){
   $('oform').style.display='';
   $('odNew').style.display='none';
   $('odTitle').textContent=o?'编辑订单':'新建订单';
+  oSnap=ordSnapshot();
 }
 function closeOrd(){
   $('oform').style.display='none';
@@ -451,6 +507,7 @@ function saveOrd(){
   o.order_source=$('oSrc').value.trim();
   o.order_state=$('oState').value;
   o.order_remark=$('oRemark').value.trim();
+  o.eta=$('oEta').value||null;
   o.updated_at=(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')})();
   putM('orders',[o]).then(function(){
     var i=S.orders.findIndex(function(x){return x.order_id===o.order_id});
