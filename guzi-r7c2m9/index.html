@@ -67,6 +67,17 @@ textarea.i{min-height:76px;resize:vertical}
 .blk{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-top:12px}
 .blk h3{font-size:14px;margin:0 0 8px;color:var(--at)}
 .blk p{font-size:13px;color:var(--mu);margin:0 0 10px;line-height:1.7}
+.kv{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;font-size:14px;border-bottom:1px dashed var(--sf)}
+.kv:last-of-type{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums;font-size:15px;color:var(--at)}
+.br{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.br .bl{width:86px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu)}
+.br .bo{flex:1;height:7px;background:var(--sf);border-radius:4px;overflow:hidden}
+.br .bo i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.br .bv{width:84px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.br.mo .bl,.br.mo .bv{color:#9aa899}
+.br.mo .bo i{background:#c6d5c2}
+.blk.ip .br .bl{width:106px;font-size:12px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 #t{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(14px);background:#3d4f39;color:#fff;padding:11px 20px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:86vw;text-align:center;line-height:1.5}
 #t.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #vw{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:80;display:none;align-items:center;justify-content:center}
@@ -76,7 +87,7 @@ textarea.i{min-height:76px;resize:vertical}
 </head>
 <body>
 <div class='hd'>
-  <div class='h1'><span class='ttl'>谷子本</span><span class='hp'><button class='tb' id='bOrders'>订单</button><button class='tb' id='bSet'>设置</button></span></div>
+  <div class='h1'><span class='ttl'>谷子本</span><span class='hp'><button class='tb' id='bStat'>统计</button><button class='tb' id='bOrders'>订单</button><button class='tb' id='bSet'>设置</button></span></div>
   <div class='stat' id='stat'>载入中…</div>
   <div class='sr'><input id='q' type='search' placeholder='搜品名、IP、系列、位置、备注' autocomplete='off' autocorrect='off'></div>
 </div>
@@ -106,8 +117,30 @@ textarea.i{min-height:76px;resize:vertical}
 </div>
 
 <div class='sh' id='od'>
-  <div class='shh'><button class='lk' id='odBack'>返回</button><b>订单（只读）</b><span style='width:40px'></span></div>
-  <div class='shb' id='olist'></div>
+  <div class='shh'><button class='lk' id='odBack'>返回</button><b id='odTitle'>订单</b><button class='tb' id='odNew'>＋ 新建</button></div>
+  <div class='shb'>
+    <div id='olist'></div>
+    <div id='oform' style='display:none'>
+      <div class='fd'><span class='lb'>下单日期</span><input class='i' id='oDate' type='date'></div>
+      <div class='fd'><span class='lb'>订单 IP / 店铺</span><input class='i' id='oIp' placeholder='如 如鸢官方 / 闲鱼某店'></div>
+      <div class='r2'><div class='fd'><span class='lb'>币种</span><select class='i' id='oCur'><option>CNY</option><option>JPY</option><option>USD</option></select></div>
+        <div class='fd'><span class='lb'>订单金额（外币）</span><input class='i' id='oTotal' type='number' inputmode='decimal' placeholder='0.00'></div></div>
+      <div class='r2'><div class='fd'><span class='lb'>汇率</span><input class='i' id='oRate' type='number' inputmode='decimal' placeholder='1'></div>
+        <div class='fd'><span class='lb'>国际运费 ¥</span><input class='i' id='oFreight' type='number' inputmode='decimal' placeholder='0'></div></div>
+      <div class='fd'><span class='lb'>其他费用 ¥</span><input class='i' id='oOther' type='number' inputmode='decimal' placeholder='0'></div>
+      <div class='r2'><div class='fd'><span class='lb'>来源</span><input class='i' id='oSrc' placeholder='自购 / 代购 / 拼团'></div>
+        <div class='fd'><span class='lb'>状态</span><select class='i' id='oState'><option>已到货</option><option>未发货</option><option>在途</option><option>已取消</option></select></div></div>
+      <div class='fd'><span class='lb'>备注</span><textarea class='i' id='oRemark' placeholder='可不填'></textarea></div>
+      <div class='fd'><div class='hn' id='oSum'>合计 —</div></div>
+      <div class='fd' id='oDelBox' style='display:none'><button class='btn dg' id='oDel'>删除这张订单</button></div>
+      <div class='fd'><button class='btn pri' id='oSave'>保存订单</button></div>
+    </div>
+  </div>
+</div>
+
+<div class='sh' id='sp'>
+  <div class='shh'><button class='lk' id='spBack'>返回</button><b>统计</b><span style='width:40px'></span></div>
+  <div class='shb' id='spBody'></div>
 </div>
 
 <div class='sh' id='st'>
@@ -333,7 +366,10 @@ function openSet(){renderSetInfo();$('st').classList.add('on')}
 $('bSet').addEventListener('click',openSet);
 $('stBack').addEventListener('click',function(){$('st').classList.remove('on')});
 $('bOrders').addEventListener('click',function(){$('od').classList.add('on');renderOrders()});
-$('odBack').addEventListener('click',function(){$('od').classList.remove('on')});
+$('odBack').addEventListener('click',function(){
+  if($('oform').style.display!=='none'){closeOrd()}
+  else{$('od').classList.remove('on');render()}
+});
 
 function renderSetInfo(){
   if(navigator.storage&&navigator.storage.estimate){
@@ -345,13 +381,166 @@ function renderSetInfo(){
   }else{$('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单'}
 }
 
+function ordSum(o){
+  var rate=parseFloat(o.exchange_rate);if(!rate)rate=1;
+  return (parseFloat(o.foreign_order_total)||0)*rate
+    +(parseFloat(o.intl_freight_cny)||0)+(parseFloat(o.other_fee_cny)||0);
+}
+function newOid(){
+  var d=new Date();
+  return 'M'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')
+    +String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
+}
 function renderOrders(){
   var a=S.orders.slice().sort(function(x,y){return String(y.order_date||'').localeCompare(String(x.order_date||''))});
-  if(!a.length){$('olist').innerHTML='<div class="empty">还没有订单。<br>手机上不建订单，电脑上建好再导入。</div>';return}
+  if(!a.length){$('olist').innerHTML='<div class="empty">还没有订单。<br>点右上角「＋ 新建」记一张。</div>';return}
   $('olist').innerHTML=a.map(function(o){
-    return '<div class="card"><div class="tx"><div class="nm">'+esc(o.order_id)+'</div><div class="mt">'+esc(o.order_date||'')+' · '+esc(o.order_source||'')+' · '+esc(o.currency||'CNY')+' '+fmt(o.foreign_order_total||0)+' · '+esc(o.order_state||'')+'</div></div></div>';
+    return '<div class="card" data-oid="'+esc(o.order_id)+'"><div class="tx"><div class="nm">'
+      +esc(o.order_ip||o.order_id)+'</div><div class="mt">'
+      +esc(o.order_date||'')+' · ¥'+fmt(ordSum(o))+' · '+esc(o.order_source||'—')
+      +' · '+esc(o.order_state||'')+'</div></div></div>';
   }).join('');
 }
+
+var ocur=null;
+function numOf(id){var v=$(id).value;return v===''?null:(parseFloat(v)||0)}
+function updSum(){
+  var rate=parseFloat($('oRate').value)||1;
+  var s=(parseFloat($('oTotal').value)||0)*rate
+    +(parseFloat($('oFreight').value)||0)+(parseFloat($('oOther').value)||0);
+  var cur=$('oCur').value;
+  $('oSum').textContent='合计 ¥'+fmt(s)+(cur!=='CNY'?'（汇率 '+($('oRate').value||'1')+'）':'');
+}
+function openOrd(o){
+  ocur=o?Object.assign({},o):{};
+  $('odTitle').textContent=o?'编辑订单':'新建订单';
+  $('oDate').value=o?(o.order_date||''):today();
+  $('oIp').value=o?(o.order_ip||''):'';
+  $('oCur').value=(o&&o.currency)||'CNY';
+  $('oTotal').value=o&&o.foreign_order_total!=null?o.foreign_order_total:'';
+  $('oRate').value=o&&o.exchange_rate!=null?o.exchange_rate:'';
+  $('oFreight').value=o&&o.intl_freight_cny!=null?o.intl_freight_cny:'';
+  $('oOther').value=o&&o.other_fee_cny!=null?o.other_fee_cny:'';
+  $('oSrc').value=o?(o.order_source||''):'';
+  $('oState').value=(o&&o.order_state)||'已到货';
+  $('oRemark').value=o?(o.order_remark||''):'';
+  $('oDelBox').style.display=(o&&o.order_id)?'':'none';
+  updSum();
+  $('olist').style.display='none';
+  $('oform').style.display='';
+  $('odNew').style.display='none';
+  $('odTitle').textContent=o?'编辑订单':'新建订单';
+}
+function closeOrd(){
+  $('oform').style.display='none';
+  $('olist').style.display='';
+  $('odNew').style.display='';
+  $('odTitle').textContent='订单';
+  renderOrders();
+}
+function saveOrd(){
+  var o=Object.assign({},ocur);
+  o.order_id=ocur.order_id||newOid();
+  o.order_date=$('oDate').value||today();
+  o.order_ip=$('oIp').value.trim();
+  o.currency=$('oCur').value;
+  o.foreign_order_total=numOf('oTotal');
+  o.exchange_rate=numOf('oRate');
+  o.intl_freight_cny=numOf('oFreight');
+  o.other_fee_cny=numOf('oOther');
+  o.order_source=$('oSrc').value.trim();
+  o.order_state=$('oState').value;
+  o.order_remark=$('oRemark').value.trim();
+  o.updated_at=(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')})();
+  putM('orders',[o]).then(function(){
+    var i=S.orders.findIndex(function(x){return x.order_id===o.order_id});
+    if(i>=0)S.orders[i]=o;else S.orders.push(o);
+    toast('订单已保存');
+    closeOrd();
+  }).catch(function(e){toast('保存失败：'+(e.message||e))});
+}
+['oTotal','oRate','oFreight','oOther','oCur'].forEach(function(id){
+  var el=$(id);if(el)el.addEventListener('input',updSum);
+});
+$('oCur').addEventListener('change',function(){
+  if(this.value==='CNY'&&!$('oRate').value)$('oRate').value='1';
+  updSum();
+});
+$('oSave').addEventListener('click',saveOrd);
+$('odNew').addEventListener('click',function(){openOrd(null)});
+$('oDel').addEventListener('click',function(){
+  if(!ocur||!ocur.order_id)return;
+  if(!confirm('删除这张订单？删了就找不回来了'))return;
+  var oid=ocur.order_id;
+  delK('orders',oid).then(function(){
+    S.orders=S.orders.filter(function(x){return x.order_id!==oid});
+    toast('订单已删除');
+    closeOrd();
+  }).catch(function(e){toast('删除失败：'+(e.message||e))});
+});
+$('olist').addEventListener('click',function(e){
+  var c=e.target.closest('.card');if(!c)return;
+  var oid=c.getAttribute('data-oid');
+  var o=S.orders.filter(function(x){return x.order_id===oid})[0];
+  if(o)openOrd(o);
+});
+
+function bars(obj,unit,mode,limit){
+  var ks=Object.keys(obj);
+  if(mode==='key'){
+    ks.sort(function(a,b){
+      if(a==='未填')return 1;if(b==='未填')return -1;
+      return b.localeCompare(a);
+    });
+  }else{
+    ks.sort(function(a,b){return obj[b]-obj[a]});
+  }
+  var cut=limit||6,rest=0,restN=0;
+  if(ks.length>cut){
+    ks.slice(cut).forEach(function(k){rest+=obj[k];restN++});
+    ks=ks.slice(0,cut);
+  }
+  if(!ks.length)return '<div class="hn">没有数据</div>';
+  var mx=Math.max.apply(null,ks.map(function(k){return Math.abs(obj[k])}))||1;
+  var out=ks.map(function(k){
+    var pct=Math.max(3,Math.round(Math.abs(obj[k])/mx*100));
+    var v=unit==='money'?'¥'+fmt(obj[k]):(obj[k]+' 件');
+    return '<div class="br"><span class="bl">'+esc(k)+'</span><span class="bo"><i style="width:'+pct+'%"></i></span><span class="bv">'+v+'</span></div>';
+  }).join('');
+  if(restN){
+    var pct2=Math.max(3,Math.round(Math.abs(rest)/mx*100));
+    var v2=unit==='money'?'¥'+fmt(rest):(rest+' 件');
+    out+='<div class="br mo"><span class="bl">其余 '+restN+' 项</span><span class="bo"><i style="width:'+pct2+'%"></i></span><span class="bv">'+v2+'</span></div>';
+  }
+  return out;
+}
+function renderStat(){
+  var cnt=0,gsum=0,free=0,bySt={},byCat={},byIp={},byMonth={};
+  S.items.forEach(function(it){
+    var q=+it.quantity||1,p=+it.price||0,v=p*q;
+    cnt+=q;gsum+=v;if(!p)free+=q;
+    var st=it.status||'未填';bySt[st]=(bySt[st]||0)+q;
+    var c=it.category||'未分类';byCat[c]=(byCat[c]||0)+q;
+    var ip=it.ip_name||'未填';byIp[ip]=(byIp[ip]||0)+q;
+    var m=(it.buy_date||'').slice(0,7)||'未填';byMonth[m]=(byMonth[m]||0)+v;
+  });
+  var osum=0;S.orders.forEach(function(o){osum+=ordSum(o)});
+  var h='';
+  h+='<div class="blk"><h3>总览</h3>'
+    +'<div class="kv"><span>谷子件数</span><b>'+cnt+' 件</b></div>'
+    +'<div class="kv"><span>谷子金额合计</span><b>¥'+fmt(gsum)+'</b></div>'
+    +'<div class="kv"><span>订单合计（折人民币）</span><b>¥'+fmt(osum)+'</b></div>'
+    +'<div class="kv"><span>订单 / 付款记录</span><b>'+S.orders.length+' 张 / '+S.pays.length+' 笔</b></div>'
+    +'<div class="hn">两个金额口径不同，对不上是正常的：谷子合计＝每条填的单价×数量；订单合计＝外币金额×汇率＋国际运费＋其他费用。整单赠送、只记订单没绑谷子、只记谷子没建订单，都会让两者有差。</div></div>';
+  h+='<div class="blk"><h3>状态分布</h3>'+bars(bySt,'qty')+'</div>';
+  h+='<div class="blk"><h3>分类</h3>'+bars(byCat,'qty','',8)+'</div>';
+  h+='<div class="blk ip"><h3>IP</h3>'+bars(byIp,'qty','',6)+'</div>';
+  h+='<div class="blk"><h3>按月支出（近 12 个月）</h3>'+bars(byMonth,'money','key',12)+'</div>';
+  if(free)h+='<div class="hn">其中 '+free+' 件没填单价（赠品或还没记），不计入金额。</div>';
+  $('spBody').innerHTML=h;
+}
+$('bStat').addEventListener('click',function(){$('sp').classList.add('on');renderStat()});
+$('spBack').addEventListener('click',function(){$('sp').classList.remove('on')});
 
 var SQLP=null;
 function loadJs(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=function(){ok()};s.onerror=function(){no(new Error('加载不了 '+src))};document.head.appendChild(s)})}
