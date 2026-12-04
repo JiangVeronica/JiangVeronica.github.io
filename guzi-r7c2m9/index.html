@@ -87,7 +87,11 @@ textarea.i{min-height:76px;resize:vertical}
 <div class='sh' id='ed'>
   <div class='shh'><button class='lk' id='edCancel'>取消</button><b id='edTitle'>记一条</b><button class='lk b' id='edSave'>保存</button></div>
   <div class='shb'>
-    <div class='fd'><span class='lb'>图片</span><div class='pk' id='pd'>点这里拍照或从相册选</div><div class='hn'>会自动压到长边 1200、约 150KB 以内，不占手机空间</div><input type='file' id='pf' accept='image/*' style='display:none'></div>
+    <div class='fd'><span class='lb'>图片</span><div class='pk' id='pd'>还没有图片</div>
+      <div class='r2' style='margin-top:8px'><div><button class='btn sm' id='bCam'>拍照</button></div><div><button class='btn sm' id='bPick'>从相册选</button></div></div>
+      <div class='hn'>会自动压到长边 1200、约 150KB 以内，不占手机空间</div>
+      <input type='file' id='pf' accept='image/*' style='display:none'>
+      <input type='file' id='pc' accept='image/*' capture='environment' style='display:none'></div>
     <div class='fd'><span class='lb'>品名 *</span><input class='i' id='fName' placeholder='例如：刘辩 亚克力立牌'></div>
     <div class='r2'><div class='fd'><span class='lb'>IP *</span><input class='i' id='fIp' placeholder='如 如鸢' list='dlIp'></div><div class='fd'><span class='lb'>分类</span><input class='i' id='fCat' placeholder='立牌 / 吧唧' list='dlCat'></div></div>
     <div class='fd'><span class='lb'>系列</span><input class='i' id='fSeries' placeholder='如 2024 周年庆'></div>
@@ -171,7 +175,7 @@ function render(){
   var tn=0,tm=0;
   S.items.forEach(function(it){var q=parseInt(it.quantity,10)||0;tn+=q;tm+=(parseFloat(it.price)||0)*q});
   var arr=sortItems(filt());
-  $('stat').textContent=tn+' 件 · ¥'+fmt(tm)+(S.q||S.st?('　篩出 '+arr.length+' 条'):'');
+  $('stat').textContent=tn+' 件 · ¥'+fmt(tm)+(S.q||S.st?('　筛出 '+arr.length+' 条'):'');
   var L=$('list');
   if(!S.items.length){
     L.innerHTML='<div class="empty">还没有数据。<br>去「设置」里导入电脑上的<br>guzi_collection_v5.db，就能接着用。<div style="margin-top:18px"><button class="btn" id="goSet2">去导入</button></div></div>';
@@ -241,20 +245,24 @@ function buildDl(){
 function refreshPd(){
   var box=$('pd');
   if(curBlob){box.innerHTML='<img src="'+URL.createObjectURL(curBlob)+'" alt="">';return}
-  if(curDel||!cur.id){box.textContent='点这里拍照或从相册选';return}
+  if(curDel||!cur.id){box.textContent='还没有图片';return}
   getImg('g:'+cur.id).then(function(b){
     if(!b){box.textContent='这条记录没有图片';return}
     box.innerHTML='<img src="'+URL.createObjectURL(b)+'" alt="">';
   });
 }
 $('pd').addEventListener('click',function(){$('pf').click()});
-$('pf').addEventListener('change',function(){
-  var f=this.files&&this.files[0];this.value='';
+$('bPick').addEventListener('click',function(){$('pf').click()});
+$('bCam').addEventListener('click',function(){$('pc').click()});
+function onPhoto(ev){
+  var f=ev.target.files&&ev.target.files[0];ev.target.value='';
   if(!f)return;
   toast('正在压缩…');
   compress(f).then(function(b){curBlob=b;curDel=false;refreshPd();toast('图片就绪 '+Math.round(b.size/1024)+'KB')})
     .catch(function(e){toast('这张图读不了：'+(e.message||e))});
-});
+}
+$('pf').addEventListener('change',onPhoto);
+$('pc').addEventListener('change',onPhoto);
 function compress(file){
   return new Promise(function(ok,no){
     var url=URL.createObjectURL(file),img=new Image();
