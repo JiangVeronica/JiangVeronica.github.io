@@ -15,11 +15,11 @@
 :root{--bg:#f3f7f1;--pn:#fff;--ln:#cddac7;--sf:#e8f0e4;--ac:#8aa885;--at:#4d6b47;--tx:#33402f;--mu:#6b7a68;--wb:#fbf5e0;--wt:#79601f}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--tx);font:16px/1.55 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-text-size-adjust:100%;padding-bottom:96px}
-.hd{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 16px 10px;border-bottom:1px solid var(--ln)}
-.h1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.hd{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--ln)}
+.h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ttl{font-size:18px;font-weight:600}
-.stat{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
-.hp{position:absolute;right:12px;top:8px;display:flex;gap:6px}
+.stat{font-size:12px;color:var(--mu);margin-top:3px;font-variant-numeric:tabular-nums}
+.hp{display:flex;gap:7px;flex:0 0 auto}
 .tb{font-family:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--ln);background:var(--pn);color:var(--at);border-radius:8px}
 .sr{margin-top:8px}
 .sr input{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--tx);font-family:inherit;outline:none;-webkit-appearance:none}
@@ -45,7 +45,7 @@ body{background:var(--bg);color:var(--tx);font:16px/1.55 -apple-system,BlinkMacS
 .btn.sm{padding:9px;font-size:14px}
 .sh{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
 .sh.on{display:flex}
-.shh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--ln);background:var(--bg);flex:none}
+.shh{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--ln);background:var(--bg);flex:none}
 .shh b{font-size:16px}
 .shb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 16px calc(30px + env(safe-area-inset-bottom))}
 .lk{color:var(--at);font-size:15px;padding:6px 0;background:none;border:0;font-family:inherit}
@@ -73,8 +73,8 @@ textarea.i{min-height:76px;resize:vertical}
 </head>
 <body>
 <div class='hd'>
-  <div class='h1'><span class='ttl'>谷子本</span><span class='stat' id='stat'>载入中…</span></div>
-  <div class='hp'><button class='tb' id='bOrders'>订单</button><button class='tb' id='bSet'>设置</button></div>
+  <div class='h1'><span class='ttl'>谷子本</span><span class='hp'><button class='tb' id='bOrders'>订单</button><button class='tb' id='bSet'>设置</button></span></div>
+  <div class='stat' id='stat'>载入中…</div>
   <div class='sr'><input id='q' type='search' placeholder='搜品名、IP、系列、位置、备注' autocomplete='off' autocorrect='off'></div>
 </div>
 <div class='chips' id='chips'></div>
@@ -113,7 +113,7 @@ textarea.i{min-height:76px;resize:vertical}
       <div style='height:8px'></div>
       <button class='btn sm' id='bExpJson'>导出 JSON（备用）</button>
       <div class='hn'>导出的 .db 可以直接用电脑上那个小工具打开；也可以先存进坚果云，手机随时再导入。</div>
-      <input type='file' id='ifile' accept='.db,.sqlite,.sqlite3' style='display:none'>
+      <input type='file' id='ifile' accept='*/*' style='display:none'>
     </div>
     <div class='blk'><h3>怎么用</h3><p>1. 手机上改完，点「导出 .db 备份」→ 分享到坚果云。<br>2. 电脑上把这份 .db 拷回原来的位置，用老工具打开。<br>3. 电脑上改完，再导一份到手机上。</p>
       <div class='warn'>⚠️ 同一时间只在一端改。手机和电脑不会自动同步，两份同时改，导出时会互相覆盖。</div>
@@ -166,7 +166,6 @@ function render(){
   var tn=0,tm=0;
   S.items.forEach(function(it){var q=parseInt(it.quantity,10)||0;tn+=q;tm+=(parseFloat(it.price)||0)*q});
   var arr=sortItems(filt());
-  var sm=0;arr.forEach(function(it){sm+=(parseFloat(it.price)||0)*(parseInt(it.quantity,10)||1)});
   $('stat').textContent=tn+' 件 · ¥'+fmt(tm)+(S.q||S.st?('　筛出 '+arr.length+' 条'):'');
   var L=$('list');
   if(!S.items.length){
@@ -190,7 +189,6 @@ function fillImgs(){
   for(var i=0;i<els.length;i++){(function(el){
     var k=el.getAttribute('data-k');
     if(S.url[k]){el.innerHTML='<img src="'+S.url[k]+'" loading="lazy" alt="">';return}
-    var id=+k.slice(2);
     getImg(k).then(function(b){if(!b)return;var u=URL.createObjectURL(b);S.url[k]=u;el.innerHTML='<img src="'+u+'" loading="lazy" alt="">'});
   })(els[i])}
 }
@@ -249,7 +247,7 @@ $('pf').addEventListener('change',function(){
   var f=this.files&&this.files[0];this.value='';
   if(!f)return;
   toast('正在压缩…');
-  compress(f).then(function(b){curBlob=b;curDel=false;refreshPd();toast('图片就緒 '+Math.round(b.size/1024)+'KB')})
+  compress(f).then(function(b){curBlob=b;curDel=false;refreshPd();toast('图片就绪 '+Math.round(b.size/1024)+'KB')})
     .catch(function(e){toast('这张图读不了：'+(e.message||e))});
 });
 function compress(file){
@@ -327,8 +325,9 @@ $('odBack').addEventListener('click',function(){$('od').classList.remove('on')})
 function renderSetInfo(){
   if(navigator.storage&&navigator.storage.estimate){
     navigator.storage.estimate().then(function(e){
-      var used=(e.usage||0)/1048576;
-      $('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单，占用约 '+used.toFixed(1)+' MB';
+      var used=e.usage||0;
+      var txt=used<1048576?(Math.max(1,Math.round(used/1024))+' KB'):((used/1048576).toFixed(1)+' MB');
+      $('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单，占用约 '+txt;
     }).catch(function(){$('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单'});
   }else{$('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单'}
 }
@@ -375,7 +374,7 @@ $('bImport').addEventListener('click',function(){$('ifile').click()});
 $('ifile').addEventListener('change',function(){
   var f=this.files&&this.files[0];this.value='';
   if(!f)return;
-  if(!confirm('导入会覆盖手机上的同名记录。\n选「确定」= 合并（保留手机上新加的）\n选「取消」= 放弃'))return;
+  if(!confirm('导入会把电脑上的数据加进手机。\n\n确定 = 开始导入\n取消 = 放弃'))return;
   doImport(f,'merge');
 });
 function doImport(file,mode){
@@ -425,7 +424,6 @@ function doImport(file,mode){
       await loadAll();
       render();renderSetInfo();
       toast('导入完成：新增 '+items.length+' 条谷子、'+orders.length+' 张订单');
-      if(!S.items.length)$('st').classList.remove('on');
     }catch(e){toast('导入失败：'+(e.message||e))}
   })();
 }
