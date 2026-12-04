@@ -132,11 +132,13 @@ var $=function(id){return document.getElementById(id)};
 var DBN='guzi_m',idb=null;
 
 function openIdb(){return new Promise(function(ok,no){
-  var r=indexedDB.open(DBN,1);
+  var r=indexedDB.open(DBN,2);
   r.onupgradeneeded=function(e){var d=e.target.result;
     if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'});
     if(!d.objectStoreNames.contains('orders'))d.createObjectStore('orders',{keyPath:'order_id'});
     if(!d.objectStoreNames.contains('images'))d.createObjectStore('images',{keyPath:'k'});
+    if(!d.objectStoreNames.contains('payments'))d.createObjectStore('payments',{keyPath:'id'});
+    if(!d.objectStoreNames.contains('retired'))d.createObjectStore('retired',{keyPath:'k'});
   };
   r.onsuccess=function(e){idb=e.target.result;ok()};
   r.onerror=function(){no(r.error)};
@@ -151,7 +153,7 @@ function getImg(k){return pr(sto('images','readonly').get(k)).then(function(v){r
 function putImg(k,b){return pr(sto('images','readwrite').put({k:k,blob:b}))}
 function delImg(k){return pr(sto('images','readwrite').delete(k))}
 
-var S={items:[],orders:[],q:'',st:'',url:{}};
+var S={items:[],orders:[],pays:[],retired:[],q:'',st:'',url:{}};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
 function fmt(v){var n=parseFloat(v)||0;return n.toLocaleString('zh-CN',{maximumFractionDigits:2})}
@@ -327,8 +329,8 @@ function renderSetInfo(){
     navigator.storage.estimate().then(function(e){
       var used=e.usage||0;
       var txt=used<1048576?(Math.max(1,Math.round(used/1024))+' KB'):((used/1048576).toFixed(1)+' MB');
-      $('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单，占用约 '+txt;
-    }).catch(function(){$('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单'});
+      $('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单、'+S.pays.length+' 笔付款，占用约 '+txt;
+    }).catch(function(){$('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单、'+S.pays.length+' 笔付款'});
   }else{$('stInfo').textContent='手机上现有 '+S.items.length+' 条谷子、'+S.orders.length+' 张订单'}
 }
 
@@ -360,7 +362,7 @@ function ensureSQL(){
 }
 
 var SCHEMA=[
-'CREATE TABLE IF NOT EXISTS orders (order_id TEXT PRIMARY KEY, order_date TEXT, order_ip TEXT, currency TEXT, foreign_order_total REAL, foreign_goods_subtotal REAL DEFAULT 0, quoted_total_foreign REAL DEFAULT 0, exchange_rate REAL, local_freight_foreign REAL DEFAULT 0, local_freight_cny REAL DEFAULT 0, intl_freight_currency TEXT DEFAULT \'CNY\', intl_freight_foreign REAL DEFAULT 0, intl_freight_cny REAL DEFAULT 0, other_fee_currency TEXT DEFAULT \'CNY\', other_fee_foreign REAL DEFAULT 0, other_fee_cny REAL DEFAULT 0, order_source TEXT, order_channel TEXT, order_remark TEXT, ship_group TEXT, order_state TEXT DEFAULT \'已到货\', eta TEXT, img_name TEXT, img_mime TEXT, img_data BLOB, updated_at TEXT)',
+'CREATE TABLE IF NOT EXISTS orders (order_id TEXT PRIMARY KEY, order_date TEXT, order_ip TEXT, currency TEXT, foreign_order_total REAL, foreign_goods_subtotal REAL DEFAULT 0, quoted_total_foreign REAL DEFAULT 0, exchange_rate REAL, local_freight_foreign REAL DEFAULT 0, local_freight_cny REAL DEFAULT 0, intl_freight_currency TEXT DEFAULT \'CNY\', intl_freight_foreign REAL DEFAULT 0, intl_freight_cny REAL DEFAULT 0, other_fee_currency TEXT DEFAULT \'CNY\', other_fee_foreign REAL DEFAULT 0, other_fee_cny REAL DEFAULT 0, subtotal_manual REAL DEFAULT 0, order_source TEXT, order_channel TEXT, order_remark TEXT, ship_group TEXT, order_state TEXT DEFAULT \'已到货\', eta TEXT, img_name TEXT, img_mime TEXT, img_data BLOB, updated_at TEXT)',
 'CREATE TABLE IF NOT EXISTS guzi (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, ip_name TEXT NOT NULL, category TEXT NOT NULL, series_name TEXT NOT NULL, item_name TEXT NOT NULL, buy_date TEXT, price REAL, market_price REAL DEFAULT 0, sell_price REAL DEFAULT 0, sell_qty INTEGER NOT NULL DEFAULT 0, guzi_currency TEXT DEFAULT \'CNY\', guzi_foreign_price REAL DEFAULT 0, guzi_exchange_rate REAL DEFAULT 1, quantity INTEGER DEFAULT 1, storage_location TEXT, buy_channel TEXT, img_path TEXT, img_name TEXT, img_mime TEXT, img_data BLOB, status TEXT, source_type TEXT, remark TEXT, gift_out_qty INTEGER NOT NULL DEFAULT 0, sort_pos INTEGER NOT NULL DEFAULT 0)',
 'CREATE INDEX IF NOT EXISTS idx_guzi_order ON guzi(order_id)',
 'CREATE TABLE IF NOT EXISTS order_payments (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, pay_date TEXT, kind TEXT, amount REAL DEFAULT 0, currency TEXT DEFAULT \'CNY\', note TEXT)',
@@ -374,7 +376,7 @@ $('bImport').addEventListener('click',function(){$('ifile').click()});
 $('ifile').addEventListener('change',function(){
   var f=this.files&&this.files[0];this.value='';
   if(!f)return;
-  if(!confirm('导入会把电脑上的数据加进手机。\n\n确定 = 开始导入\n取消 = 放弃'))return;
+  if(!confirm('导入会覆盖手机上的同名记录。\n选「确定」= 合并（保留手机上新加的）\n选「取消」= 放弃'))return;
   doImport(f,'merge');
 });
 function doImport(file,mode){
@@ -384,7 +386,7 @@ function doImport(file,mode){
       var SQL=await ensureSQL();
       var buf=new Uint8Array(await file.arrayBuffer());
       var db=new SQL.Database(buf);
-      var imgs=[],items=[],orders=[];
+      var imgs=[],items=[],orders=[],pays=[],retired=[];
       var r;
       try{r=db.exec('PRAGMA table_info(guzi)')}catch(e){throw new Error('这不是谷子本的库文件')}
       if(!r.length||!r[0].values.length)throw new Error('这个文件里没有 guzi 表');
@@ -410,8 +412,24 @@ function doImport(file,mode){
           orders.push(p);
         }
       }
+      var pmt=db.exec('SELECT * FROM order_payments');
+      if(pmt.length){
+        var pc=pmt[0].columns,pv=pmt[0].values;
+        for(var q1=0;q1<pv.length;q1++){
+          var pp={};for(var q2=0;q2<pc.length;q2++)pp[pc[q2]]=pv[q1][q2];
+          pays.push(pp);
+        }
+      }
+      var vrt=db.exec('SELECT * FROM value_retired');
+      if(vrt.length){
+        var vc=vrt[0].columns,vv=vrt[0].values;
+        for(var q3=0;q3<vv.length;q3++){
+          var v3={};for(var q4=0;q4<vc.length;q4++)v3[vc[q4]]=vv[q3][q4];
+          retired.push({k:(v3.field||'')+'|'+(v3.value||''),field:v3.field,value:v3.value});
+        }
+      }
       db.close();
-      if(mode==='replace'){await clearS('items');await clearS('orders');await clearS('images')}
+      if(mode==='replace'){await clearS('items');await clearS('orders');await clearS('images');await clearS('payments');await clearS('retired')}
       else{
         var have={};S.items.forEach(function(x){have[x.id]=1});
         items=items.filter(function(x){return !have[x.id]});
@@ -421,9 +439,12 @@ function doImport(file,mode){
       if(items.length)await putM('items',items);
       if(orders.length)await putM('orders',orders);
       if(imgs.length)await putM('images',imgs);
+      if(pays.length)await putM('payments',pays);
+      if(retired.length)await putM('retired',retired);
       await loadAll();
       render();renderSetInfo();
-      toast('导入完成：新增 '+items.length+' 条谷子、'+orders.length+' 张订单');
+      toast('导入完成：新增 '+items.length+' 条谷子、'+orders.length+' 张订单、'+pays.length+' 笔付款');
+      if(!S.items.length)$('st').classList.remove('on');
     }catch(e){toast('导入失败：'+(e.message||e))}
   })();
 }
@@ -454,7 +475,7 @@ function expDb(){
         st.run(row);
       }
       st.free();
-      var OCR=['order_id','order_date','order_ip','currency','foreign_order_total','foreign_goods_subtotal','quoted_total_foreign','exchange_rate','local_freight_foreign','local_freight_cny','intl_freight_currency','intl_freight_foreign','intl_freight_cny','other_fee_currency','other_fee_foreign','other_fee_cny','order_source','order_channel','order_remark','ship_group','order_state','eta','img_name','img_mime','img_data','updated_at'];
+      var OCR=['order_id','order_date','order_ip','currency','foreign_order_total','foreign_goods_subtotal','quoted_total_foreign','exchange_rate','local_freight_foreign','local_freight_cny','intl_freight_currency','intl_freight_foreign','intl_freight_cny','other_fee_currency','other_fee_foreign','other_fee_cny','order_source','order_channel','order_remark','ship_group','order_state','eta','img_name','img_mime','img_data','updated_at','subtotal_manual'];
       var so=db.prepare('INSERT INTO orders ('+OCR.join(',')+') VALUES ('+OCR.map(function(){return '?'}).join(',')+')');
       for(var a=0;a<S.orders.length;a++){
         var o=S.orders[a],r2=[];
@@ -468,6 +489,17 @@ function expDb(){
         so.run(r2);
       }
       so.free();
+      var PAYC=['id','order_id','pay_date','kind','amount','currency','note'];
+      var sp=db.prepare('INSERT INTO order_payments ('+PAYC.join(',')+') VALUES ('+PAYC.map(function(){return '?'}).join(',')+')');
+      for(var p1=0;p1<S.pays.length;p1++){
+        var pv1=S.pays[p1],rw=[];
+        for(var p2=0;p2<PAYC.length;p2++){var cv=pv1[PAYC[p2]];rw.push(cv===undefined?null:cv)}
+        sp.run(rw);
+      }
+      sp.free();
+      var sx=db.prepare('INSERT INTO value_retired (field,value) VALUES (?,?)');
+      for(var r1=0;r1<S.retired.length;r1++){sx.run([S.retired[r1].field,S.retired[r1].value])}
+      sx.free();
       db.run('COMMIT');
       var data=db.export();
       db.close();
@@ -511,8 +543,8 @@ $('bWipe').addEventListener('click',function(){
   if(!confirm('清空手机上所有数据？\n电脑上的库和已经导出的文件不受影响。'))return;
   if(!confirm('再确认一次：真的要清空吗？'))return;
   (async function(){
-    await clearS('items');await clearS('orders');await clearS('images');
-    S.items=[];S.orders=[];S.url={};
+    await clearS('items');await clearS('orders');await clearS('images');await clearS('payments');await clearS('retired');
+    S.items=[];S.orders=[];S.pays=[];S.retired=[];S.url={};
     render();renderSetInfo();toast('已清空');
   })();
 });
@@ -520,6 +552,8 @@ $('bWipe').addEventListener('click',function(){
 async function loadAll(){
   S.items=await all('items');
   S.orders=await all('orders');
+  S.pays=await all('payments');
+  S.retired=await all('retired');
 }
 
 (async function boot(){
