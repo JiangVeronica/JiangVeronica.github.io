@@ -35,7 +35,7 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .segs{display:flex;gap:4px;margin:0 0 12px}
 .seg{flex:1;height:6px;border-radius:3px;background:#e9ede7;transition:background .2s}
 .seg.on{background:var(--c,#4f9670)}
-.hn{display:flex;align-items:baseline;gap:7px;margin:0 0 4px}
+.hn{display:flex;align-items:baseline;gap:7px;margin:0 0 4px;white-space:nowrap}
 .hn b{font-size:25px;font-weight:600;letter-spacing:-.6px;line-height:1;font-variant-numeric:tabular-nums}
 .hn b.ok{color:#2f7a52}
 .hn span{font-size:11.5px;color:#8b958f}
@@ -213,29 +213,29 @@ footer .tools button.danger{color:#a2544a}
   var FOODS = [
     { id:"grain", names:["燕麦"],   cat:"谷薯 · 全谷", c:"#b08530", t:["carb","fiber","mg"],
       d:"复合碳水、β-葡聚糖、B1/B2、镁" },
-    { id:"ref",   names:["米饭"],   cat:"谷薯 · 精制", c:"#c08a45", t:["carb"],
+    { id:"ref",   names:["米饭"],   cat:"谷薯 · 精制", c:"#a8916a", t:["carb"],
       d:"快速碳水（纤维和矿物质基本磨掉了）" },
     { id:"veg",   names:["西兰花"],  cat:"蔬菜 · 深绿", c:"#2f6b4f", t:["vc","vk","fiber"],
       d:"维生素 C、维生素 K、叶酸" },
-    { id:"veg2",  names:["胡萝卜"],  cat:"蔬菜 · 根茎", c:"#b8663a", t:["va","fiber","k"],
+    { id:"veg2",  names:["胡萝卜"],  cat:"蔬菜 · 根茎", c:"#dd8420", t:["va","fiber","k"],
       d:"β-胡萝卜素（维生素 A）、钾、膳食纤维" },
-    { id:"veg3",  names:["番茄"],   cat:"蔬菜 · 茄果", c:"#c25b4a", t:["vc","k"],
+    { id:"veg3",  names:["番茄"],   cat:"蔬菜 · 茄果", c:"#cf3a2b", t:["vc","k"],
       d:"维生素 C、钾、番茄红素" },
-    { id:"fruit", names:["苹果"],   cat:"水果", c:"#b8613f", t:["fiber","k"],
+    { id:"fruit", names:["苹果"],   cat:"水果", c:"#7da33f", t:["fiber","k"],
       d:"果胶、钾、多酚" },
     { id:"dairy", names:["牛奶"],   cat:"奶类", c:"#4a6f8a", t:["ca","b","i"],
       d:"钙、B2/B12、碘" },
-    { id:"soy",   names:["豆腐"],   cat:"大豆制品", c:"#82963f", t:["protein","ca","mg"],
+    { id:"soy",   names:["豆腐"],   cat:"大豆制品", c:"#5d8a3c", t:["protein","ca","mg"],
       d:"植物蛋白、钙、异黄酮、镁" },
     { id:"nut",   names:["核桃"],   cat:"坚果", c:"#9a6b3f", t:["ve","efa","mg"],
       d:"维生素 E、α-亚麻酸（ω-3）、镁" },
-    { id:"fish",  names:["三文鱼"],  cat:"鱼虾水产", c:"#3b6f86", t:["vd","efa"],
+    { id:"fish",  names:["三文鱼"],  cat:"鱼虾水产", c:"#1f6076", t:["vd","efa"],
       d:"维生素 D、EPA/DHA" },
-    { id:"egg",   names:["鸡蛋"],   cat:"蛋类", c:"#b08a2e", t:["protein","va","se"],
+    { id:"egg",   names:["鸡蛋"],   cat:"蛋类", c:"#d0a92f", t:["protein","va","se"],
       d:"完全蛋白、维生素 A、胆碱、硒" },
-    { id:"meat",  names:["鸡胸肉"],  cat:"禽畜 · 白肉", c:"#96524a", t:["protein","b","se"],
+    { id:"meat",  names:["鸡胸肉"],  cat:"禽畜 · 白肉", c:"#a97b5c", t:["protein","b","se"],
       d:"优质蛋白、B6、烟酸、硒" },
-    { id:"redm",  names:["瘦牛肉"],  cat:"禽畜 · 红肉", c:"#8c3f36", t:["fe","zn","protein"],
+    { id:"redm",  names:["瘦牛肉"],  cat:"禽畜 · 红肉", c:"#7a2b26", t:["fe","zn","protein"],
       d:"血红素铁、锌、优质蛋白" },
     { id:"organ", names:["鸭血"],   cat:"内脏 · 血", c:"#6f4a5e", t:["fe","protein"],
       d:"血红素铁（密度最高）、优质蛋白" }
@@ -702,7 +702,7 @@ footer .tools button.danger{color:#a2544a}
     var num = document.getElementById("okNum");
     num.textContent = n;
     num.classList.toggle("ok", n === FOODS.length);
-    document.getElementById("okAll").textContent = "/ " + FOODS.length + " 类已补";
+    document.getElementById("okAll").textContent = " 类已补";
 
     var gap = document.getElementById("gapText");
     var miss = FOODS.filter(function(f){ return !by[f.id]; });
