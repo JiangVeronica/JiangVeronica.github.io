@@ -66,6 +66,7 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .item[data-on="1"] .cnt{opacity:1}
 .cnt i{font-style:normal;font-size:10px;color:#b3bcb5;font-variant-numeric:tabular-nums}
 .item[data-full="1"] .cnt i{color:#3f8a5f}
+.tip{font-size:10px;color:#aab4ac;margin:-5px 0 9px;letter-spacing:.2px}
 .secr{display:flex;align-items:center;gap:9px}
 .var{display:flex;align-items:baseline;gap:1px}
 .var b{font-size:12.5px;font-weight:600;color:#8d978f;font-variant-numeric:tabular-nums}
@@ -174,6 +175,7 @@ footer .tools button.danger{color:#a2544a}
   </section>
 
   <div class="sec"><b>本周清单</b><span class="secr"><span class="var"><b id="varN">0</b><i>/25 种</i></span><button class="undo" id="undo" type="button">↺</button></span></div>
+  <div class="tip">点一下记一次，长按 0.6 秒清零</div>
   <div id="list"></div>
 
   <div class="sec"><b>这周吃的垃圾零食</b></div>
@@ -430,6 +432,59 @@ footer .tools button.danger{color:#a2544a}
     prune();
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { toast("存不下，可能是浏览器的隐私模式"); }
+    idbPut(JSON.stringify(state));
+  }
+  var IDB = null, IDB_OK = false, IDB_WAIT = null;
+
+  function idbOpen(){
+    if (!window.indexedDB) return;
+    try {
+      var rq = indexedDB.open("meal_store", 1);
+      rq.onupgradeneeded = function(e){ e.target.result.createObjectStore("kv"); };
+      rq.onsuccess = function(e){
+        IDB = e.target.result; IDB_OK = true;
+        if (IDB_WAIT) { idbPut(IDB_WAIT); IDB_WAIT = null; }
+        idbRead();
+      };
+      rq.onerror = function(){ IDB_OK = false; };
+    } catch (e) { IDB_OK = false; }
+  }
+  function idbPut(s){
+    if (!IDB_OK) { IDB_WAIT = s; return; }
+    try {
+      var tx = IDB.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(s, "state");
+    } catch (e) {}
+  }
+  function idbRead(){
+    try {
+      var tx = IDB.transaction("kv", "readonly");
+      var r = tx.objectStore("kv").get("state");
+      r.onsuccess = function(){ syncFrom(r.result); };
+    } catch (e) {}
+  }
+  function scoreOf(o){
+    if (!o || !o.weeks) return -1;
+    var n = 0;
+    for (var k in o.weeks) {
+      var w = o.weeks[k] || {};
+      for (var id in (w.f || {})) n += (+w.f[id] || 1) * 2;
+      for (var j in (w.x || {})) n += (w.x[j] || []).length;
+      n += (w.s || []).length;
+    }
+    return n;
+  }
+  function syncFrom(raw){
+    if (!raw) return;
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e) { return; }
+    if (!o || !o.weeks) return;
+    if (scoreOf(o) > scoreOf(state)) {
+      state = o; prune();
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      build();
+      toast("已从本机备份取回");
+    }
   }
   function week(k){
     if (!state.weeks[k]) state.weeks[k] = {};
@@ -907,6 +962,8 @@ footer .tools button.danger{color:#a2544a}
   TODAY = keyOf(new Date());
   cur = TODAY;
   build();
+  idbOpen();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
   setInterval(function(){
     var k = keyOf(new Date());
