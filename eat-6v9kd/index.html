@@ -66,6 +66,17 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .item[data-on="1"] .cnt{opacity:1}
 .cnt i{font-style:normal;font-size:10px;color:#b3bcb5;font-variant-numeric:tabular-nums}
 .item[data-full="1"] .cnt i{color:#3f8a5f}
+.addbox{display:none;margin:0 0 10px;background:#fff;border:1px solid #e5eae3;border-radius:12px;
+  padding:10px 12px;box-shadow:0 1px 2px rgba(31,36,33,.04)}
+.addbox.on{display:block}
+.addbox input{width:100%;border:0;background:none;font:16px/1.5 inherit;color:#1f2421;outline:none;padding:2px 0}
+.addbox input::placeholder{color:#c2cbc4;font-size:13px}
+.addbtn{width:26px;height:26px;border-radius:50%;border:1px solid #dfe7dd;background:#fff;color:#5f6b64;
+  font:16px/1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.addbtn.on{background:#eef6f0;border-color:#cfe2d6;color:#3f6b52}
+#oth .xchips{display:flex;padding:7px 14px 4px}
+#oth .xchip{background:#f4f6f2;border-color:#e3e8e0;color:#7d877f}
+#oth .xchip i{color:#a3ada5}
 .tip{font-size:10px;color:#aab4ac;margin:-5px 0 9px;letter-spacing:.2px}
 .secr{display:flex;align-items:center;gap:9px}
 .var{display:flex;align-items:baseline;gap:1px}
@@ -174,9 +185,14 @@ footer .tools button.danger{color:#a2544a}
     <p class="gap" id="gapText">这周还没开始勾</p>
   </section>
 
-  <div class="sec"><b>本周清单</b><span class="secr"><span class="var"><b id="varN">0</b><i>/25 种</i></span><button class="undo" id="undo" type="button">↺</button></span></div>
+  <div class="sec"><b>本周清单</b><span class="secr"><span class="var"><b id="varN">0</b><i>/25 种</i></span><button class="addbtn" id="addBtn" type="button" aria-label="记清单外的食物">＋</button><button class="undo" id="undo" type="button">↺</button></span></div>
+  <div class="addbox" id="addbox">
+    <input id="qin" type="text" placeholder="吃了什么？搜一下，自动归类" maxlength="12" autocomplete="off">
+    <div class="sug" id="qsug"></div>
+  </div>
   <div class="tip">点一下记一次，长按 0.6 秒清零</div>
   <div id="list"></div>
+  <div id="oth"></div>
 
   <div class="sec"><b>这周吃的垃圾零食</b></div>
   <div class="junk">
@@ -291,7 +307,7 @@ footer .tools button.danger{color:#a2544a}
 
   var LIB = {
     grain:["燕麦","燕麦片","糙米","黑米","紫米","小米粥","玉米","红薯","紫薯","土豆","山药","芋头",
-           "全麦面包","全麦馒头","全麦吐司","荞麦面","藜麦","薏米"],
+           "全麦面包","全麦馒头","全麦吐司","荞麦面","藜麦","薏米","莲子"],
     ref:  ["米饭","馒头","面条","米粉","米线","河粉","乌冬面","年糕","粥","烧饼","油条","粉丝",
            "意大利面","白粥","白面包","饼干","苏打饼","吐司","馍片"],
     veg:  ["西兰花","菠菜","油菜","菜心","鸡毛菜","芥蓝","空心菜","茼蒿","荠菜","韭菜","芹菜",
@@ -302,7 +318,7 @@ footer .tools button.danger{color:#a2544a}
            "莲藕","豆芽","莴笋","生菜","白菜","娃娃菜"],
     fruit:["苹果","香蕉","橙子","橘子","梨","桃","葡萄","西瓜","草莓","蓝莓","猕猴桃","芒果","柚子",
            "樱桃","火龙果","柿子","石榴","哈密瓜","山楂","鲜枣","牛油果","荔枝","龙眼","杨梅","杏",
-           "无花果","木瓜","柠檬","百香果","李子","枇杷","桑葚"],
+           "无花果","木瓜","柠檬","百香果","李子","枇杷","桑葚","红枣","干枣"],
     dairy:["牛奶","低脂奶","舒化奶","酸奶","希腊酸奶","奶酪","奶粉","羊奶","奶片","黄油"],
     soy:  ["豆腐","豆浆","豆干","豆皮","豆腐丝","豆泡","腐竹","千张","素鸡","豆腐脑","纳豆","毛豆",
            "黄豆","黑豆","鹰嘴豆"],
@@ -392,8 +408,6 @@ footer .tools button.danger{color:#a2544a}
     UNDO = [];
     save();
     SEEN = weeksSeen();
-    OPEN = {};
-    OPEN[catId] = 1;
     build();
     toast(name + " → " + catShort(catId));
   }
@@ -494,12 +508,13 @@ footer .tools button.danger{color:#a2544a}
     if (!w.f) w.f = {};
     if (!w.x) w.x = {};
     if (!w.s) w.s = [];
+    if (!w.o) w.o = [];
     return w;
   }
   function peek(k){
     var w = state.weeks[k];
-    if (!w) return { f:{}, x:{}, s:[] };
-    return { f:w.f || {}, x:w.x || {}, s:w.s || [] };
+    if (!w) return { f:{}, x:{}, s:[], o:[] };
+    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [] };
   }
   function on(k, id){ return !!peek(k).f[id]; }
   function timesOf(k, id){ var v = peek(k).f[id]; return v ? Math.min(7, +v || 1) : 0; }
@@ -570,24 +585,11 @@ footer .tools button.danger{color:#a2544a}
             '<span class="d">' + f.d + "</span>" +
           "</span>" +
           '<span class="cnt"><i></i></span>' +
-          '<span class="plus" role="button" tabindex="0" aria-label="补记还吃了什么">＋</span>' +
         "</div>" +
-        '<div class="xchips"><span class="xch"></span></div>' +
-        '<div class="xl">' +
-          '<div class="xfind">' +
-            '<input class="xin" type="text" placeholder="搜食物，比如 南瓜" maxlength="12">' +
-            '<button class="xadd" type="button">记</button>' +
-          "</div>" +
-          '<div class="sug"></div>' +
-        "</div>";
+        '<div class="xchips"><span class="xch"></span></div>';
 
       var row = wrap.querySelector(".row");
-      var plus = wrap.querySelector(".plus");
-      var input = wrap.querySelector(".xin");
-      var addBtn = wrap.querySelector(".xadd");
       var xch = wrap.querySelector(".xch");
-      var sug = wrap.querySelector(".sug");
-      if (OPEN[f.id]) wrap.classList.add("open");
 
       var holdTm = null, didHold = false;
       row.addEventListener("pointerdown", function(){
@@ -602,7 +604,6 @@ footer .tools button.danger{color:#a2544a}
       ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
         row.addEventListener(ev, function(){ clearTimeout(holdTm); });
       });
-      plus.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
       row.addEventListener("click", function(){
         if (didHold) { didHold = false; return; }
         bump(f.id);
@@ -611,52 +612,6 @@ footer .tools button.danger{color:#a2544a}
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.click(); }
       });
 
-      plus.addEventListener("click", function(e){
-        e.stopPropagation();
-        wrap.classList.toggle("open");
-        var isOpen = wrap.classList.contains("open");
-        OPEN[f.id] = isOpen ? 1 : 0;
-        if (isOpen) setTimeout(function(){ input.focus(); }, 40);
-      });
-      plus.addEventListener("keydown", function(e){
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); plus.click(); }
-      });
-
-      function renderSug(){
-        var q = input.value.replace(/\s+/g, "");
-        sug.innerHTML = "";
-        sug.classList.remove("on");
-        if (!q) return;
-        var list = search(q);
-        if (!list.length) {
-          sug.innerHTML = '<span class="sna">库里没有「' + q + '」，按回车就记到' + catShort(f.id) + "</span>";
-          sug.classList.add("on");
-          return;
-        }
-        list.forEach(function(it){
-          var b = document.createElement("button");
-          b.className = "sit";
-          b.type = "button";
-          b.innerHTML = "<span>" + it.n + (it.a ? "（" + it.a + "）" : "") + "</span><i>" + catShort(it.c) + "</i>";
-          b.addEventListener("click", function(e){ e.stopPropagation(); addTo(it.c, it.n); });
-          sug.appendChild(b);
-        });
-        sug.classList.add("on");
-      }
-      input.addEventListener("input", renderSug);
-
-      function addSelf(){
-        var q = input.value.replace(/\s+/g, "");
-        if (!q) return;
-        if (NAME2CAT[q]) addTo(NAME2CAT[q], q);
-        else addTo(f.id, q);
-      }
-      input.addEventListener("keydown", function(e){
-        if (e.key === "Enter") { e.preventDefault(); addSelf(); }
-        if (e.key === "Escape") { sug.classList.remove("on"); input.value = ""; }
-      });
-      addBtn.addEventListener("click", function(e){ e.stopPropagation(); addSelf(); });
-      input.addEventListener("click", function(e){ e.stopPropagation(); });
 
       wrap.addEventListener("click", function(e){
         var t = e.target;
@@ -674,6 +629,14 @@ footer .tools button.danger{color:#a2544a}
                   chk:wrap.querySelector(".chk"), cnti:wrap.querySelector(".cnt i") };
     });
 
+    var oth = document.getElementById("oth");
+    var oarr = peek(cur).o;
+    oth.innerHTML = oarr.length
+      ? '<div class="xchips">' + oarr.map(function(n){
+          return '<span class="xchip" data-o="1" data-n="' + n + '">' + n + "<i>×</i></span>";
+        }).join("") + "</div>"
+      : "";
+
     buildNutri();
     buildJunk();
     renderNav();
@@ -681,6 +644,81 @@ footer .tools button.danger{color:#a2544a}
     stamp();
   }
 
+  function openAdd(){
+    var box = document.getElementById("addbox");
+    var btn = document.getElementById("addBtn");
+    var on = !box.classList.contains("on");
+    box.classList.toggle("on", on);
+    btn.classList.toggle("on", on);
+    if (on) { setTimeout(function(){ document.getElementById("qin").focus(); }, 30); }
+    else {
+      document.getElementById("qin").value = "";
+      document.getElementById("qsug").classList.remove("on");
+    }
+  }
+
+  function pickDone(){
+    var q = document.getElementById("qin");
+    q.value = "";
+    document.getElementById("qsug").classList.remove("on");
+    q.focus();
+  }
+
+  function addOther(name){
+    var w = week(cur);
+    if (w.o.indexOf(name) < 0) w.o.push(name);
+    UNDO = [];
+    save(); build();
+    toast(name + " → 其他");
+    pickDone();
+  }
+
+  function renderQ(){
+    var q = document.getElementById("qin").value.replace(/\s+/g, "");
+    var sug = document.getElementById("qsug");
+    sug.innerHTML = "";
+    sug.classList.remove("on");
+    if (!q) return;
+    var list = search(q);
+    if (!list.length) {
+      sug.innerHTML = '<span class="sna">库里没有「' + q + '」，按回车记到「其他」</span>';
+      sug.classList.add("on");
+      return;
+    }
+    list.forEach(function(it){
+      var b = document.createElement("button");
+      b.className = "sit";
+      b.type = "button";
+      b.innerHTML = "<span>" + it.n + (it.a ? "（" + it.a + "）" : "") + "</span><i>" + catShort(it.c) + "</i>";
+      b.addEventListener("click", function(){ addTo(it.c, it.n); pickDone(); });
+      sug.appendChild(b);
+    });
+    sug.classList.add("on");
+  }
+
+  document.getElementById("addBtn").addEventListener("click", openAdd);
+  document.getElementById("qin").addEventListener("input", renderQ);
+  document.getElementById("qin").addEventListener("keydown", function(e){
+    if (e.key === "Enter") {
+      e.preventDefault();
+      var q = this.value.replace(/\s+/g, "");
+      if (!q) return;
+      if (NAME2CAT[q]) { addTo(NAME2CAT[q], q); pickDone(); return; }
+      var list = search(q);
+      if (list.length) { addTo(list[0].c, list[0].n); pickDone(); }
+      else { addOther(q); }
+    }
+    if (e.key === "Escape") { openAdd(); }
+  });
+  document.getElementById("oth").addEventListener("click", function(e){
+    var t = e.target;
+    if (t && t.tagName === "I" && t.parentNode && t.parentNode.getAttribute("data-o")) {
+      var nm = t.parentNode.getAttribute("data-n");
+      var w = week(cur);
+      w.o = w.o.filter(function(v){ return v !== nm; });
+      save(); build();
+    }
+  });
   function buildNutri(){
     var html = "";
     NUTRI.forEach(function(grp){
@@ -853,6 +891,7 @@ footer .tools button.danger{color:#a2544a}
       if (timesOf(cur, f.id)) seen[labelOf(f).t] = 1;
       extras(cur, f.id).forEach(function(n){ seen[n] = 1; });
     });
+    peek(cur).o.forEach(function(n){ seen[n] = 1; });
     var vn = Object.keys(seen).length;
     document.getElementById("varN").textContent = vn;
     document.querySelector(".var").classList.toggle("hit", vn >= 25);
