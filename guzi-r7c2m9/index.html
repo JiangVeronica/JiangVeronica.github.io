@@ -87,6 +87,11 @@ textarea.i{min-height:76px;resize:vertical}
 #vw{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:80;display:none;align-items:center;justify-content:center}
 #vw.on{display:flex}
 #vw img{max-width:100%;max-height:100%;object-fit:contain}
+.sug{display:none;gap:6px;overflow-x:auto;padding-top:8px;-webkit-overflow-scrolling:touch}
+.sug.on{display:flex}
+.sug::-webkit-scrollbar{display:none}
+.sug b{flex:none;font-weight:400;font-size:13px;padding:5px 11px;border:1px solid var(--ln);border-radius:14px;background:var(--sf);color:var(--at);white-space:nowrap}
+.sug b:active{background:var(--ac);border-color:var(--ac);color:#fff}
 </style>
 </head>
 <body>
@@ -104,15 +109,16 @@ textarea.i{min-height:76px;resize:vertical}
   <div class='shb'>
     <div class='fd'><span class='lb'>图片</span><div class='pk' id='pd'>还没有图片</div>
       <div class='r2' style='margin-top:8px'><div><button class='btn sm' id='bCam'>拍照</button></div><div><button class='btn sm' id='bPick'>从相册选</button></div></div>
-      <div class='hn'>会自动压到长边 1200、约 150KB 以内，不占手机空间</div>
+      <div id='delImgBox' style='display:none;margin-top:8px'><button class='btn sm dg' id='delImg'>删除这张图</button></div>
+      <div class='hn'>会自动压到长边 1000、约 100KB 以内，不占手机空间</div>
       <input type='file' id='pf' accept='image/*' style='display:none'>
       <input type='file' id='pc' accept='image/*' capture='environment' style='display:none'></div>
     <div class='fd'><span class='lb'>品名 *</span><input class='i' id='fName' placeholder='例如：刘辩 亚克力立牌'></div>
-    <div class='r2'><div class='fd'><span class='lb'>IP *</span><input class='i' id='fIp' placeholder='如 如鸢' list='dlIp'></div><div class='fd'><span class='lb'>分类</span><input class='i' id='fCat' placeholder='立牌 / 吧唧' list='dlCat'></div></div>
+    <div class='r2'><div class='fd'><span class='lb'>IP *</span><input class='i' id='fIp' placeholder='如 如鸢' list='dlIp'><div class='sug' id='sgIp'></div></div><div class='fd'><span class='lb'>分类</span><input class='i' id='fCat' placeholder='立牌 / 吧唧' list='dlCat'><div class='sug' id='sgCat'></div></div></div>
     <div class='fd'><span class='lb'>系列</span><input class='i' id='fSeries' placeholder='如 2024 周年庆'></div>
     <div class='r2'><div class='fd'><span class='lb'>数量</span><input class='i' id='fQty' type='number' inputmode='numeric' min='1' value='1'></div><div class='fd'><span class='lb'>单价（人民币）</span><input class='i' id='fPrice' type='number' inputmode='decimal' placeholder='0.00'></div></div>
     <div class='r2'><div class='fd'><span class='lb'>购买日期</span><input class='i' id='fDate' type='date'></div><div class='fd'><span class='lb'>状态</span><select class='i' id='fStatus'><option>未拆</option><option>已拆</option><option>已出</option><option>已送</option><option>暂存</option></select></div></div>
-    <div class='r2'><div class='fd'><span class='lb'>存放位置</span><input class='i' id='fLoc' placeholder='A柜 上层' list='dlLoc'></div><div class='fd'><span class='lb'>购买渠道</span><input class='i' id='fCh' placeholder='闲鱼 / 煤炉' list='dlCh'></div></div>
+    <div class='r2'><div class='fd'><span class='lb'>存放位置</span><input class='i' id='fLoc' placeholder='A柜 上层' list='dlLoc'><div class='sug' id='sgLoc'></div></div><div class='fd'><span class='lb'>购买渠道</span><input class='i' id='fCh' placeholder='闲鱼 / 煤炉' list='dlCh'><div class='sug' id='sgCh'></div></div></div>
     <div class='fd'><span class='lb'>来源</span><select class='i' id='fSrc'><option>自购</option><option>亲友赠送</option><option>收物</option><option>交换</option><option>他人代购</option></select></div>
     <div class='fd'><span class='lb'>备注</span><textarea class='i' id='fRemark' placeholder='可不填'></textarea></div>
     <div class='fd' id='edDelBox' style='display:none'><button class='btn dg' id='edDel'>删除这一条</button></div>
@@ -261,7 +267,7 @@ function edSnapshot(){
 function edDirty(){return edSnapshot()!==edSnap||!!curBlob||curDel}
 var edSnap='';
 function openEd(it){
-  cur=it?JSON.parse(JSON.stringify(it)):{id:0,quantity:1,status:'未拆',source_type:'自购',buy_date:today()};
+  cur=it?JSON.parse(JSON.stringify(it)):{id:0,quantity:1,status:'未拆',source_type:'自购',buy_date:today(),market_price:0,sell_price:0,sell_qty:0,gift_out_qty:0,sort_pos:0};
   curBlob=null;curDel=false;
   $('edTitle').textContent=it?'编辑':'记一条';
   $('fName').value=cur.item_name||'';
@@ -282,20 +288,45 @@ function openEd(it){
   edSnap=edSnapshot();
   $('ed').classList.add('on');
 }
+var SUGV={};
 function buildDl(){
   function uniq(k){var m={},a=[];S.items.forEach(function(it){var v=(it[k]||'').trim();if(v&&!m[v]){m[v]=1;a.push(v)}});return a.slice(0,40)}
-  $('dlIp').innerHTML=uniq('ip_name').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
-  $('dlCat').innerHTML=uniq('category').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
-  $('dlLoc').innerHTML=uniq('storage_location').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
-  $('dlCh').innerHTML=uniq('buy_channel').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+  var aIp=uniq('ip_name'),aCat=uniq('category'),aLoc=uniq('storage_location'),aCh=uniq('buy_channel');
+  $('dlIp').innerHTML=aIp.map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+  $('dlCat').innerHTML=aCat.map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+  $('dlLoc').innerHTML=aLoc.map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+  $('dlCh').innerHTML=aCh.map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+  SUGV={fIp:aIp,fCat:aCat,fLoc:aLoc,fCh:aCh};
 }
+function hideSug(){[].forEach.call(document.querySelectorAll('.sug'),function(b){b.classList.remove('on')})}
+function showSug(f){
+  hideSug();
+  var inp=$(f),box=$('sg'+f.slice(1)),cur=(inp.value||'').trim();
+  var a=(SUGV[f]||[]).filter(function(v){return v!==cur});
+  if(!a.length)return;
+  box.innerHTML=a.slice(0,24).map(function(v){return '<b>'+esc(v)+'</b>'}).join('');
+  box.classList.add('on');
+}
+['fIp','fCat','fLoc','fCh'].forEach(function(f){
+  $(f).addEventListener('focus',function(){showSug(f)});
+  $('sg'+f.slice(1)).addEventListener('click',function(e){
+    var b=e.target.closest('b');if(!b)return;
+    $(f).value=b.textContent;
+    hideSug();
+    $(f).blur();
+  });
+});
+document.addEventListener('pointerdown',function(e){
+  if(!e.target.closest('.sug'))hideSug();
+});
+function setDelBtn(on){var d=$('delImgBox');if(d)d.style.display=on?'block':'none'}
 function refreshPd(){
   var box=$('pd');
-  if(curBlob){box.innerHTML='<img src="'+URL.createObjectURL(curBlob)+'" alt="">';return}
-  if(curDel||!cur.id){box.textContent='还没有图片';return}
+  if(curBlob){box.innerHTML='<img src="'+URL.createObjectURL(curBlob)+'" alt="">';setDelBtn(true);return}
+  if(curDel||!cur.id){box.textContent='还没有图片';setDelBtn(false);return}
   getImg('g:'+cur.id).then(function(b){
-    if(!b){box.textContent='这条记录没有图片';return}
-    box.innerHTML='<img src="'+URL.createObjectURL(b)+'" alt="">';
+    if(!b){box.textContent='这条记录没有图片';setDelBtn(false);return}
+    box.innerHTML='<img src="'+URL.createObjectURL(b)+'" alt="">';setDelBtn(true);
   });
 }
 $('pd').addEventListener('click',function(){$('pf').click()});
@@ -310,18 +341,22 @@ function onPhoto(ev){
 }
 $('pf').addEventListener('change',onPhoto);
 $('pc').addEventListener('change',onPhoto);
+$('delImg').addEventListener('click',function(){
+  if(!confirm('删掉这张照片？条目会保留，照片删了就找不回来了'))return;
+  curBlob=null;curDel=true;refreshPd();toast('照片已移除，点保存生效');
+});
 function compress(file){
   return new Promise(function(ok,no){
     var url=URL.createObjectURL(file),img=new Image();
     img.onload=function(){
-      var w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,1200/Math.max(w,h)),q=0.82,n=0;
+      var w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,1000/Math.max(w,h)),q=0.82,n=0;
       (function step(){
         var cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
         var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
         var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);cx.drawImage(img,0,0,cw,ch);
         cv.toBlob(function(b){
           if(!b){URL.revokeObjectURL(url);no(new Error('转码失败'));return}
-          if(b.size<=150*1024||n>=4){URL.revokeObjectURL(url);ok(b);return}
+          if(b.size<=100*1024||n>=4){URL.revokeObjectURL(url);ok(b);return}
           n++;if(n>=3)sc*=0.82;else q=Math.max(0.55,q-0.1);
           step();
         },'image/jpeg',q);
@@ -717,6 +752,7 @@ function expDb(){
       db.run(SCHEMA);
       db.run('BEGIN');
       var st=db.prepare('INSERT INTO guzi ('+GUZI_C.join(',')+') VALUES ('+GUZI_C.map(function(){return '?'}).join(',')+')');
+      var GDF={'sell_qty':0,'gift_out_qty':0,'sort_pos':0,'market_price':0,'sell_price':0,'ip_name':'','category':'','series_name':'','item_name':''};
       for(var i=0;i<S.items.length;i++){
         var it=S.items[i],row=[];
         for(var j=0;j<GUZI_C.length;j++){
@@ -726,6 +762,7 @@ function expDb(){
             if(b){var u=new Uint8Array(await b.arrayBuffer());row.push(u)}else row.push(null);
           }else{
             var v=it[c];
+            if(v===undefined||v===null){if(Object.prototype.hasOwnProperty.call(GDF,c))v=GDF[c]}
             row.push(v===undefined?null:v);
           }
         }
