@@ -10,234 +10,277 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#f2f5f1;color:#1f2421;
-  font:15px/1.65 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased}
-.wrap{max-width:520px;margin:0 auto;padding:34px 16px 40px}
-h1{font-size:22px;margin:0 0 6px;font-weight:600;letter-spacing:.5px}
-.sub{margin:0 0 12px;color:#7b8580;font-size:12.5px;line-height:1.7}
+  font:15px/1.6 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:contain}
+.wrap{max-width:520px;margin:0 auto;padding:26px 0 40px}
+.pad{padding:0 16px}
+h1{font-size:21px;margin:0 0 4px;font-weight:600;letter-spacing:.5px}
+.sub{margin:0 0 10px;color:#7b8580;font-size:12px;line-height:1.6}
 .num{font-family:"Century Gothic","PingFang SC",sans-serif;letter-spacing:.3px}
 
 .chips{position:sticky;top:0;z-index:9;display:flex;gap:8px;overflow-x:auto;
-  padding:9px 16px 11px;margin:0 -16px 6px;
-  background:linear-gradient(#f2f5f1 76%,rgba(242,245,241,0));scrollbar-width:none}
+  padding:8px 16px 10px;background:linear-gradient(#f2f5f1 78%,rgba(242,245,241,0));
+  scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips a{flex:none;font-size:12.5px;color:#5d6763;text-decoration:none;background:#fff;
-  border:1px solid #e4e8e3;border-radius:999px;padding:6px 13px}
+  border:1px solid #e4e8e3;border-radius:999px;padding:5px 13px}
 .chips a:active{background:#eef2ec}
 
-.shot-card{background:#fff;border:1px solid #e4e8e3;border-radius:16px;overflow:hidden;
-  margin:0 0 16px;box-shadow:0 1px 2px rgba(31,36,33,.045)}
-.shot{position:relative;background:#eef2ee;line-height:0}
-.shot img{width:100%;display:block}
-.shot .gl{position:absolute;background:rgba(255,255,255,.5)}
-.shot .gl.v{top:0;bottom:0;width:1px}
-.shot .gl.h{left:0;right:0;height:1px}
-.shot .v1{left:33.333%}.shot .v2{left:66.666%}
-.shot .h1{top:33.333%}.shot .h2{top:66.666%}
-.pin{position:absolute;left:10px;top:10px;z-index:2;max-width:calc(100% - 20px);
-  background:rgba(24,32,28,.62);color:#fff;font-size:11.5px;line-height:1.5;
-  padding:4px 9px;border-radius:8px}
-.body{padding:13px 15px 15px}
-.body .ttl{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
-.body .ttl b{font-size:16px;font-weight:600}
-.body .ttl span{font-size:11.5px;color:#8fa39a}
-.spec{margin:0;display:grid;grid-template-columns:38px 1fr;row-gap:7px;column-gap:10px;
-  font-size:13.5px;line-height:1.55}
-.spec dt{color:#8a948f;font-size:11.5px;letter-spacing:.5px;padding-top:2px}
+/* ---------- 册子 ---------- */
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth;
+  padding:2px 0 8px}
+.deck::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 12px}
+
+.book{display:flex;flex-direction:column;
+  height:calc(100vh - 196px);height:calc(100dvh - 196px);
+  min-height:480px;max-height:780px;
+  background:#fff;border:1px solid #e4e8e3;border-radius:20px;overflow:hidden;
+  box-shadow:0 2px 10px rgba(31,36,33,.055)}
+
+.frame{position:relative;flex:1 1 auto;min-height:0;background:#eef2ee;overflow:hidden}
+.pic{position:absolute;inset:0;z-index:1}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+.pic .gl{position:absolute;background:rgba(255,255,255,.45);pointer-events:none}
+.pic .gl.v{top:0;bottom:0;width:1px}
+.pic .gl.h{left:0;right:0;height:1px}
+
+.cap{padding:12px 15px 14px;border-top:1px solid #f0f3ef;background:#fff}
+.cap .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cap .row b{font-size:15.5px;font-weight:600}
+.cap .row .idx{font-family:"Century Gothic",sans-serif;font-size:11px;color:#b3bfb8;letter-spacing:1px}
+.pin{display:block;margin:3px 0 9px;font-size:11.5px;color:#8b9a92}
+.spec{margin:0;display:grid;grid-template-columns:34px 1fr;row-gap:4px;column-gap:9px;
+  font-size:12.8px;line-height:1.5}
+.spec dt{color:#9aa39e;font-size:11px;letter-spacing:.5px;padding-top:1px}
 .spec dd{margin:0;color:#2c322e}
 .spec dd em{font-style:normal;font-family:"Century Gothic",sans-serif;color:#2f6b4f;font-weight:600}
 
-.card{background:#fff;border:1px solid #e4e8e3;border-radius:16px;padding:18px 16px 16px;
-  margin:0 0 14px;box-shadow:0 1px 2px rgba(31,36,33,.045)}
-.card h2{margin:0 0 3px;font-size:17px;font-weight:600;display:flex;align-items:baseline;gap:8px}
-.card h2 em{font-style:normal;font-size:11.5px;color:#8fa39a;font-weight:400}
-.lead{margin:8px 0 14px;font-size:12.5px;color:#7b8580;line-height:1.7}
+.pager{display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:11px;color:#9aa39e;padding:2px 16px 4px;letter-spacing:.5px}
+.pager b{font-family:"Century Gothic",sans-serif;color:#5d6763;font-weight:600;font-size:11.5px}
+.dots{display:flex;gap:5px;margin-left:4px}
+.dots i{width:4px;height:4px;border-radius:50%;background:#d8dfd8}
+.dots i.on{background:#3e7a5c;width:12px;border-radius:2px}
+
+/* ---------- 下面的文字卡 ---------- */
+.card{background:#fff;border:1px solid #e4e8e3;border-radius:16px;padding:17px 15px 15px;
+  margin:0 16px 13px;box-shadow:0 1px 2px rgba(31,36,33,.045)}
+.card h2{margin:0 0 3px;font-size:16.5px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.card h2 em{font-style:normal;font-size:11px;color:#8fa39a;font-weight:400}
+.lead{margin:7px 0 13px;font-size:12px;color:#7b8580;line-height:1.65}
 ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
-ol.steps li{position:relative;padding:0 0 0 30px;margin:0 0 11px;font-size:14.5px;line-height:1.6}
-ol.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;
-  width:20px;height:20px;border-radius:7px;background:#eef4ee;color:#3e7a5c;
-  font-size:11.5px;line-height:20px;text-align:center;font-family:"Century Gothic",sans-serif}
+ol.steps li{position:relative;padding:0 0 0 27px;margin:0 0 10px;font-size:14px;line-height:1.55}
+ol.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;
+  width:19px;height:19px;border-radius:6px;background:#eef4ee;color:#3e7a5c;
+  font-size:11px;line-height:19px;text-align:center;font-family:"Century Gothic",sans-serif}
 ol.steps li b{font-weight:600}
-ol.steps li i{font-style:normal;display:block;color:#8a948f;font-size:12.5px;margin-top:2px}
-.tag{display:inline-block;font-size:10.5px;color:#9db0a6;border:1px solid #e7ece7;
-  border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px;letter-spacing:.5px}
+ol.steps li i{font-style:normal;display:block;color:#8a948f;font-size:12px;margin-top:1px}
+.tag{display:inline-block;font-size:10px;color:#a3b4ab;border:1px solid #e7ece7;
+  border-radius:5px;padding:0 4px;margin-left:5px;vertical-align:1px;letter-spacing:.5px}
 ul.plain{margin:0;padding:0;list-style:none}
-ul.plain li{font-size:14px;line-height:1.62;padding:0 0 0 15px;position:relative;margin-bottom:6px}
-ul.plain li:before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;
+ul.plain li{font-size:13.8px;line-height:1.58;padding:0 0 0 14px;position:relative;margin-bottom:5px}
+ul.plain li:before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;
   border-radius:50%;background:#b9c7bf}
 
-footer{margin-top:22px;color:#9aa39e;font-size:11.5px;line-height:1.95}
+footer{margin:20px 16px 0;color:#9aa39e;font-size:11px;line-height:1.9}
 footer b{color:#6b7671;font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>拍照速查</h1>
-  <p class="sub">从我的小红书收藏里扒出来的真实照片，一张图对照着拍 · 更新 <span class="num">2026-12-07</span></p>
+  <div class="pad">
+    <h1>拍照速查</h1>
+    <p class="sub">九张对照卡 · 更新 <span class="num">2026-12-07</span></p>
+  </div>
 
   <nav class="chips">
-    <a href="#deck">图集</a>
+    <a href="#deck">册子</a>
     <a href="#p">参数</a>
     <a href="#c">构图</a>
     <a href="#about">说明</a>
   </nav>
 
-  <section id="deck">
+  <div class="deck" id="deck">
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-temple.jpg" alt="古建筑前全身照">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-temple.jpg" alt="古建筑前全身照" loading="eager">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
+      </div>
+      <div class="cap">
+        <div class="row"><b>古建筑 · 正面全身</b><span class="idx">01</span></div>
         <span class="pin">建筑对称顶满，人压在下三分之一</span>
-      </div>
-      <div class="body">
-        <p class="ttl"><b>古建筑</b><span>正面全身</span></p>
         <dl class="spec">
-          <dt>参数</dt><dd><em>1x</em>，关掉人像模式（背景要清楚），点天空测光后压暗两格</dd>
+          <dt>参数</dt><dd><em>1x</em>，关人像模式，点天空测光压暗两格</dd>
           <dt>构图</dt><dd>建筑左右顶满，人站正中偏下，头顶留 1/4</dd>
-          <dt>距离</dt><dd>约 <em>4 米</em>，机位齐胸，手机竖直、别仰拍</dd>
+          <dt>距离</dt><dd>约 <em>4 米</em>，机位齐胸，手机竖直</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-summit.jpg" alt="山顶举手指天">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-summit.jpg" alt="山顶举手指天" loading="lazy">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
+      </div>
+      <div class="cap">
+        <div class="row"><b>山顶 · 举手指天</b><span class="idx">02</span></div>
         <span class="pin">低机位仰拍，天空占三分之二</span>
-      </div>
-      <div class="body">
-        <p class="ttl"><b>山顶</b><span>举手指天</span></p>
         <dl class="spec">
-          <dt>参数</dt><dd><em>0.5x</em> 广角，连拍打开，逆光点脸测光</dd>
-          <dt>构图</dt><dd>地平线压到画面下 1/4，人靠右三分线，指尖顶到画面上沿</dd>
-          <dt>距离</dt><dd>约 <em>3 米</em>，机位压到膝盖高度，镜头往上仰</dd>
+          <dt>参数</dt><dd><em>0.5x</em> 广角，连拍，逆光点脸测光</dd>
+          <dt>构图</dt><dd>地平线压到下 1/4，人靠右三分线，指尖顶到上沿</dd>
+          <dt>距离</dt><dd>约 <em>3 米</em>，机位压到膝盖高，往上仰</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-rock.jpg" alt="山顶石台上张臂叉腿">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
-        <span class="pin">贴地仰拍，脚踩画面下沿</span>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-rock.jpg" alt="山顶石台上张臂叉腿" loading="lazy">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
       </div>
-      <div class="body">
-        <p class="ttl"><b>石台</b><span>张臂叉腿</span></p>
+      <div class="cap">
+        <div class="row"><b>石台 · 张臂叉腿</b><span class="idx">03</span></div>
+        <span class="pin">贴地仰拍，脚踩画面下沿</span>
         <dl class="spec">
-          <dt>参数</dt><dd><em>0.5x</em> 广角，逆光时点脸锁曝光，别开闪光</dd>
-          <dt>构图</dt><dd>人居中，脚踩画面下沿，留一条石台当地平线</dd>
+          <dt>参数</dt><dd><em>0.5x</em> 广角，逆光点脸锁曝光</dd>
+          <dt>构图</dt><dd>人居中，脚踩下沿，留一条石台当地平线</dd>
           <dt>距离</dt><dd>约 <em>2 米</em>，机位贴地往上仰</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-bigchar.jpg" alt="沙滩摆大字">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
-        <span class="pin">人占中间六格</span>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-bigchar.jpg" alt="沙滩摆大字" loading="lazy">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
       </div>
-      <div class="body">
-        <p class="ttl"><b>摆大字</b><span>沙滩</span></p>
+      <div class="cap">
+        <div class="row"><b>摆大字 · 沙滩</b><span class="idx">04</span></div>
+        <span class="pin">人占中间六格，海平线压在腰线以下</span>
         <dl class="spec">
           <dt>参数</dt><dd><em>1x</em>，连拍，等浪打上来再按</dd>
           <dt>构图</dt><dd>人占中间六格，海平线压在腰线以下</dd>
-          <dt>距离</dt><dd>约 <em>4 米</em>，机位齐腰，竖拍</dd>
+          <dt>距离</dt><dd>约 <em>3 米</em>，机位齐腰，竖拍</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-sit.jpg" alt="沙滩侧坐撑手">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
-        <span class="pin">人坐左下，海面占三分之二</span>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-sit.jpg" alt="沙滩侧坐撑手" loading="lazy">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
       </div>
-      <div class="body">
-        <p class="ttl"><b>坐沙滩</b><span>侧坐撑手</span></p>
+      <div class="cap">
+        <div class="row"><b>坐沙滩 · 侧坐撑手</b><span class="idx">05</span></div>
+        <span class="pin">人坐左下，海面占三分之二</span>
         <dl class="spec">
           <dt>参数</dt><dd><em>1x</em>，点浪花测光，别让沙滩惨白</dd>
-          <dt>构图</dt><dd>海平线放画面上三分之一，人坐左下角，右上留白</dd>
+          <dt>构图</dt><dd>海平线放上三分之一，人坐左下，右上留白</dd>
           <dt>距离</dt><dd>约 <em>3 米</em>，机位齐胸，略往下俯</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-walk.jpg" alt="沿海边横穿画面">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
-        <span class="pin">人在中间，海平线压腰线</span>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-walk.jpg" alt="沿海边走" loading="lazy">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
       </div>
-      <div class="body">
-        <p class="ttl"><b>沿海走</b><span>横穿浪花</span></p>
+      <div class="cap">
+        <div class="row"><b>沿海走 · 横穿浪花</b><span class="idx">06</span></div>
+        <span class="pin">人在中间，海平线压腰线</span>
         <dl class="spec">
           <dt>参数</dt><dd><em>1x</em>，连拍，边走边拍不要停</dd>
-          <dt>构图</dt><dd>人占中间三格，海平线卡在腰线，浪花留在身后</dd>
-          <dt>距离</dt><dd>约 <em>3 米</em>，机位齐腰，镜头跟着人转</dd>
+          <dt>构图</dt><dd>人占中间三格，海平线卡腰线，浪花留身后</dd>
+          <dt>距离</dt><dd>约 <em>3 米</em>，机位齐腰，跟着人转</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-bigjump.jpg" alt="沙滩大字跳">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
-        <span class="pin">手张到最开，一只脚抬起来</span>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-bigjump.jpg" alt="沙滩大字跳" loading="lazy">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
       </div>
-      <div class="body">
-        <p class="ttl"><b>大字跳</b><span>沙滩</span></p>
+      <div class="cap">
+        <div class="row"><b>大字跳 · 沙滩</b><span class="idx">07</span></div>
+        <span class="pin">手张到最开，一只脚抬起来</span>
         <dl class="spec">
-          <dt>参数</dt><dd><em>1x</em>，连拍 + 实况照片，起跳前就开始按</dd>
-          <dt>构图</dt><dd>人居中，海平线压到胸线以下，头顶留一格</dd>
+          <dt>参数</dt><dd><em>1x</em>，连拍 + 实况，起跳前就按</dd>
+          <dt>构图</dt><dd>人居中，海平线压胸线以下，头顶留一格</dd>
           <dt>距离</dt><dd>约 <em>3 米</em>，机位齐腰再蹲低一点</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-shieldsun.jpg" alt="沙滩双手挡太阳">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
-        <span class="pin">双手在头顶搭个三角</span>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-shieldsun.jpg" alt="沙滩双手挡太阳" loading="lazy">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
       </div>
-      <div class="body">
-        <p class="ttl"><b>挡太阳</b><span>逆光</span></p>
+      <div class="cap">
+        <div class="row"><b>挡太阳 · 逆光</b><span class="idx">08</span></div>
+        <span class="pin">双手在头顶搭个三角</span>
         <dl class="spec">
-          <dt>参数</dt><dd><em>1x</em>，点脸锁曝光，往暗拉一格保住天空</dd>
+          <dt>参数</dt><dd><em>1x</em>，点脸锁曝光，往暗拉一格保天空</dd>
           <dt>构图</dt><dd>半身：眼睛落在上三分之一，头顶留一格</dd>
           <dt>距离</dt><dd>约 <em>1.2 米</em>，机位齐眼高</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-    <div class="shot-card">
-      <div class="shot">
-        <img src="img/card-forward.jpg" alt="朝镜头走过来">
-        <div class="gl v v1"></div><div class="gl v v2"></div>
-        <div class="gl h h1"></div><div class="gl h h2"></div>
-        <span class="pin">半身、人在走，别站定摆</span>
+    <div class="page"><div class="book">
+      <div class="frame">
+        <div class="pic">
+          <img src="img/card-forward.jpg" alt="朝镜头走过来" loading="lazy">
+          <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
+          <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
+        </div>
       </div>
-      <div class="body">
-        <p class="ttl"><b>向前走</b><span>正面走近</span></p>
+      <div class="cap">
+        <div class="row"><b>向前走 · 正面走近</b><span class="idx">09</span></div>
+        <span class="pin">半身、人在走，别站定摆</span>
         <dl class="spec">
           <dt>参数</dt><dd><em>1x</em>，连拍，人边走近边按</dd>
           <dt>构图</dt><dd>半身：头顶留一格，海平线卡在胸口</dd>
           <dt>距离</dt><dd>约 <em>1.5 米</em>，机位齐胸，边退边拍</dd>
         </dl>
       </div>
-    </div>
+    </div></div>
 
-  </section>
+  </div>
+
+  <div class="pager">
+    <b id="pos">1</b><span>/ 9</span>
+    <div class="dots" id="dots"></div>
+  </div>
 
   <section class="card" id="p">
     <h2>参数 <em>打开相机先设这几项</em></h2>
@@ -252,7 +295,7 @@ footer b{color:#6b7671;font-weight:600}
   </section>
 
   <section class="card" id="c">
-    <h2>构图 <em>五条，适用于上面所有图</em></h2>
+    <h2>构图 <em>五条，适用于上面所有卡</em></h2>
     <ul class="plain">
       <li>头顶留白约 1/3，脚底留一小条地，别切脚。</li>
       <li>地平线压在腰线以下，压不下去就让海占满上半张。</li>
@@ -273,9 +316,30 @@ footer b{color:#6b7671;font-weight:600}
   </section>
 
   <footer>
-    无追踪、无外部请求，可离线保存到手机主屏。<br>
+    无追踪、无外部请求。<br>
     <b>更新</b> <span class="num">2026-12-07</span> · 只收自己收藏过的笔记
   </footer>
 </div>
+
+<script>
+(function(){
+  var deck = document.getElementById('deck');
+  var pos  = document.getElementById('pos');
+  var dots = document.getElementById('dots');
+  var n    = deck.children.length;
+  for (var i = 0; i < n; i++) dots.appendChild(document.createElement('i'));
+  dots.firstChild.className = 'on';
+  var t;
+  deck.addEventListener('scroll', function(){
+    clearTimeout(t);
+    t = setTimeout(function(){
+      var i = Math.round(deck.scrollLeft / deck.clientWidth);
+      i = Math.max(0, Math.min(n - 1, i));
+      pos.textContent = i + 1;
+      for (var k = 0; k < n; k++) dots.children[k].className = (k === i ? 'on' : '');
+    }, 60);
+  }, {passive:true});
+})();
+</script>
 </body>
 </html>
