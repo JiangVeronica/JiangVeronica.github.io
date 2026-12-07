@@ -199,7 +199,7 @@ footer .tools button.danger{color:#a2544a}
 
   <footer>
     数据只存在这台设备的浏览器里，不上传；记录只留最近三周。<br>
-    换手机或清缓存前，先点「导出」存一份 JSON。
+    <span id="saved"></span>
     <div class="tools">
       <button id="exp">导出备份</button>
       <button id="imp">导入备份</button>
@@ -430,9 +430,11 @@ footer .tools button.danger{color:#a2544a}
   }
   function save(){
     prune();
+    state.ts = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { toast("存不下，可能是浏览器的隐私模式"); }
     idbPut(JSON.stringify(state));
+    stamp();
   }
   var IDB = null, IDB_OK = false, IDB_WAIT = null;
 
@@ -676,6 +678,7 @@ footer .tools button.danger{color:#a2544a}
     buildJunk();
     renderNav();
     paint();
+    stamp();
   }
 
   function buildNutri(){
@@ -855,6 +858,13 @@ footer .tools button.danger{color:#a2544a}
     document.querySelector(".var").classList.toggle("hit", vn >= 25);
   }
 
+  function stamp(){
+    var el = document.getElementById("saved");
+    if (!el) return;
+    if (!state.ts) { el.textContent = ""; return; }
+    var d = new Date(state.ts);
+    el.textContent = "最后写入 " + (d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
   function renderNav(){
     var curM = mondayFromKey(cur);
     var todayM = mondayFromKey(TODAY);
