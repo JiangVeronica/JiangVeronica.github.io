@@ -211,52 +211,54 @@ footer .tools button.danger{color:#a2544a}
   var SEEN = {};
 
   var FOODS = [
-    { id:"grain", names:["燕麦"],   cat:"谷薯 · 主食", c:"#b08530",
+    { id:"grain", names:["燕麦"],   cat:"谷薯 · 主食", c:"#b08530", t:["carb","fiber","mg"],
       d:"复合碳水、β-葡聚糖、B1/B2、镁" },
-    { id:"veg",   names:["西兰花"],  cat:"蔬菜 · 深色", c:"#2f6b4f",
-      d:"维生素 C、维生素 K、叶酸、膳食纤维" },
-    { id:"veg2",  names:["胡萝卜"],  cat:"蔬菜 · 根茎", c:"#b8663a",
+    { id:"veg",   names:["西兰花"],  cat:"蔬菜 · 深色", c:"#2f6b4f", t:["vc","vk"],
+      d:"维生素 C、维生素 K、叶酸" },
+    { id:"veg2",  names:["胡萝卜"],  cat:"蔬菜 · 根茎", c:"#b8663a", t:["va","fiber","k"],
       d:"β-胡萝卜素（维生素 A）、钾、膳食纤维" },
-    { id:"fruit", names:["苹果"],   cat:"水果", c:"#b8613f",
+    { id:"fruit", names:["苹果"],   cat:"水果", c:"#b8613f", t:["fiber","k"],
       d:"果胶、钾、多酚" },
-    { id:"dairy", names:["牛奶"],   cat:"奶类", c:"#4a6f8a",
-      d:"优质蛋白、钙、B2/B12" },
-    { id:"soy",   names:["豆腐"],   cat:"大豆制品", c:"#82963f",
+    { id:"dairy", names:["牛奶"],   cat:"奶类", c:"#4a6f8a", t:["ca","b","i"],
+      d:"钙、B2/B12、碘" },
+    { id:"soy",   names:["豆腐"],   cat:"大豆制品", c:"#82963f", t:["protein","ca","mg"],
       d:"植物蛋白、钙、异黄酮、镁" },
-    { id:"nut",   names:["核桃"],   cat:"坚果", c:"#9a6b3f",
-      d:"α-亚麻酸（ω-3）、维生素 E、镁" },
-    { id:"fish",  names:["三文鱼"],  cat:"鱼虾水产", c:"#3b6f86",
-      d:"优质蛋白、EPA/DHA、维生素 D、硒" },
-    { id:"egg",   names:["鸡蛋"],   cat:"蛋类", c:"#b08a2e",
-      d:"完全蛋白、胆碱、叶黄素、维生素 A、B12" },
-    { id:"meat",  names:["鸡胸肉"],  cat:"禽畜瘦肉", c:"#96524a",
-      d:"优质蛋白、B6、烟酸、硒" }
+    { id:"nut",   names:["核桃"],   cat:"坚果", c:"#9a6b3f", t:["ve","efa","mg"],
+      d:"维生素 E、α-亚麻酸（ω-3）、镁" },
+    { id:"fish",  names:["三文鱼"],  cat:"鱼虾水产", c:"#3b6f86", t:["vd","efa"],
+      d:"维生素 D、EPA/DHA" },
+    { id:"egg",   names:["鸡蛋"],   cat:"蛋类", c:"#b08a2e", t:["protein","va","se"],
+      d:"完全蛋白、维生素 A、胆碱、硒" },
+    { id:"meat",  names:["鸡胸肉"],  cat:"禽畜 · 白肉", c:"#96524a", t:["protein","b","se"],
+      d:"优质蛋白、B6、烟酸、硒" },
+    { id:"redm",  names:["瘦牛肉"],  cat:"禽畜 · 红肉", c:"#8c3f36", t:["fe","zn","protein"],
+      d:"血红素铁、锌、优质蛋白" }
   ];
 
   var NUTRI = [
     { g:"宏量营养", rows:[
-      { n:"蛋白质",      src:["dairy","soy","fish","egg","meat"] },
-      { n:"碳水",        src:["grain"] },
-      { n:"必需脂肪酸",   src:["fish","nut"] },
-      { n:"膳食纤维",     src:["grain","veg","veg2","fruit","soy"] },
-      { n:"水 1.5–1.7L", src:[], s:"另外算，不在清单里" }
+      { n:"蛋白质",      k:"protein" },
+      { n:"碳水",        k:"carb" },
+      { n:"必需脂肪酸",   k:"efa" },
+      { n:"膳食纤维",     k:"fiber" },
+      { n:"水 1.5–1.7L", k:"water", s:"另外算，不在清单里" }
     ]},
     { g:"维生素", rows:[
-      { n:"维生素 A", src:["veg2","egg"] },
-      { n:"B 族",     src:["grain","meat","egg","soy","dairy"] },
-      { n:"维生素 C", src:["veg"] },
-      { n:"维生素 D", src:["fish"] },
-      { n:"维生素 E", src:["nut"] },
-      { n:"维生素 K", src:["veg"] }
+      { n:"维生素 A", k:"va" },
+      { n:"B 族",     k:"b" },
+      { n:"维生素 C", k:"vc" },
+      { n:"维生素 D", k:"vd" },
+      { n:"维生素 E", k:"ve" },
+      { n:"维生素 K", k:"vk" }
     ]},
     { g:"矿物质", rows:[
-      { n:"钙", src:["dairy","soy"] },
-      { n:"铁", src:["meat"] },
-      { n:"锌", src:["meat","nut"] },
-      { n:"硒", src:["fish","egg","meat"] },
-      { n:"碘", src:["fish","dairy"] },
-      { n:"钾", src:["fruit","veg","veg2","soy"] },
-      { n:"镁", src:["grain","nut","soy"] }
+      { n:"钙", k:"ca" },
+      { n:"铁", k:"fe" },
+      { n:"锌", k:"zn" },
+      { n:"硒", k:"se" },
+      { n:"碘", k:"i" },
+      { n:"钾", k:"k" },
+      { n:"镁", k:"mg" }
     ]}
   ];
 
@@ -265,24 +267,43 @@ footer .tools button.danger{color:#a2544a}
   var OPEN = {};
 
   var LIB = {
-    grain:["燕麦","米饭","馒头","面条","米粉","小米粥","玉米","红薯","紫薯","土豆","山药","糙米",
-           "全麦面包","荞麦面","藜麦","薏米","年糕","粥","烧饼","油条","米线","粉丝","芋头","意大利面"],
-    veg:  ["西兰花","菠菜","油菜","生菜","白菜","芥蓝","空心菜","韭菜","芹菜","南瓜","番茄",
-           "黄瓜","茄子","冬瓜","苦瓜","青椒","洋葱","白萝卜","蒜薹","豆角","香菇","金针菇","木耳",
-           "海带","莲藕","豆芽","莴笋","西葫芦","秋葵","紫甘蓝","芦笋","茼蒿","荠菜","娃娃菜","丝瓜","紫菜"],
+    grain:["燕麦","燕麦片","米饭","馒头","面条","米粉","米线","河粉","乌冬面","小米粥","玉米","红薯",
+           "紫薯","土豆","山药","芋头","糙米","黑米","紫米","全麦面包","全麦馒头","荞麦面","藜麦","薏米",
+           "年糕","粥","烧饼","油条","粉丝","意大利面"],
+    veg:  ["西兰花","菠菜","油菜","菜心","鸡毛菜","生菜","白菜","娃娃菜","芥蓝","空心菜","茼蒿","荠菜",
+           "韭菜","芹菜","南瓜","番茄","黄瓜","茄子","冬瓜","苦瓜","青椒","甜椒","洋葱","白萝卜","蒜薹",
+           "豆角","豌豆","荷兰豆","香菇","金针菇","平菇","杏鲍菇","木耳","海带","紫菜","莲藕","豆芽",
+           "莴笋","西葫芦","秋葵","紫甘蓝","芦笋","丝瓜","苋菜","芥菜"],
     veg2: ["胡萝卜"],
     fruit:["苹果","香蕉","橙子","橘子","梨","桃","葡萄","西瓜","草莓","蓝莓","猕猴桃","芒果","柚子",
-           "樱桃","火龙果","柿子","石榴","哈密瓜","山楂","鲜枣","牛油果","荔枝","龙眼","杨梅","杏","无花果",
-           "木瓜","柠檬","百香果"],
-    dairy:["牛奶","酸奶","奶酪","奶粉","羊奶","舒化奶","奶片","黄油"],
-    soy:  ["豆腐","豆浆","豆干","腐竹","豆皮","纳豆","毛豆","黄豆","黑豆","豆腐脑","素鸡","千张"],
-    nut:  ["核桃","杏仁","腰果","花生","瓜子","开心果","榛子","松子","巴旦木","芝麻","南瓜子",
-           "夏威夷果","碧根果","栗子"],
-    fish: ["三文鱼","鲈鱼","带鱼","鲅鱼","黄花鱼","鲫鱼","草鱼","虾","虾仁","螃蟹","蛤蜊","扇贝",
-           "生蚝","鱿鱼","金枪鱼","鳕鱼","鳗鱼","沙丁鱼","小龙虾","墨鱼","虾皮","海参"],
-    egg:  ["鸡蛋","鸭蛋","鹌鹑蛋","鹅蛋","皮蛋","咸鸭蛋","蛋清"],
-    meat: ["鸡胸肉","鸡腿","鸡翅","猪里脊","瘦猪肉","牛腱","牛肉","羊肉","鸭肉","猪肝","鸡肝",
-           "排骨","培根","香肠","火腿","肉馅"]
+           "樱桃","火龙果","柿子","石榴","哈密瓜","山楂","鲜枣","牛油果","荔枝","龙眼","杨梅","杏",
+           "无花果","木瓜","柠檬","百香果","李子","枇杷","桑葚"],
+    dairy:["牛奶","低脂奶","舒化奶","酸奶","希腊酸奶","奶酪","奶粉","羊奶","奶片","黄油"],
+    soy:  ["豆腐","豆浆","豆干","豆皮","豆腐丝","豆泡","腐竹","千张","素鸡","豆腐脑","纳豆","毛豆",
+           "黄豆","黑豆","鹰嘴豆"],
+    nut:  ["核桃","杏仁","腰果","花生","瓜子","葵花籽","开心果","榛子","松子","巴旦木","亚麻籽",
+           "芝麻","南瓜子","夏威夷果","碧根果","栗子"],
+    fish: ["三文鱼","金枪鱼","鳕鱼","沙丁鱼","鲈鱼","鲅鱼","带鱼","黄花鱼","鲫鱼","草鱼","罗非鱼",
+           "黄鳝","泥鳅","虾","虾仁","虾皮","小龙虾","螃蟹","蛤蜊","扇贝","生蚝","青口贝","鱿鱼",
+           "墨鱼","章鱼","海参","鳗鱼"],
+    egg:  ["鸡蛋","鸭蛋","鹌鹑蛋","鹅蛋","蛋清","咸鸭蛋","皮蛋"],
+    meat: ["鸡胸肉","鸡腿","鸡翅","鸡胗","鸡肝","鸭肉","鸭腿","鸭胸","鹅肉","火鸡胸"],
+    redm: ["瘦牛肉","牛肉","牛腱","牛腩","牛肝","瘦猪肉","猪里脊","排骨","肉馅","猪肝","猪蹄",
+           "羊肉","羊排","鸭血","猪血","培根","香肠","火腿"]
+  };
+
+  var TOP = {
+    "南瓜":["va","fiber"], "菠菜":["va","vc","fe"], "苋菜":["va","ca"], "荠菜":["va","ca"],
+    "油菜":["va","ca"], "菜心":["va","vc"], "番茄":["vc","k"], "青椒":["vc"], "甜椒":["vc"],
+    "紫甘蓝":["vc","vk"], "白菜":["vc"], "草莓":["vc"], "猕猴桃":["vc"], "鲜枣":["vc"],
+    "橙子":["vc","k"], "柠檬":["vc"], "香蕉":["k"], "牛油果":["efa","k"],
+    "酸奶":["ca","protein"], "希腊酸奶":["protein","ca"], "奶酪":["ca","protein"],
+    "豆浆":["protein"], "黑豆":["protein","fe"], "鹰嘴豆":["protein","fiber"],
+    "杏仁":["ve","ca"], "葵花籽":["ve"], "亚麻籽":["efa"], "芝麻":["ca","fe"],
+    "猪肝":["fe","va"], "牛肝":["fe","va"], "鸭血":["fe"], "猪血":["fe"],
+    "羊肉":["fe","zn"], "羊排":["fe","zn"], "排骨":["fe","zn"],
+    "虾":["se","protein"], "虾仁":["se","protein"], "生蚝":["zn","se"], "蛤蜊":["fe","se"],
+    "紫菜":["i","fe"], "海带":["i"], "燕麦片":["fiber","carb"], "黑米":["fiber","carb"]
   };
 
   var ALIAS = {
@@ -557,17 +578,28 @@ footer .tools button.danger{color:#a2544a}
     NUTRI.forEach(function(grp){
       html += '<div class="ngroup">' + grp.g + "</div>";
       grp.rows.forEach(function(r){
-        var txt = r.s || r.src.map(function(id){
-          var f = foodById(id);
-          return f ? labelOf(f).t : "";
-        }).join(" ");
-        html += '<div class="nrow" data-src="' + r.src.join(",") + '">' +
+        html += '<div class="nrow" data-k="' + r.k + '"' + (r.s ? ' data-fixed="1"' : "") + ">" +
                   '<span class="nm">' + r.n + "</span>" +
-                  '<span class="ns">' + txt + "</span>" +
+                  '<span class="ns">' + (r.s || "") + "</span>" +
                 "</div>";
       });
     });
     document.getElementById("nutri").innerHTML = html;
+  }
+
+  function srcNames(key, by){
+    var out = [];
+    for (var i = 0; i < FOODS.length; i++) {
+      var f = FOODS[i];
+      if (!by[f.id]) continue;
+      if ((f.t || []).indexOf(key) > -1) { out.push(labelOf(f).t); continue; }
+      var ex = extras(cur, f.id);
+      for (var j = 0; j < ex.length; j++) {
+        var ov = TOP[ex[j]];
+        if (ov && ov.indexOf(key) > -1) { out.push(ex[j]); break; }
+      }
+    }
+    return out;
   }
 
   function snackCounts(){
@@ -676,13 +708,11 @@ footer .tools button.danger{color:#a2544a}
     var dim = n > 0;
     var lack = [];
     Array.prototype.forEach.call(document.querySelectorAll(".nrow"), function(row){
-      var src = row.getAttribute("data-src");
-      var off = false;
-      if (src) {
-        var list = src.split(",");
-        off = dim && !list.some(function(id){ return by[id]; });
-        if (off) lack.push(row.querySelector(".nm").textContent);
-      }
+      if (row.getAttribute("data-fixed")) return;
+      var names = srcNames(row.getAttribute("data-k"), by);
+      row.querySelector(".ns").textContent = names.join(" ");
+      var off = dim && !names.length;
+      if (off) lack.push(row.querySelector(".nm").textContent);
       row.classList.toggle("dim", off);
     });
 
@@ -690,7 +720,7 @@ footer .tools button.danger{color:#a2544a}
     nm.classList.toggle("on", dim);
     nm.classList.toggle("ok", dim && lack.length === 0);
     if (lack.length === 0) {
-      nm.innerHTML = "18 项营养都有来源了，这周齐了 ✓";
+      nm.innerHTML = "营养都覆盖到了，这周齐了 ✓";
     } else {
       var short4 = lack.slice(0, 4).map(function(x){ return "<b>" + x + "</b>"; });
       nm.innerHTML = "这周还缺 " + lack.length + " 项：" + short4.join("、") + (lack.length > 4 ? " 等" : "");
