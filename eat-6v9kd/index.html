@@ -105,9 +105,11 @@ h1{font-size:20px;margin:0 0 4px;letter-spacing:.4px;font-weight:600}
 .jchip{border:1px solid #e7e4e0;background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;
   font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#4a564f;transition:.12s}
 .jchip:hover{background:#fcfaf8;border-color:#ded8d2}
-.jchip b{font-weight:600;color:#a2544a;font-size:11px;font-variant-numeric:tabular-nums}
+.jchip b{font-weight:600;color:#3f7d5c;font-size:11px;font-variant-numeric:tabular-nums}
 .jchip[data-n="0"] b{display:none}
 .jchip[data-n="0"]{color:#5d6a63}
+.jchip[data-full="1"]{background:#f4f6f2;border-color:#e7ebe4;color:#9ba69f}
+.jchip[data-full="1"]:hover{background:#f4f6f2;border-color:#e7ebe4}
 .jline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:11px;
   font-size:11px;color:#8b958f;line-height:1.6}
 .jsum{color:#5d6a63;flex:1}
@@ -163,7 +165,7 @@ footer .tools button.danger{color:#a2544a}
   <div class="sec"><b>本周清单</b><span>近三周里记到 2 周，<br>就换成那样吃</span></div>
   <div id="list"></div>
 
-  <div class="sec"><b>这周吃的垃圾零食</b><span>只记账，不评判</span></div>
+  <div class="sec"><b>这周吃的垃圾零食</b><span>每种一周只记 1 次</span></div>
   <div class="junk">
     <div class="jchips" id="jchips"></div>
     <div class="jline">
@@ -574,11 +576,14 @@ footer .tools button.danger{color:#a2544a}
     Object.keys(counts).forEach(function(n){ if (names.indexOf(n) < 0) names.push(n); });
     box.innerHTML = names.map(function(n){
       return '<button class="jchip" type="button" data-name="' + n + '" data-n="' + (counts[n] || 0) + '">' +
-             n + "<b>" + (counts[n] ? "×" + counts[n] : "") + "</b></button>";
+             n + "<b>" + (counts[n] ? "✓" : "") + "</b></button>";
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll(".jchip"), function(b){
       b.addEventListener("click", function(){
-        week(cur).s.push(b.getAttribute("data-name"));
+        var name = b.getAttribute("data-name");
+        var s = week(cur).s;
+        if (s.indexOf(name) > -1) { toast(name + " 这周已经记过 1 次，限额用完了"); return; }
+        s.push(name);
         save(); buildJunk();
       });
     });
@@ -589,18 +594,19 @@ footer .tools button.danger{color:#a2544a}
     var w = peek(cur);
     var total = w.s.length;
     var counts = snackCounts();
-    var parts = Object.keys(counts).map(function(n){ return n + "×" + counts[n]; });
+    var parts = Object.keys(counts).map(function(n){ return n + (counts[n] > 1 ? "×" + counts[n] : ""); });
     var sum = document.getElementById("jsum");
     if (!total) {
       sum.textContent = "本周还没有记";
     } else {
-      sum.innerHTML = "本周 <b>" + total + "</b> 次 · " + parts.join(" · ");
+      sum.innerHTML = "本周 <b>" + total + "</b> 种 · " + parts.join(" · ");
     }
 
     Array.prototype.forEach.call(document.querySelectorAll(".jchip"), function(b){
       var n = counts[b.getAttribute("data-name")] || 0;
       b.setAttribute("data-n", n);
-      b.querySelector("b").textContent = n ? "×" + n : "";
+      b.setAttribute("data-full", n > 0 ? "1" : "0");
+      b.querySelector("b").textContent = n > 1 ? "×" + n : (n ? "✓" : "");
     });
 
     var trend = [];
@@ -608,7 +614,7 @@ footer .tools button.danger{color:#a2544a}
       var m = mondayFromKey(TODAY); m.setDate(m.getDate() - 7 * i);
       trend.push(peek(keyOf(m)).s.length);
     }
-    document.getElementById("jtrend").textContent = "最近三周：" + trend.join(" · ") + " 次";
+    document.getElementById("jtrend").textContent = "最近三周：" + trend.join(" · ") + " 种";
   }
 
   function paint(){
@@ -733,7 +739,9 @@ footer .tools button.danger{color:#a2544a}
     var el = document.getElementById("jin");
     var v = (el.value || "").replace(/\s+/g, "");
     if (!v) return;
-    week(cur).s.push(v);
+    var s = week(cur).s;
+    if (s.indexOf(v) > -1) { toast(v + " 这周已经记过 1 次，限额用完了"); return; }
+    s.push(v);
     el.value = "";
     save(); buildJunk();
   });
