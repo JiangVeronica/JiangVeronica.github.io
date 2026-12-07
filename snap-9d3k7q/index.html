@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f2f5f1">
+<title>拍照速查</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f2f5f1;color:#1f2421;
+  font:15px/1.65 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:34px 16px 40px}
+h1{font-size:22px;margin:0 0 6px;font-weight:600;letter-spacing:.5px}
+.sub{margin:0 0 14px;color:#7b8580;font-size:12.5px;line-height:1.7}
+.num{font-family:"Century Gothic","PingFang SC",sans-serif;letter-spacing:.3px}
+
+.chips{position:sticky;top:0;z-index:9;display:flex;gap:8px;overflow-x:auto;
+  padding:9px 16px 11px;margin:0 -16px 8px;
+  background:linear-gradient(#f2f5f1 76%,rgba(242,245,241,0));scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;font-size:12.5px;color:#5d6763;text-decoration:none;background:#fff;
+  border:1px solid #e4e8e3;border-radius:999px;padding:6px 13px}
+.chips a:active{background:#eef2ec}
+
+.card{background:#fff;border:1px solid #e4e8e3;border-radius:16px;padding:18px 16px 16px;
+  margin:0 0 14px;box-shadow:0 1px 2px rgba(31,36,33,.045)}
+.card h2{margin:0 0 3px;font-size:17px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.card h2 em{font-style:normal;font-size:11.5px;color:#8fa39a;font-weight:400}
+.lead{margin:8px 0 14px;font-size:13px;color:#7b8580;line-height:1.7}
+
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{position:relative;padding:0 0 0 30px;margin:0 0 11px;font-size:14.5px;line-height:1.6}
+ol.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;
+  width:20px;height:20px;border-radius:7px;background:#eef4ee;color:#3e7a5c;
+  font-size:11.5px;line-height:20px;text-align:center;font-family:"Century Gothic",sans-serif}
+ol.steps li b{font-weight:600}
+ol.steps li i{font-style:normal;display:block;color:#8a948f;font-size:12.5px;margin-top:2px}
+.tag{display:inline-block;font-size:10.5px;color:#9db0a6;border:1px solid #e7ece7;
+  border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px;letter-spacing:.5px}
+
+figure{margin:0 0 16px}
+figure img{width:100%;display:block;border-radius:12px;border:1px solid #edf0ec}
+figcaption{margin-top:7px;font-size:12.5px;color:#8a948f;line-height:1.6}
+figcaption b{color:#5d6763;font-weight:600}
+
+.howto{display:flex;gap:10px;background:#f4f8f4;border-radius:12px;padding:12px 13px;margin:4px 0 16px}
+.howto div{flex:1;font-size:12.5px;color:#2f4a3c;line-height:1.6}
+.howto b{display:block;font-family:"Century Gothic",sans-serif;font-size:17px;color:#3e7a5c;
+  font-weight:600;margin-bottom:1px}
+
+.diagram{background:#fbfcfa;border:1px solid #edf0ec;border-radius:12px;padding:12px;margin:2px 0 14px}
+.diagram svg{width:100%;height:auto;display:block}
+
+ul.plain{margin:0;padding:0;list-style:none}
+ul.plain li{font-size:14px;line-height:1.62;padding:0 0 0 15px;position:relative;margin-bottom:6px}
+ul.plain li:before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;
+  border-radius:50%;background:#b9c7bf}
+.small{font-size:12.5px;color:#8a948f;line-height:1.75}
+
+footer{margin-top:22px;color:#9aa39e;font-size:11.5px;line-height:1.95}
+footer b{color:#6b7671;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>拍照速查</h1>
+  <p class="sub">从我的小红书收藏里扒出来的图文笔记，重排成“照着做”的顺序 · 更新 <span class="num">2026-12-07</span></p>
+
+  <nav class="chips">
+    <a href="#p">参数</a>
+    <a href="#c">构图</a>
+    <a href="#pose">姿势</a>
+    <a href="#wear">穿搭</a>
+    <a href="#about">说明</a>
+  </nav>
+
+  <!-- ===== 参数 ===== -->
+  <section class="card" id="p">
+    <h2>参数 <em>相机打开先设这几项</em></h2>
+    <p class="lead">只有前两条来自收藏，其余是通用经验，我标了“通用”，你嫌啰嗦可以只看带“收藏”的。</p>
+    <ol class="steps">
+      <li><b>风大就开连拍</b><span class="tag">收藏</span><i>单张几乎抓不到头发和裙摆同时在位的那一下，连拍里挑。</i></li>
+      <li><b>等浪打上来再按快门</b><span class="tag">收藏</span><i>白浪花一进画面，照片立刻干净又有生命力；空沙滩拍出来发闷。</i></li>
+      <li><b>人像模式 + <span class="num">1x</span> 起步，全身退到 <span class="num">2x</span></b><span class="tag">通用</span><i>别用 <span class="num">0.5x</span> 拍人，边角会塌；<span class="num">2x</span> 站远一点，人不变形。</i></li>
+      <li><b>长按屏幕锁曝光</b><span class="tag">通用</span><i>海边一片白，不锁的话人脸忽明忽暗；锁定后再往下拉两格压暗。</i></li>
+      <li><b>逆光点脸测光，顺光点天压一点</b><span class="tag">通用</span><i>逆光保脸、天空过曝一点点；顺光压暗保住云的层次。</i></li>
+    </ol>
+  </section>
+
+  <!-- ===== 构图 ===== -->
+  <section class="card" id="c">
+    <h2>构图 <em>五条，照着摆机位</em></h2>
+    <p class="lead">从下面那些示例图里反推出来的规律，不是笔记原话。</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="全身构图示意">
+        <rect x="1" y="1" width="298" height="198" rx="8" fill="#f4f8f4" stroke="#dde5dd"/>
+        <line x1="100" y1="1" x2="100" y2="199" stroke="#e2eae2" stroke-dasharray="3 5"/>
+        <line x1="200" y1="1" x2="200" y2="199" stroke="#e2eae2" stroke-dasharray="3 5"/>
+        <line x1="1" y1="132" x2="299" y2="132" stroke="#8ab3a0" stroke-dasharray="5 4"/>
+        <text x="10" y="126" font-size="9.5" fill="#6f8d7e" font-family="system-ui">地平线压在腰线以下</text>
+        <g stroke="#2f6b4f" stroke-width="2.6" stroke-linecap="round" fill="none">
+          <circle cx="100" cy="58" r="8" fill="#2f6b4f" stroke="none"/>
+          <path d="M100 66 V118"/>
+          <path d="M100 78 L84 100"/>
+          <path d="M100 78 L116 100"/>
+          <path d="M100 118 L90 170"/>
+          <path d="M100 118 L110 170"/>
+        </g>
+        <text x="116" y="54" font-size="9.5" fill="#5d6763" font-family="system-ui">头顶留白 1/3</text>
+        <text x="150" y="186" font-size="9.5" fill="#5d6763" font-family="system-ui">脚底留一点地，别切脚</text>
+        <text x="30" y="40" font-size="9.5" fill="#8fa39a" font-family="system-ui">人站三分线</text>
+      </svg>
+    </div>
+
+    <ol class="steps">
+      <li><b>头顶留白约 1/3，脚底留一小条地</b><i>不要顶天立地，也别把脚切掉。</i></li>
+      <li><b>地平线压在腰线以下</b><i>压不下去就让海占满上半张，地平线从头顶穿过去最难看。</i></li>
+      <li><b>人别站正中，靠左右三分线</b><i>给视线方向留空，人才不像贴上去的。</i></li>
+      <li><b>想显腿长就蹲下来拍</b><i>镜头压到胸口以下，手机稍向上仰一点点。</i></li>
+      <li><b>背景只留一条水平线</b><i>海和天就够；船、路人、遮阳伞一进来，画面立刻脏。</i></li>
+    </ol>
+  </section>
+
+  <!-- ===== 姿势 ===== -->
+  <section class="card" id="pose">
+    <h2>姿势 <em>直接抄，一张选三个</em></h2>
+
+    <div class="howto">
+      <div><b>3</b>挑动作，别贪多</div>
+      <div><b>5</b>每个连拍五张</div>
+      <div><b>1</b>留一张就够</div>
+    </div>
+
+    <figure>
+      <img src="img/sea-1.jpg" alt="海边九宫格姿势：摆大字、画爱心、拍背影、托着脸、坐沙滩、对海喊、回头看、举双手、沿海走">
+      <figcaption><b>沙滩版 · 九动作</b><br>最不容易翻车的一组：摆大字、画爱心、拍背影、托着脸、坐沙滩、对海喊、回头看、举双手、沿海走。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="img/sea-2.jpg" alt="海边九宫格姿势：回头笑、跳起来、向前走、掐腰笑、挡太阳、大字跳、捂嘴笑、踢水玩、摸摸头">
+      <figcaption><b>活泼版 · 九动作</b><br>跳起来、大字跳、踢水玩这三张最费快门，先拍它们，人还有力气。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="img/sea-3.jpg" alt="礁石九宫格姿势：前踢腿、举双手、挡太阳、伸懒腰、拿眼镜、撅屁股、跨一步、托下巴、掐着腰">
+      <figcaption><b>礁石版 · 九动作</b><br>站高处时腿一前一后、脚尖点出去，人被拉长；蹲石头上拍要压低机位。</figcaption>
+    </figure>
+
+    <p class="small">图里的动作名是原作者标的，我原样保留，照着摆就行。</p>
+  </section>
+
+  <!-- ===== 穿搭 ===== -->
+  <section class="card" id="wear">
+    <h2>穿搭 <em>可选，一句话看完</em></h2>
+    <ul class="plain">
+      <li>海边最稳：单色长裙，白或红。</li>
+      <li>想活泼：小吊带 + 牛仔裤，吊带挑饱和度高的。</li>
+      <li>怕脱妆：打个底、戴墨镜、光脚。</li>
+    </ul>
+  </section>
+
+  <!-- ===== 说明 ===== -->
+  <section class="card" id="about">
+    <h2>说明 <em>这份数据是怎么来的</em></h2>
+    <ul class="plain">
+      <li>收藏页显示 <b class="num">493</b> 条，这次实际翻到 <b class="num">342</b> 条。</li>
+      <li>标题命中拍照关键词 <b class="num">22</b> 条，完整取回正文和配图 <b class="num">15</b> 篇。</li>
+      <li>其中只有 <b class="num">2</b> 篇是图文（能抽出内容），<b class="num">13</b> 篇是视频——要点在口播和画面里，这版没解析，直接跳过。</li>
+      <li>“构图”一节是我从示例图里反推的规律；“参数”里标“通用”的不是你的收藏。</li>
+    </ul>
+  </section>
+
+  <footer>
+    无追踪、无外部请求，可离线保存到手机主屏。<br>
+    <b>更新</b> <span class="num">2026-12-07</span> · 只收自己收藏过的笔记
+  </footer>
+</div>
+</body>
+</html>
