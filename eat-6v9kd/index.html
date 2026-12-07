@@ -28,8 +28,7 @@ body{margin:0;background:#f2f5f1;color:#1f2421;
 .wkmid b{display:block;font-size:13.5px;font-weight:600;letter-spacing:.2px}
 .wkmid i{display:block;font-style:normal;font-size:11px;color:#8b958f;margin-top:2px}
 
-h1{font-size:20px;margin:0 0 4px;letter-spacing:.4px;font-weight:600}
-.lede{margin:0 0 16px;color:#8b958f;font-size:11.5px;line-height:1.7}
+h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 
 .hero{background:#fff;border:1px solid #e5eae3;border-radius:18px;padding:15px 16px 16px;
   margin:0 0 18px;box-shadow:0 1px 2px rgba(31,36,33,.04)}
@@ -91,7 +90,6 @@ h1{font-size:20px;margin:0 0 4px;letter-spacing:.4px;font-weight:600}
 
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 10px;gap:10px}
 .sec b{font-size:12.5px;font-weight:600;letter-spacing:.5px;color:#3c4741;flex:none}
-.sec span{font-size:10.5px;color:#a2aba5;text-align:right;line-height:1.5}
 
 .ncard{background:#fff;border:1px solid #e5eae3;border-radius:16px;padding:4px 14px 12px}
 .ngroup{font-size:10px;color:#a8b1ab;letter-spacing:1.4px;margin:12px 0 5px}
@@ -154,18 +152,17 @@ footer .tools button.danger{color:#a2544a}
   </div>
 
   <h1>这周补到哪几类</h1>
-  <p class="lede">一类勾一次，勾了就算这周吃到。行尾 ＋ 能搜食物补记，会自动归到它该在的那一类；再往下有一张零食账。</p>
 
   <section class="hero">
     <div class="segs" id="segs"></div>
-    <p class="hn"><b id="okNum">0</b><span>/ 9 类已补</span></p>
+    <p class="hn"><b id="okNum">0</b><span id="okAll"></span></p>
     <p class="gap" id="gapText">这周还没开始勾</p>
   </section>
 
-  <div class="sec"><b>本周清单</b><span>近三周里记到 2 周，<br>就换成那样吃</span></div>
+  <div class="sec"><b>本周清单</b></div>
   <div id="list"></div>
 
-  <div class="sec"><b>这周吃的垃圾零食</b><span>每种一周只记 1 次</span></div>
+  <div class="sec"><b>这周吃的垃圾零食</b></div>
   <div class="junk">
     <div class="jchips" id="jchips"></div>
     <div class="jline">
@@ -181,7 +178,7 @@ footer .tools button.danger{color:#a2544a}
     </div>
   </div>
 
-  <div class="sec"><b>人体必需的营养</b><span>灰掉 = 这周还没来源</span></div>
+  <div class="sec"><b>人体必需的营养</b></div>
   <div class="ncard"><div class="nmiss" id="nmiss"></div><div id="nutri"></div></div>
 
   <footer>
@@ -195,7 +192,7 @@ footer .tools button.danger{color:#a2544a}
     </div>
     <details class="basis">
       <summary>依据《中国居民膳食指南（2022）》</summary>
-      <p>每周 25 种以上食物；谷类 200–300g/天（全谷杂豆 50–150g）、蔬菜 300–500g/天（深色占一半）、水果 200–350g/天、奶相当于 300ml 液态奶/天、大豆坚果 25–35g/天、鱼 2 次/周（300–500g）、蛋 300–350g/周、畜禽肉 300–500g/周。这里把克数换成「一类吃没吃到」，每个种类只留一个最常吃的代表。食物库里的分类按这九类归档（土豆、红薯、玉米算谷薯，不算蔬菜）。</p>
+      <p>每周 25 种以上食物；谷类 200–300g/天（全谷杂豆 50–150g）、蔬菜 300–500g/天（深色占一半）、水果 200–350g/天、奶相当于 300ml 液态奶/天、大豆坚果 25–35g/天、鱼 2 次/周（300–500g）、蛋 300–350g/周、畜禽肉 300–500g/周。这里把克数换成「一类吃没吃到」，每个种类只留一个最常吃的代表。食物库里的分类按谷薯、蔬菜、水果、奶、大豆、坚果、鱼虾、蛋、禽畜肉归档（土豆、红薯、玉米算谷薯，不算蔬菜）。营养那栏只把「真能撑起这个量」的食物算作来源，含量只有一丁点的（比如苹果的维生素 C）不计。</p>
     </details>
   </footer>
 </div>
@@ -214,50 +211,52 @@ footer .tools button.danger{color:#a2544a}
   var SEEN = {};
 
   var FOODS = [
-    { id:"grain", names:["燕麦"],           cat:"谷薯 · 主食", c:"#b08530",
+    { id:"grain", names:["燕麦"],   cat:"谷薯 · 主食", c:"#b08530",
       d:"复合碳水、β-葡聚糖、B1/B2、镁" },
-    { id:"veg",   names:["西兰花","胡萝卜"], cat:"蔬菜 · 深色", c:"#2f6b4f",
+    { id:"veg",   names:["西兰花"],  cat:"蔬菜 · 深色", c:"#2f6b4f",
       d:"维生素 C、维生素 K、叶酸、膳食纤维" },
-    { id:"fruit", names:["苹果"],           cat:"水果", c:"#b8613f",
-      d:"维生素 C、果胶、钾、多酚" },
-    { id:"dairy", names:["牛奶"],           cat:"奶类", c:"#4a6f8a",
-      d:"优质蛋白、钙、维生素 D/B2/B12" },
-    { id:"soy",   names:["豆腐"],           cat:"大豆制品", c:"#82963f",
+    { id:"veg2",  names:["胡萝卜"],  cat:"蔬菜 · 根茎", c:"#b8663a",
+      d:"β-胡萝卜素（维生素 A）、钾、膳食纤维" },
+    { id:"fruit", names:["苹果"],   cat:"水果", c:"#b8613f",
+      d:"果胶、钾、多酚" },
+    { id:"dairy", names:["牛奶"],   cat:"奶类", c:"#4a6f8a",
+      d:"优质蛋白、钙、B2/B12" },
+    { id:"soy",   names:["豆腐"],   cat:"大豆制品", c:"#82963f",
       d:"植物蛋白、钙、异黄酮、镁" },
-    { id:"nut",   names:["核桃"],           cat:"坚果", c:"#9a6b3f",
+    { id:"nut",   names:["核桃"],   cat:"坚果", c:"#9a6b3f",
       d:"α-亚麻酸（ω-3）、维生素 E、镁" },
-    { id:"fish",  names:["三文鱼"],          cat:"鱼虾水产", c:"#3b6f86",
+    { id:"fish",  names:["三文鱼"],  cat:"鱼虾水产", c:"#3b6f86",
       d:"优质蛋白、EPA/DHA、维生素 D、硒" },
-    { id:"egg",   names:["鸡蛋"],           cat:"蛋类", c:"#b08a2e",
-      d:"完全蛋白、胆碱、叶黄素、维生素 A/D/B12" },
-    { id:"meat",  names:["鸡胸肉"],          cat:"禽畜瘦肉", c:"#96524a",
-      d:"优质蛋白、维生素 B6、烟酸、硒" }
+    { id:"egg",   names:["鸡蛋"],   cat:"蛋类", c:"#b08a2e",
+      d:"完全蛋白、胆碱、叶黄素、B12" },
+    { id:"meat",  names:["鸡胸肉"],  cat:"禽畜瘦肉", c:"#96524a",
+      d:"优质蛋白、B6、烟酸、硒" }
   ];
 
   var NUTRI = [
     { g:"宏量营养", rows:[
-      { n:"蛋白质",      s:"牛奶 豆腐 鱼 蛋 鸡胸",   src:["dairy","soy","fish","egg","meat"] },
-      { n:"碳水",        s:"燕麦",                 src:["grain"] },
-      { n:"必需脂肪酸",   s:"三文鱼、核桃",          src:["fish","nut"] },
-      { n:"膳食纤维",     s:"燕麦 西兰花 苹果 豆腐",   src:["grain","veg","fruit","soy","nut"] },
-      { n:"水 1.5–1.7L", s:"另外单算，不在清单里",     src:[] }
+      { n:"蛋白质",      src:["dairy","soy","fish","egg","meat"] },
+      { n:"碳水",        src:["grain"] },
+      { n:"必需脂肪酸",   src:["fish","nut"] },
+      { n:"膳食纤维",     src:["grain","veg","veg2","fruit","soy"] },
+      { n:"水 1.5–1.7L", src:[], s:"另外算，不在清单里" }
     ]},
     { g:"维生素", rows:[
-      { n:"维生素 A", s:"西兰花 鸡蛋 牛奶",   src:["veg","egg","dairy"] },
-      { n:"B 族",     s:"燕麦 鸡胸 鸡蛋 豆腐", src:["grain","meat","egg","soy"] },
-      { n:"维生素 C", s:"西兰花 苹果",        src:["veg","fruit"] },
-      { n:"维生素 D", s:"三文鱼 鸡蛋 牛奶",    src:["fish","egg","dairy"] },
-      { n:"维生素 E", s:"核桃",              src:["nut"] },
-      { n:"维生素 K", s:"西兰花",            src:["veg"] }
+      { n:"维生素 A", src:["veg2","egg"] },
+      { n:"B 族",     src:["grain","meat","egg","soy","dairy"] },
+      { n:"维生素 C", src:["veg"] },
+      { n:"维生素 D", src:["fish"] },
+      { n:"维生素 E", src:["nut"] },
+      { n:"维生素 K", src:["veg"] }
     ]},
     { g:"矿物质", rows:[
-      { n:"钙", s:"牛奶 豆腐 西兰花",  src:["dairy","soy","veg"] },
-      { n:"铁", s:"鸡胸 鸡蛋 豆腐",    src:["meat","egg","soy"] },
-      { n:"锌", s:"鸡胸 核桃",        src:["meat","nut"] },
-      { n:"硒", s:"三文鱼 鸡蛋 鸡胸",  src:["fish","egg","meat"] },
-      { n:"碘", s:"三文鱼 牛奶",      src:["fish","dairy"] },
-      { n:"钾", s:"苹果 西兰花 豆腐",  src:["fruit","veg","soy"] },
-      { n:"镁", s:"燕麦 核桃 豆腐",    src:["grain","nut","soy"] }
+      { n:"钙", src:["dairy","soy"] },
+      { n:"铁", src:["meat"] },
+      { n:"锌", src:["meat","nut"] },
+      { n:"硒", src:["fish","egg","meat"] },
+      { n:"碘", src:["fish","dairy"] },
+      { n:"钾", src:["fruit","veg","veg2","soy"] },
+      { n:"镁", src:["grain","nut","soy"] }
     ]}
   ];
 
@@ -268,9 +267,10 @@ footer .tools button.danger{color:#a2544a}
   var LIB = {
     grain:["燕麦","米饭","馒头","面条","米粉","小米粥","玉米","红薯","紫薯","土豆","山药","糙米",
            "全麦面包","荞麦面","藜麦","薏米","年糕","粥","烧饼","油条","米线","粉丝","芋头","意大利面"],
-    veg:  ["西兰花","胡萝卜","菠菜","油菜","生菜","白菜","芥蓝","空心菜","韭菜","芹菜","南瓜","番茄",
+    veg:  ["西兰花","菠菜","油菜","生菜","白菜","芥蓝","空心菜","韭菜","芹菜","南瓜","番茄",
            "黄瓜","茄子","冬瓜","苦瓜","青椒","洋葱","白萝卜","蒜薹","豆角","香菇","金针菇","木耳",
            "海带","莲藕","豆芽","莴笋","西葫芦","秋葵","紫甘蓝","芦笋","茼蒿","荠菜","娃娃菜","丝瓜","紫菜"],
+    veg2: ["胡萝卜"],
     fruit:["苹果","香蕉","橙子","橘子","梨","桃","葡萄","西瓜","草莓","蓝莓","猕猴桃","芒果","柚子",
            "樱桃","火龙果","柿子","石榴","哈密瓜","山楂","鲜枣","牛油果","荔枝","龙眼","杨梅","杏","无花果",
            "木瓜","柠檬","百香果"],
@@ -301,11 +301,14 @@ footer .tools button.danger{color:#a2544a}
     if (!NAME2CAT[k] && NAME2CAT[ALIAS[k]]) NAME2CAT[k] = NAME2CAT[ALIAS[k]];
   });
 
+  function foodById(id){
+    for (var i = 0; i < FOODS.length; i++) { if (FOODS[i].id === id) return FOODS[i]; }
+    return null;
+  }
+
   function catShort(id){
-    for (var i = 0; i < FOODS.length; i++) {
-      if (FOODS[i].id === id) return FOODS[i].cat.split(" · ")[0];
-    }
-    return "";
+    var f = foodById(id);
+    return f ? f.cat.split(" · ")[0] : "";
   }
 
   function search(q){
@@ -554,9 +557,13 @@ footer .tools button.danger{color:#a2544a}
     NUTRI.forEach(function(grp){
       html += '<div class="ngroup">' + grp.g + "</div>";
       grp.rows.forEach(function(r){
+        var txt = r.s || r.src.map(function(id){
+          var f = foodById(id);
+          return f ? labelOf(f).t : "";
+        }).join(" ");
         html += '<div class="nrow" data-src="' + r.src.join(",") + '">' +
                   '<span class="nm">' + r.n + "</span>" +
-                  '<span class="ns">' + r.s + "</span>" +
+                  '<span class="ns">' + txt + "</span>" +
                 "</div>";
       });
     });
@@ -653,13 +660,14 @@ footer .tools button.danger{color:#a2544a}
     var num = document.getElementById("okNum");
     num.textContent = n;
     num.classList.toggle("ok", n === FOODS.length);
+    document.getElementById("okAll").textContent = "/ " + FOODS.length + " 类已补";
 
     var gap = document.getElementById("gapText");
     var miss = FOODS.filter(function(f){ return !by[f.id]; });
     if (n === 0) {
       gap.innerHTML = "这周还没开始勾";
     } else if (!miss.length) {
-      gap.innerHTML = "9 类都吃到了，这周很稳 ✓";
+      gap.innerHTML = FOODS.length + " 类都吃到了，这周很稳 ✓";
     } else {
       var names = miss.slice(0, 4).map(function(f){ return "<b>" + labelOf(f).t + "</b>"; });
       gap.innerHTML = "还缺 " + names.join(" · ") + (miss.length > 4 ? "，共 " + miss.length + " 类" : "");
