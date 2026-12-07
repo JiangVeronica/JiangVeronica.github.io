@@ -46,13 +46,15 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
   transition:background .15s,border-color .15s}
 .item[data-on="1"]{background:#f8fcf9;border-color:#cfe3d2}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 10px 12px 14px;
-  cursor:pointer;border:0;background:none;font-family:inherit;color:inherit;border-radius:14px}
+  cursor:pointer;border:0;background:none;font-family:inherit;color:inherit;border-radius:14px;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .row:active{transform:scale(.995)}
-.chk{position:relative;width:26px;height:26px;border-radius:50%;border:1.5px solid #d7ded7;
-  background:#fff;flex:none;transition:.15s}
-.item[data-on="1"] .chk{background:var(--c,#4f9670);border-color:var(--c,#4f9670)}
-.item[data-on="1"] .chk::after{content:"";position:absolute;left:8.5px;top:5.5px;width:5px;height:9px;
-  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.chk{width:26px;height:26px;border-radius:50%;border:1.5px solid #d7ded7;background:#fff;flex:none;
+  transition:.15s;display:flex;align-items:center;justify-content:center;font-size:11.5px;
+  font-weight:600;color:#a8b2ab;font-variant-numeric:tabular-nums;line-height:1}
+.item[data-on="1"] .chk{background:var(--c,#4f9670);border-color:var(--c,#4f9670);color:#fff}
+.item[data-full="1"] .chk{box-shadow:0 0 0 3px rgba(79,150,112,.10)}
+
 .body{flex:1;min-width:0}
 .t{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
 .t b{font-size:15.5px;font-weight:600;letter-spacing:.2px}
@@ -60,6 +62,17 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .t em{font-style:normal;font-size:9.5px;color:#8b9d91;background:#f1f4f0;border:1px solid #e3eae2;
   border-radius:4px;padding:1px 4px;letter-spacing:.2px}
 .d{display:block;font-size:11px;color:#8b958f;margin-top:3px;line-height:1.55}
+.cnt{flex:none;padding-right:6px;opacity:0;transition:opacity .15s}
+.item[data-on="1"] .cnt{opacity:1}
+.cnt i{font-style:normal;font-size:10px;color:#aab4ac;font-variant-numeric:tabular-nums}
+.secr{display:flex;align-items:center;gap:9px}
+.var{display:flex;align-items:baseline;gap:1px}
+.var b{font-size:12.5px;font-weight:600;color:#8d978f;font-variant-numeric:tabular-nums}
+.var i{font-style:normal;font-size:9.5px;color:#bcc4be}
+.var.hit b{color:#2f7a52}
+.undo{border:1px solid #e3e9e1;background:#fff;color:#8d978f;font:11.5px/1 inherit;
+  padding:5px 9px;border-radius:999px;cursor:pointer}
+.undo:active{background:#f2f6f1}
 .plus{flex:none;width:28px;height:28px;border-radius:50%;color:#a9b4ad;font-size:17px;line-height:1;
   display:flex;align-items:center;justify-content:center;transition:.12s}
 .plus:hover{background:#eff3ee;color:#6b7671}
@@ -159,7 +172,7 @@ footer .tools button.danger{color:#a2544a}
     <p class="gap" id="gapText">这周还没开始勾</p>
   </section>
 
-  <div class="sec"><b>本周清单</b></div>
+  <div class="sec"><b>本周清单</b><span class="secr"><span class="var"><b id="varN">0</b><i>/25 种</i></span><button class="undo" id="undo" type="button">↺</button></span></div>
   <div id="list"></div>
 
   <div class="sec"><b>这周吃的垃圾零食</b></div>
@@ -211,33 +224,33 @@ footer .tools button.danger{color:#a2544a}
   var SEEN = {};
 
   var FOODS = [
-    { id:"grain", names:["燕麦"],   cat:"谷薯 · 全谷", c:"#b08530", t:["carb","fiber","mg"],
+    { id:"grain", names:["燕麦"],   cat:"谷薯 · 全谷", c:"#b08530", w:5, t:["carb","fiber","mg"],
       d:"复合碳水、β-葡聚糖、B1/B2、镁" },
-    { id:"ref",   names:["米饭"],   cat:"谷薯 · 精制", c:"#a8916a", t:["carb"],
+    { id:"ref",   names:["米饭"],   cat:"谷薯 · 精制", c:"#a8916a", w:0, t:["carb"],
       d:"快速碳水（纤维和矿物质基本磨掉了）" },
-    { id:"veg",   names:["西兰花"],  cat:"蔬菜 · 深绿", c:"#2f6b4f", t:["vc","vk","fiber"],
+    { id:"veg",   names:["西兰花"],  cat:"蔬菜 · 深绿", c:"#2f6b4f", w:5, t:["vc","vk","fiber"],
       d:"维生素 C、维生素 K、叶酸" },
-    { id:"veg2",  names:["胡萝卜"],  cat:"蔬菜 · 根茎", c:"#dd8420", t:["va","fiber","k"],
+    { id:"veg2",  names:["胡萝卜"],  cat:"蔬菜 · 根茎", c:"#dd8420", w:4, t:["va","fiber","k"],
       d:"β-胡萝卜素（维生素 A）、钾、膳食纤维" },
-    { id:"veg3",  names:["番茄"],   cat:"蔬菜 · 茄果", c:"#cf3a2b", t:["vc","k"],
+    { id:"veg3",  names:["番茄"],   cat:"蔬菜 · 茄果", c:"#cf3a2b", w:4, t:["vc","k"],
       d:"维生素 C、钾、番茄红素" },
-    { id:"fruit", names:["苹果"],   cat:"水果", c:"#7da33f", t:["fiber","k"],
+    { id:"fruit", names:["苹果"],   cat:"水果", c:"#7da33f", w:5, t:["fiber","k"],
       d:"果胶、钾、多酚" },
-    { id:"dairy", names:["牛奶"],   cat:"奶类", c:"#4a6f8a", t:["ca","b","i"],
+    { id:"dairy", names:["牛奶"],   cat:"奶类", c:"#4a6f8a", w:5, t:["ca","b","i"],
       d:"钙、B2/B12、碘" },
-    { id:"soy",   names:["豆腐"],   cat:"大豆制品", c:"#5d8a3c", t:["protein","ca","mg"],
+    { id:"soy",   names:["豆腐"],   cat:"大豆制品", c:"#5d8a3c", w:4, t:["protein","ca","mg"],
       d:"植物蛋白、钙、异黄酮、镁" },
-    { id:"nut",   names:["核桃"],   cat:"坚果", c:"#9a6b3f", t:["ve","efa","mg"],
+    { id:"nut",   names:["核桃"],   cat:"坚果", c:"#9a6b3f", w:4, t:["ve","efa","mg"],
       d:"维生素 E、α-亚麻酸（ω-3）、镁" },
-    { id:"fish",  names:["三文鱼"],  cat:"鱼虾水产", c:"#1f6076", t:["vd","efa"],
+    { id:"fish",  names:["三文鱼"],  cat:"鱼虾水产", c:"#1f6076", w:2, t:["vd","efa"],
       d:"维生素 D、EPA/DHA" },
-    { id:"egg",   names:["鸡蛋"],   cat:"蛋类", c:"#d0a92f", t:["protein","va","se"],
+    { id:"egg",   names:["鸡蛋"],   cat:"蛋类", c:"#d0a92f", w:4, t:["protein","va","se"],
       d:"完全蛋白、维生素 A、胆碱、硒" },
-    { id:"meat",  names:["鸡胸肉"],  cat:"禽畜 · 白肉", c:"#a97b5c", t:["protein","b","se"],
+    { id:"meat",  names:["鸡胸肉"],  cat:"禽畜 · 白肉", c:"#a97b5c", w:4, t:["protein","b","se"],
       d:"优质蛋白、B6、烟酸、硒" },
-    { id:"redm",  names:["瘦牛肉"],  cat:"禽畜 · 红肉", c:"#7a2b26", t:["fe","zn","protein"],
+    { id:"redm",  names:["瘦牛肉"],  cat:"禽畜 · 红肉", c:"#7a2b26", w:4, t:["fe","zn","protein"],
       d:"血红素铁、锌、优质蛋白" },
-    { id:"organ", names:["鸭血"],   cat:"内脏 · 血", c:"#6f4a5e", t:["fe","protein"],
+    { id:"organ", names:["鸭血"],   cat:"内脏 · 血", c:"#6f4a5e", w:1, t:["fe","protein"],
       d:"血红素铁（密度最高）、优质蛋白" }
   ];
 
@@ -271,6 +284,7 @@ footer .tools button.danger{color:#a2544a}
   var SNACKS = ["薯片","奶茶","蛋糕","炸鸡","辣条","冰淇淋","可乐","方便面"];
   var WIN = 3;
   var OPEN = {};
+  var UNDO = [];
 
   var LIB = {
     grain:["燕麦","燕麦片","糙米","黑米","紫米","小米粥","玉米","红薯","紫薯","土豆","山药","芋头",
@@ -371,7 +385,8 @@ footer .tools button.danger{color:#a2544a}
     var arr = w.x[catId] || [];
     if (arr.indexOf(name) < 0) arr.push(name);
     w.x[catId] = arr;
-    w.f[catId] = 1;
+    w.f[catId] = Math.min(7, (+w.f[catId] || 0) + 1);
+    UNDO = [];
     save();
     SEEN = weeksSeen();
     OPEN = {};
@@ -429,6 +444,15 @@ footer .tools button.danger{color:#a2544a}
     return { f:w.f || {}, x:w.x || {}, s:w.s || [] };
   }
   function on(k, id){ return !!peek(k).f[id]; }
+  function timesOf(k, id){ var v = peek(k).f[id]; return v ? Math.min(7, +v || 1) : 0; }
+  function bump(id){
+    var v = timesOf(cur, id);
+    if (v >= 7) { toast("这周已经 7 次了"); return; }
+    week(cur).f[id] = v + 1;
+    UNDO.push({ k:cur, id:id });
+    if (UNDO.length > 40) UNDO.shift();
+    save(); paint();
+  }
   function extras(k, id){
     var x = peek(k).x[id];
     return x && x.length ? x : [];
@@ -487,6 +511,7 @@ footer .tools button.danger{color:#a2544a}
             '<span class="t"><b></b><i>' + f.cat + '</i><em style="display:none">近三周常吃</em></span>' +
             '<span class="d">' + f.d + "</span>" +
           "</span>" +
+          '<span class="cnt"><i></i></span>' +
           '<span class="plus" role="button" tabindex="0" aria-label="补记还吃了什么">＋</span>' +
         "</div>" +
         '<div class="xchips"><span class="xch"></span></div>' +
@@ -506,10 +531,23 @@ footer .tools button.danger{color:#a2544a}
       var sug = wrap.querySelector(".sug");
       if (OPEN[f.id]) wrap.classList.add("open");
 
+      var holdTm = null, didHold = false;
+      row.addEventListener("pointerdown", function(){
+        didHold = false;
+        clearTimeout(holdTm);
+        holdTm = setTimeout(function(){
+          didHold = true;
+          var w = week(cur);
+          if (timesOf(cur, f.id)) { delete w.f[f.id]; UNDO = []; save(); paint(); toast("「" + f.names[0] + "」清零"); }
+        }, 620);
+      });
+      ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+        row.addEventListener(ev, function(){ clearTimeout(holdTm); });
+      });
+      plus.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
       row.addEventListener("click", function(){
-        var w = week(cur);
-        if (w.f[f.id]) { delete w.f[f.id]; } else { w.f[f.id] = 1; }
-        save(); paint();
+        if (didHold) { didHold = false; return; }
+        bump(f.id);
       });
       row.addEventListener("keydown", function(e){
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.click(); }
@@ -574,7 +612,8 @@ footer .tools button.danger{color:#a2544a}
 
       box.appendChild(wrap);
       R[f.id] = { wrap:wrap, row:row, title:wrap.querySelector(".t b"),
-                  tg:wrap.querySelector(".t em"), xch:xch };
+                  tg:wrap.querySelector(".t em"), xch:xch,
+                  chk:wrap.querySelector(".chk"), cnti:wrap.querySelector(".cnt i") };
     });
 
     buildNutri();
@@ -595,6 +634,16 @@ footer .tools button.danger{color:#a2544a}
       });
     });
     document.getElementById("nutri").innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll(".nrow"), function(row){
+      row.addEventListener("click", function(){
+        if (!row.classList.contains("dim")) return;
+        var k = row.getAttribute("data-k"), out = [];
+        FOODS.forEach(function(f){ if (f.t.indexOf(k) >= 0 && out.indexOf(f.names[0]) < 0) out.push(f.names[0]); });
+        for (var n in TOP) { if (TOP[n].indexOf(k) >= 0 && out.indexOf(n) < 0) out.push(n); }
+        if (!out.length) return;
+        toast("补 " + row.querySelector(".nm").textContent + "：" + out.slice(0, 4).join(" · "));
+      });
+    });
   }
 
   function srcNames(key, by){
@@ -670,9 +719,13 @@ footer .tools button.danger{color:#a2544a}
     var by = {};
     var n = 0;
     FOODS.forEach(function(f){
-      if (on(cur, f.id)) { by[f.id] = 1; n++; }
+      var v = timesOf(cur, f.id);
+      if (v) { by[f.id] = 1; n++; }
       var r = R[f.id];
       if (!r) return;
+      r.chk.textContent = v || "";
+      r.cnti.textContent = f.w ? "/" + f.w : "";
+      r.wrap.setAttribute("data-full", (v && f.w && v >= f.w) ? "1" : "0");
       r.wrap.setAttribute("data-on", by[f.id] ? "1" : "0");
       r.row.setAttribute("aria-pressed", by[f.id] ? "true" : "false");
       var L = labelOf(f);
@@ -735,6 +788,15 @@ footer .tools button.danger{color:#a2544a}
       var short4 = lack.slice(0, 4).map(function(x){ return "<b>" + x + "</b>"; });
       nm.innerHTML = "这周还缺 " + lack.length + " 项：" + short4.join("、") + (lack.length > 4 ? " 等" : "");
     }
+
+    var seen = {};
+    FOODS.forEach(function(f){
+      if (timesOf(cur, f.id)) seen[labelOf(f).t] = 1;
+      extras(cur, f.id).forEach(function(n){ seen[n] = 1; });
+    });
+    var vn = Object.keys(seen).length;
+    document.getElementById("varN").textContent = vn;
+    document.querySelector(".var").classList.toggle("hit", vn >= 25);
   }
 
   function renderNav(){
@@ -756,6 +818,17 @@ footer .tools button.danger{color:#a2544a}
     t._tm = setTimeout(function(){ t.classList.remove("on"); }, 1900);
   }
 
+  document.getElementById("undo").addEventListener("click", function(){
+    var a = UNDO.pop();
+    if (!a) { toast("没有可以撤销的操作"); return; }
+    var w = week(a.k);
+    var v = timesOf(a.k, a.id) - 1;
+    if (v > 0) { w.f[a.id] = v; } else { delete w.f[a.id]; }
+    save();
+    if (a.k !== cur) { cur = a.k; build(); } else { paint(); }
+    toast("撤销一步");
+  });
+
   document.getElementById("prev").addEventListener("click", function(){
     var m = mondayFromKey(cur); m.setDate(m.getDate() - 7);
     cur = keyOf(m); build();
@@ -772,6 +845,7 @@ footer .tools button.danger{color:#a2544a}
   document.getElementById("clear").addEventListener("click", function(){
     if (!confirm("清空这一周的勾选、补记和零食账？")) return;
     state.weeks[cur] = {};
+    UNDO = [];
     save(); build();
     toast("已清空");
   });
