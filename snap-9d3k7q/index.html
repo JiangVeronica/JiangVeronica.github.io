@@ -10,91 +10,126 @@
 html,body{margin:0;background:#f2f5f1;color:#1f2421;
   font:15px/1.55 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;overscroll-behavior-y:contain}
-.wrap{max-width:520px;margin:0 auto;padding:14px 0 36px}
+.wrap{max-width:520px;margin:0 auto;padding:0 0 40px}
 .pad{padding:0 16px}
-.head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
-h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.4px;display:inline-block}
-.sub{color:#8b958f;font-size:11.5px;margin-left:6px}
-.count{font-size:11px;color:#9aa39e;font-family:"Century Gothic",sans-serif}
 .num{font-family:"Century Gothic","PingFang SC",sans-serif}
 
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 16px 8px}
+/* 顶部 */
+.top{position:sticky;top:0;z-index:20;background:rgba(242,245,241,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid #e7ebe6;padding:12px 0 0}
+.head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.4px}
+h1 em{font-style:normal;color:#8b958f;font-size:11.5px;font-weight:400;margin-left:7px;letter-spacing:0}
+.count{font-size:11px;color:#9aa39e}
+.count b{font-family:"Century Gothic",sans-serif;color:#2f6b4f}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;font:inherit;font-size:12.5px;color:#5d6763;background:#fff;
-  border:1px solid #e4e8e3;border-radius:999px;padding:5px 12px;cursor:pointer}
+  border:1px solid #e4e8e3;border-radius:999px;padding:5px 12px;cursor:pointer;transition:.16s}
 .tabs button.on{background:#2f6b4f;border-color:#2f6b4f;color:#fff}
 
+/* 画册 */
+.stage{padding-top:12px}
 .deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth;padding:0 0 4px}
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth}
 .deck::-webkit-scrollbar{display:none}
-.page{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 10px}
+.page{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 12px}
 .page[hidden]{display:none}
 
 .book{display:flex;flex-direction:column;background:#fff;border:1px solid #e4e8e3;
-  border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(31,36,33,.06)}
-
+  border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(31,36,33,.07)}
 .frame{position:relative;flex:none;aspect-ratio:4/5;overflow:hidden;background:#eef2ee}
 .pic{position:absolute;inset:0;z-index:2;line-height:0}
 .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block}
-.pic .gl{position:absolute;background:rgba(255,255,255,.38);pointer-events:none}
+.pic .gl{position:absolute;background:rgba(255,255,255,.34);pointer-events:none}
 .pic .gl.v{top:0;bottom:0;width:1px}
 .pic .gl.h{left:0;right:0;height:1px}
 
-.cap{padding:10px 13px 12px;border-top:1px solid #f0f3ef;background:#fff;flex:none}
+.cap{padding:11px 14px 13px;border-top:1px solid #f0f3ef;background:#fff;flex:none}
 .cap .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.cap b{font-size:14.5px;font-weight:600}
+.cap b{font-size:14.5px;font-weight:600;letter-spacing:.2px}
 .cap .idx{font-family:"Century Gothic",sans-serif;font-size:10px;color:#b9c4bd;letter-spacing:1px}
-
-.steps3{margin:6px 0 8px;display:grid;gap:2px}
+.steps3{margin:8px 0 9px;display:grid;gap:3px}
 .steps3 span{font-size:11.5px;line-height:1.5;color:#5f6b65;padding-left:15px;position:relative}
 .steps3 span:before{content:attr(data-n);position:absolute;left:0;top:0;color:#8aa898;
   font-family:"Century Gothic",sans-serif;font-size:10.5px}
-
 .spec{margin:0;display:grid;grid-template-columns:30px 1fr;row-gap:2px;column-gap:8px;
-  font-size:12px;line-height:1.45;border-top:1px dashed #eef2ee;padding-top:7px}
+  font-size:12px;line-height:1.45;border-top:1px dashed #eef2ee;padding-top:8px}
 .spec dt{color:#9aa39e;font-size:10px;letter-spacing:.5px;padding-top:1px}
 .spec dd{margin:0;color:#2c322e}
-.spec dd em{font-style:normal;font-family:"Century Gothic",sans-serif;color:#2f6b4f;font-weight:600}
 
-.pager{display:flex;align-items:center;justify-content:center;gap:6px;
-  font-size:10.5px;color:#9aa39e;padding:3px 16px 6px}
-.pager b{font-family:"Century Gothic",sans-serif;color:#5d6763;font-size:11px}
+.pager{display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:10.5px;color:#9aa39e;padding:9px 16px 2px}
+.pager b{font-family:"Century Gothic",sans-serif;color:#2f6b4f;font-size:11.5px}
+.hint{text-align:center;color:#b3bcb6;font-size:10px;padding:2px 16px 0}
 
-h2.sect{font-size:13px;font-weight:600;margin:18px 16px 8px;color:#3d4642;
-  display:flex;align-items:baseline;gap:7px}
+/* 分组小标题 */
+h2.sect{font-size:13.5px;font-weight:600;margin:22px 16px 9px;color:#2c322e;
+  display:flex;align-items:center;gap:8px}
 h2.sect em{font-style:normal;font-weight:400;font-size:10.5px;color:#a3ada7}
+h2.sect:after{content:"";flex:1;height:1px;background:#e7ebe6}
+
+/* 一层：分类入口 */
+.ov{margin:0 16px;display:grid;gap:8px}
+.ov button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;cursor:pointer;
+  background:#fff;border:1px solid #e4e8e3;border-radius:13px;font:inherit;text-align:left;
+  transition:.16s}
+.ov button:active{background:#f7faf6}
+.ov .thumbs{display:flex;gap:3px;flex:none}
+.ov .thumbs img{width:34px;aspect-ratio:1/1;object-fit:cover;border-radius:6px;display:block;background:#eef2ee}
+.ov .meta{flex:1;min-width:0}
+.ov .meta b{display:block;font-size:13.5px;font-weight:600}
+.ov .meta span{font-size:10.5px;color:#9aa39e}
+.ov .meta i{font-style:normal;font-family:"Century Gothic",sans-serif}
+.ov .go{color:#b3bcb6;font-size:15px;padding-right:2px}
+
+/* 二层：该分类目录 */
+.back{display:inline-flex;align-items:center;gap:4px;margin:2px 16px 0;padding:3px 0;border:0;
+  background:none;color:#7d8883;font:inherit;font-size:11.5px;cursor:pointer}
+.back:hover{color:#2f6b4f}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 16px}
-.grid button{padding:0;border:0;border-radius:8px;overflow:hidden;background:#eef2ee;
+.grid button{padding:0;border:0;border-radius:9px;overflow:hidden;background:#eef2ee;
   cursor:pointer;line-height:0;position:relative}
+.grid button.on{outline:2px solid #2f6b4f;outline-offset:-2px}
 .grid img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
 .grid span{position:absolute;left:0;right:0;bottom:0;font-size:8.5px;color:#fff;
-  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6));padding:9px 4px 3px;
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62));padding:9px 4px 3px;
   line-height:1.25;text-align:left;font-family:inherit}
+.grp{counter-reset:t}
+.grp .cnt{font-size:10.5px;color:#a3ada7;margin:-3px 16px 8px}
 
-.card{background:#fff;border:1px solid #e4e8e3;border-radius:12px;padding:13px 13px 11px;
+/* 文字卡 */
+.card{background:#fff;border:1px solid #e4e8e3;border-radius:13px;padding:13px 14px 11px;
   margin:0 16px 10px;box-shadow:0 1px 2px rgba(31,36,33,.04)}
 ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
-ol.steps li{position:relative;padding:0 0 0 24px;margin:0 0 8px;font-size:13px;line-height:1.5}
+ol.steps li{position:relative;padding:0 0 0 24px;margin:0 0 9px;font-size:13px;line-height:1.5}
+ol.steps li:last-child{margin-bottom:2px}
 ol.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;
   width:17px;height:17px;border-radius:5px;background:#eef4ee;color:#3e7a5c;font-size:10px;
   line-height:17px;text-align:center;font-family:"Century Gothic",sans-serif}
-ol.steps li i{font-style:normal;display:block;color:#8a948f;font-size:11px;margin-top:1px}
+ol.steps li i{font-style:normal;display:block;color:#8a948f;font-size:11px;margin-top:2px}
 ul.plain{margin:0;padding:0;list-style:none}
-ul.plain li{font-size:12.5px;line-height:1.5;padding:0 0 0 12px;position:relative;margin-bottom:4px}
+ul.plain li{font-size:12.5px;line-height:1.55;padding:0 0 0 12px;position:relative;margin-bottom:5px}
+ul.plain li:last-child{margin-bottom:0}
 ul.plain li:before{content:"";position:absolute;left:2px;top:7px;width:3px;height:3px;
   border-radius:50%;background:#b9c7bf}
-footer{margin:16px 16px 0;color:#9aa39e;font-size:10.5px;line-height:1.8}
+footer{margin:18px 16px 0;color:#a8b1ab;font-size:10px;line-height:1.8;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="pad head">
-    <div><h1>拍照速查</h1><span class="sub">照着摆就行</span></div>
-    <span class="count"><span id="totTop">52</span> 张</span>
+
+  <div class="top">
+    <div class="pad head">
+      <div><h1>拍照速查<em>照着摆就行</em></h1></div>
+      <span class="count"><b id="nCat">52</b> 张</span>
+    </div>
+    <div class="tabs" id="tabs"><button data-cat="全部" class="on">全部</button><button data-cat="海边">海边</button><button data-cat="合照">合照</button><button data-cat="近景">近景</button><button data-cat="街拍">街拍</button><button data-cat="咖啡店">咖啡店</button><button data-cat="草地">草地</button><button data-cat="场景">场景</button></div>
   </div>
 
-  <div class="tabs" id="tabs"><button data-cat="全部" class="on">全部</button><button data-cat="海边">海边</button><button data-cat="合照">合照</button><button data-cat="近景">近景</button><button data-cat="街拍">街拍</button><button data-cat="咖啡店">咖啡店</button><button data-cat="草地">草地</button><button data-cat="场景">场景</button></div>
-  <div class="deck" id="deck">
+  <div class="stage">
+    <div class="deck" id="deck">
     <div class="page" data-cat="海边">
       <div class="book">
         <div class="frame">
@@ -1239,15 +1274,24 @@ footer{margin:16px 16px 0;color:#9aa39e;font-size:10.5px;line-height:1.8}
         </div>
       </div>
     </div></div>
-  <div class="pager"><b id="pos">1</b><span>/ <span id="tot">52</span></span></div>
+    <div class="pager"><b id="pos">1</b><span>/ <b id="tot">52</b></span></div>
+    <div class="hint" id="hint">左右滑动翻页</div>
+  </div>
 
-  <h2 class="sect">目录 <em>点一下直接跳过去</em></h2>
-  <h2 class="sect">海边 <em>6 张</em></h2><div class="grid"><button data-i="1" data-cat="海边"><img src="img/t-01.jpg" loading="lazy" alt="双手托脸笑"><span>双手托脸笑</span></button><button data-i="2" data-cat="海边"><img src="img/t-02.jpg" loading="lazy" alt="双手举高仰头"><span>双手举高仰头</span></button><button data-i="3" data-cat="海边"><img src="img/t-03.jpg" loading="lazy" alt="蹲着挥手"><span>蹲着挥手</span></button><button data-i="4" data-cat="海边"><img src="img/t-04.jpg" loading="lazy" alt="单手举高回头"><span>单手举高回头</span></button><button data-i="5" data-cat="海边"><img src="img/t-05.jpg" loading="lazy" alt="侧坐举手"><span>侧坐举手</span></button><button data-i="6" data-cat="海边"><img src="img/t-06.jpg" loading="lazy" alt="单脚翘起张臂"><span>单脚翘起张臂</span></button></div><h2 class="sect">合照 <em>5 张</em></h2><div class="grid"><button data-i="7" data-cat="合照"><img src="img/t-07.jpg" loading="lazy" alt="牵手抬腿走"><span>牵手抬腿走</span></button><button data-i="8" data-cat="合照"><img src="img/t-08.jpg" loading="lazy" alt="一起举手招呼"><span>一起举手招呼</span></button><button data-i="9" data-cat="合照"><img src="img/t-09.jpg" loading="lazy" alt="搂着抬手"><span>搂着抬手</span></button><button data-i="10" data-cat="合照"><img src="img/t-10.jpg" loading="lazy" alt="背影举手"><span>背影举手</span></button><button data-i="11" data-cat="合照"><img src="img/t-11.jpg" loading="lazy" alt="叉腰弯腰比耶"><span>叉腰弯腰比耶</span></button></div><h2 class="sect">近景 <em>2 张</em></h2><div class="grid"><button data-i="12" data-cat="近景"><img src="img/t-12.jpg" loading="lazy" alt="手比框框住脸"><span>手比框框住脸</span></button><button data-i="52" data-cat="近景"><img src="img/t-47.jpg" loading="lazy" alt="侧脸 · 下巴抬 45 度"><span>侧脸 · 下巴抬 45 度</span></button></div><h2 class="sect">街拍 <em>10 张</em></h2><div class="grid"><button data-i="13" data-cat="街拍"><img src="img/t-13.jpg" loading="lazy" alt="靠墙单脚站"><span>靠墙单脚站</span></button><button data-i="14" data-cat="街拍"><img src="img/t-14.jpg" loading="lazy" alt="路口停下回头"><span>路口停下回头</span></button><button data-i="15" data-cat="街拍"><img src="img/t-15.jpg" loading="lazy" alt="蹲下托腮"><span>蹲下托腮</span></button><button data-i="16" data-cat="街拍"><img src="img/t-16.jpg" loading="lazy" alt="正面走近"><span>正面走近</span></button><button data-i="17" data-cat="街拍"><img src="img/t-17.jpg" loading="lazy" alt="吃冰淇淋侧脸"><span>吃冰淇淋侧脸</span></button><button data-i="18" data-cat="街拍"><img src="img/t-18.jpg" loading="lazy" alt="双手举过头顶"><span>双手举过头顶</span></button><button data-i="19" data-cat="街拍"><img src="img/t-19.jpg" loading="lazy" alt="坐台阶低头"><span>坐台阶低头</span></button><button data-i="20" data-cat="街拍"><img src="img/t-20.jpg" loading="lazy" alt="街头正面站"><span>街头正面站</span></button><button data-i="21" data-cat="街拍"><img src="img/t-21.jpg" loading="lazy" alt="红墙前走路"><span>红墙前走路</span></button><button data-i="22" data-cat="街拍"><img src="img/t-22.jpg" loading="lazy" alt="坐台阶抱膝"><span>坐台阶抱膝</span></button></div><h2 class="sect">咖啡店 <em>14 张</em></h2><div class="grid"><button data-i="23" data-cat="咖啡店"><img src="img/t-23.jpg" loading="lazy" alt="人物居中"><span>人物居中</span></button><button data-i="24" data-cat="咖啡店"><img src="img/t-24.jpg" loading="lazy" alt="杯口挡脸"><span>杯口挡脸</span></button><button data-i="25" data-cat="咖啡店"><img src="img/t-25.jpg" loading="lazy" alt="双手捧脸"><span>双手捧脸</span></button><button data-i="26" data-cat="咖啡店"><img src="img/t-26.jpg" loading="lazy" alt="双手圈眼"><span>双手圈眼</span></button><button data-i="27" data-cat="咖啡店"><img src="img/t-27.jpg" loading="lazy" alt="眼神靠右"><span>眼神靠右</span></button><button data-i="28" data-cat="咖啡店"><img src="img/t-28.jpg" loading="lazy" alt="托腮看镜头"><span>托腮看镜头</span></button><button data-i="29" data-cat="咖啡店"><img src="img/t-29.jpg" loading="lazy" alt="低头看手机"><span>低头看手机</span></button><button data-i="30" data-cat="咖啡店"><img src="img/t-30.jpg" loading="lazy" alt="吃一口抬眼看"><span>吃一口抬眼看</span></button><button data-i="31" data-cat="咖啡店"><img src="img/t-31.jpg" loading="lazy" alt="双手端盘站姿"><span>双手端盘站姿</span></button><button data-i="32" data-cat="咖啡店"><img src="img/t-32.jpg" loading="lazy" alt="双手交叠撑下巴"><span>双手交叠撑下巴</span></button><button data-i="33" data-cat="咖啡店"><img src="img/t-33.jpg" loading="lazy" alt="靠灯托腮"><span>靠灯托腮</span></button><button data-i="34" data-cat="咖啡店"><img src="img/t-34.jpg" loading="lazy" alt="捧杯贴脸"><span>捧杯贴脸</span></button><button data-i="35" data-cat="咖啡店"><img src="img/t-35.jpg" loading="lazy" alt="低头看杯"><span>低头看杯</span></button><button data-i="36" data-cat="咖啡店"><img src="img/t-36.jpg" loading="lazy" alt="端盘坐姿"><span>端盘坐姿</span></button></div><h2 class="sect">草地 <em>9 张</em></h2><div class="grid"><button data-i="37" data-cat="草地"><img src="img/t-37.jpg" loading="lazy" alt="坐下手托下巴"><span>坐下手托下巴</span></button><button data-i="38" data-cat="草地"><img src="img/t-38.jpg" loading="lazy" alt="侧面拍照"><span>侧面拍照</span></button><button data-i="39" data-cat="草地"><img src="img/t-39.jpg" loading="lazy" alt="躺在草坪上"><span>躺在草坪上</span></button><button data-i="40" data-cat="草地"><img src="img/t-40.jpg" loading="lazy" alt="背影跑"><span>背影跑</span></button><button data-i="41" data-cat="草地"><img src="img/t-41.jpg" loading="lazy" alt="双手叉腰"><span>双手叉腰</span></button><button data-i="42" data-cat="草地"><img src="img/t-42.jpg" loading="lazy" alt="背影张开双手跳"><span>背影张开双手跳</span></button><button data-i="43" data-cat="草地"><img src="img/t-43.jpg" loading="lazy" alt="侧面弯腰手举天空"><span>侧面弯腰手举天空</span></button><button data-i="44" data-cat="草地"><img src="img/t-44.jpg" loading="lazy" alt="分开腿正面弯腰"><span>分开腿正面弯腰</span></button><button data-i="45" data-cat="草地"><img src="img/t-45.jpg" loading="lazy" alt="张开手侧面弯腰抬腿"><span>张开手侧面弯腰抬腿</span></button></div><h2 class="sect">场景 <em>6 张</em></h2><div class="grid"><button data-i="46" data-cat="场景"><img src="img/card-temple.jpg" loading="lazy" alt="古建筑正面全身"><span>古建筑正面全身</span></button><button data-i="47" data-cat="场景"><img src="img/card-summit.jpg" loading="lazy" alt="山顶举手指天"><span>山顶举手指天</span></button><button data-i="48" data-cat="场景"><img src="img/card-rock.jpg" loading="lazy" alt="石台张臂"><span>石台张臂</span></button><button data-i="49" data-cat="场景"><img src="img/card-bigchar.jpg" loading="lazy" alt="沙滩摆大字"><span>沙滩摆大字</span></button><button data-i="50" data-cat="场景"><img src="img/card-walk.jpg" loading="lazy" alt="沿海走"><span>沿海走</span></button><button data-i="51" data-cat="场景"><img src="img/t-46.jpg" loading="lazy" alt="雪山人像 · 人在右下四格"><span>雪山人像 · 人在右下四格</span></button></div>
+  <div id="overview">
+    <h2 class="sect">分类 <em>先挑场景，再看画册</em></h2>
+    <div class="ov"><button data-cat="海边"><span class="thumbs"><img src="img/t-01.jpg" loading="lazy" alt=""><img src="img/t-02.jpg" loading="lazy" alt=""><img src="img/t-03.jpg" loading="lazy" alt=""></span><span class="meta"><b>海边</b><span><i>6</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="合照"><span class="thumbs"><img src="img/t-07.jpg" loading="lazy" alt=""><img src="img/t-08.jpg" loading="lazy" alt=""><img src="img/t-09.jpg" loading="lazy" alt=""></span><span class="meta"><b>合照</b><span><i>5</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="近景"><span class="thumbs"><img src="img/t-12.jpg" loading="lazy" alt=""><img src="img/t-47.jpg" loading="lazy" alt=""></span><span class="meta"><b>近景</b><span><i>2</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="街拍"><span class="thumbs"><img src="img/t-13.jpg" loading="lazy" alt=""><img src="img/t-14.jpg" loading="lazy" alt=""><img src="img/t-15.jpg" loading="lazy" alt=""></span><span class="meta"><b>街拍</b><span><i>10</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="咖啡店"><span class="thumbs"><img src="img/t-23.jpg" loading="lazy" alt=""><img src="img/t-24.jpg" loading="lazy" alt=""><img src="img/t-25.jpg" loading="lazy" alt=""></span><span class="meta"><b>咖啡店</b><span><i>14</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="草地"><span class="thumbs"><img src="img/t-37.jpg" loading="lazy" alt=""><img src="img/t-38.jpg" loading="lazy" alt=""><img src="img/t-39.jpg" loading="lazy" alt=""></span><span class="meta"><b>草地</b><span><i>9</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="场景"><span class="thumbs"><img src="img/card-temple.jpg" loading="lazy" alt=""><img src="img/card-summit.jpg" loading="lazy" alt=""><img src="img/card-rock.jpg" loading="lazy" alt=""></span><span class="meta"><b>场景</b><span><i>6</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button></div>
+  </div>
+
+  <div id="toc">
+    <button class="back" id="back">‹ 返回全部分类</button>
+    <div class="grp" data-cat="海边" hidden><h2 class="sect">海边 <em>6 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="1" data-cat="海边"><img src="img/t-01.jpg" loading="lazy" alt="双手托脸笑"><span>双手托脸笑</span></button><button data-i="2" data-cat="海边"><img src="img/t-02.jpg" loading="lazy" alt="双手举高仰头"><span>双手举高仰头</span></button><button data-i="3" data-cat="海边"><img src="img/t-03.jpg" loading="lazy" alt="蹲着挥手"><span>蹲着挥手</span></button><button data-i="4" data-cat="海边"><img src="img/t-04.jpg" loading="lazy" alt="单手举高回头"><span>单手举高回头</span></button><button data-i="5" data-cat="海边"><img src="img/t-05.jpg" loading="lazy" alt="侧坐举手"><span>侧坐举手</span></button><button data-i="6" data-cat="海边"><img src="img/t-06.jpg" loading="lazy" alt="单脚翘起张臂"><span>单脚翘起张臂</span></button></div></div><div class="grp" data-cat="合照" hidden><h2 class="sect">合照 <em>5 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="7" data-cat="合照"><img src="img/t-07.jpg" loading="lazy" alt="牵手抬腿走"><span>牵手抬腿走</span></button><button data-i="8" data-cat="合照"><img src="img/t-08.jpg" loading="lazy" alt="一起举手招呼"><span>一起举手招呼</span></button><button data-i="9" data-cat="合照"><img src="img/t-09.jpg" loading="lazy" alt="搂着抬手"><span>搂着抬手</span></button><button data-i="10" data-cat="合照"><img src="img/t-10.jpg" loading="lazy" alt="背影举手"><span>背影举手</span></button><button data-i="11" data-cat="合照"><img src="img/t-11.jpg" loading="lazy" alt="叉腰弯腰比耶"><span>叉腰弯腰比耶</span></button></div></div><div class="grp" data-cat="近景" hidden><h2 class="sect">近景 <em>2 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="12" data-cat="近景"><img src="img/t-12.jpg" loading="lazy" alt="手比框框住脸"><span>手比框框住脸</span></button><button data-i="52" data-cat="近景"><img src="img/t-47.jpg" loading="lazy" alt="侧脸 · 下巴抬 45 度"><span>侧脸 · 下巴抬 45 度</span></button></div></div><div class="grp" data-cat="街拍" hidden><h2 class="sect">街拍 <em>10 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="13" data-cat="街拍"><img src="img/t-13.jpg" loading="lazy" alt="靠墙单脚站"><span>靠墙单脚站</span></button><button data-i="14" data-cat="街拍"><img src="img/t-14.jpg" loading="lazy" alt="路口停下回头"><span>路口停下回头</span></button><button data-i="15" data-cat="街拍"><img src="img/t-15.jpg" loading="lazy" alt="蹲下托腮"><span>蹲下托腮</span></button><button data-i="16" data-cat="街拍"><img src="img/t-16.jpg" loading="lazy" alt="正面走近"><span>正面走近</span></button><button data-i="17" data-cat="街拍"><img src="img/t-17.jpg" loading="lazy" alt="吃冰淇淋侧脸"><span>吃冰淇淋侧脸</span></button><button data-i="18" data-cat="街拍"><img src="img/t-18.jpg" loading="lazy" alt="双手举过头顶"><span>双手举过头顶</span></button><button data-i="19" data-cat="街拍"><img src="img/t-19.jpg" loading="lazy" alt="坐台阶低头"><span>坐台阶低头</span></button><button data-i="20" data-cat="街拍"><img src="img/t-20.jpg" loading="lazy" alt="街头正面站"><span>街头正面站</span></button><button data-i="21" data-cat="街拍"><img src="img/t-21.jpg" loading="lazy" alt="红墙前走路"><span>红墙前走路</span></button><button data-i="22" data-cat="街拍"><img src="img/t-22.jpg" loading="lazy" alt="坐台阶抱膝"><span>坐台阶抱膝</span></button></div></div><div class="grp" data-cat="咖啡店" hidden><h2 class="sect">咖啡店 <em>14 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="23" data-cat="咖啡店"><img src="img/t-23.jpg" loading="lazy" alt="人物居中"><span>人物居中</span></button><button data-i="24" data-cat="咖啡店"><img src="img/t-24.jpg" loading="lazy" alt="杯口挡脸"><span>杯口挡脸</span></button><button data-i="25" data-cat="咖啡店"><img src="img/t-25.jpg" loading="lazy" alt="双手捧脸"><span>双手捧脸</span></button><button data-i="26" data-cat="咖啡店"><img src="img/t-26.jpg" loading="lazy" alt="双手圈眼"><span>双手圈眼</span></button><button data-i="27" data-cat="咖啡店"><img src="img/t-27.jpg" loading="lazy" alt="眼神靠右"><span>眼神靠右</span></button><button data-i="28" data-cat="咖啡店"><img src="img/t-28.jpg" loading="lazy" alt="托腮看镜头"><span>托腮看镜头</span></button><button data-i="29" data-cat="咖啡店"><img src="img/t-29.jpg" loading="lazy" alt="低头看手机"><span>低头看手机</span></button><button data-i="30" data-cat="咖啡店"><img src="img/t-30.jpg" loading="lazy" alt="吃一口抬眼看"><span>吃一口抬眼看</span></button><button data-i="31" data-cat="咖啡店"><img src="img/t-31.jpg" loading="lazy" alt="双手端盘站姿"><span>双手端盘站姿</span></button><button data-i="32" data-cat="咖啡店"><img src="img/t-32.jpg" loading="lazy" alt="双手交叠撑下巴"><span>双手交叠撑下巴</span></button><button data-i="33" data-cat="咖啡店"><img src="img/t-33.jpg" loading="lazy" alt="靠灯托腮"><span>靠灯托腮</span></button><button data-i="34" data-cat="咖啡店"><img src="img/t-34.jpg" loading="lazy" alt="捧杯贴脸"><span>捧杯贴脸</span></button><button data-i="35" data-cat="咖啡店"><img src="img/t-35.jpg" loading="lazy" alt="低头看杯"><span>低头看杯</span></button><button data-i="36" data-cat="咖啡店"><img src="img/t-36.jpg" loading="lazy" alt="端盘坐姿"><span>端盘坐姿</span></button></div></div><div class="grp" data-cat="草地" hidden><h2 class="sect">草地 <em>9 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="37" data-cat="草地"><img src="img/t-37.jpg" loading="lazy" alt="坐下手托下巴"><span>坐下手托下巴</span></button><button data-i="38" data-cat="草地"><img src="img/t-38.jpg" loading="lazy" alt="侧面拍照"><span>侧面拍照</span></button><button data-i="39" data-cat="草地"><img src="img/t-39.jpg" loading="lazy" alt="躺在草坪上"><span>躺在草坪上</span></button><button data-i="40" data-cat="草地"><img src="img/t-40.jpg" loading="lazy" alt="背影跑"><span>背影跑</span></button><button data-i="41" data-cat="草地"><img src="img/t-41.jpg" loading="lazy" alt="双手叉腰"><span>双手叉腰</span></button><button data-i="42" data-cat="草地"><img src="img/t-42.jpg" loading="lazy" alt="背影张开双手跳"><span>背影张开双手跳</span></button><button data-i="43" data-cat="草地"><img src="img/t-43.jpg" loading="lazy" alt="侧面弯腰手举天空"><span>侧面弯腰手举天空</span></button><button data-i="44" data-cat="草地"><img src="img/t-44.jpg" loading="lazy" alt="分开腿正面弯腰"><span>分开腿正面弯腰</span></button><button data-i="45" data-cat="草地"><img src="img/t-45.jpg" loading="lazy" alt="张开手侧面弯腰抬腿"><span>张开手侧面弯腰抬腿</span></button></div></div><div class="grp" data-cat="场景" hidden><h2 class="sect">场景 <em>6 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="46" data-cat="场景"><img src="img/card-temple.jpg" loading="lazy" alt="古建筑正面全身"><span>古建筑正面全身</span></button><button data-i="47" data-cat="场景"><img src="img/card-summit.jpg" loading="lazy" alt="山顶举手指天"><span>山顶举手指天</span></button><button data-i="48" data-cat="场景"><img src="img/card-rock.jpg" loading="lazy" alt="石台张臂"><span>石台张臂</span></button><button data-i="49" data-cat="场景"><img src="img/card-bigchar.jpg" loading="lazy" alt="沙滩摆大字"><span>沙滩摆大字</span></button><button data-i="50" data-cat="场景"><img src="img/card-walk.jpg" loading="lazy" alt="沿海走"><span>沿海走</span></button><button data-i="51" data-cat="场景"><img src="img/t-46.jpg" loading="lazy" alt="雪山人像 · 人在右下四格"><span>雪山人像 · 人在右下四格</span></button></div></div>
+  </div>
 
   <h2 class="sect">参数配方 <em>开拍前设这几项</em></h2>
   <div class="card">
     <ol class="steps">
-      <li>人像模式 + <span class="num">1x</span>，全身退到 <span class="num">2x</span><i>别用 <span class="num">0.5x</span> 拍人，边角会塌；广角只用来拍天拍地。</i></li>
+      <li>人像模式 + <span class="num">1x</span>，全身退到 <span class="num">2x</span><i>别用 0.5x 拍人，边角会塌；广角只用来拍天拍地。</i></li>
       <li>长按屏幕锁曝光，往下拉一格<i>海边、逆光、白墙都会骗测光，不锁人脸忽明忽暗。</i></li>
       <li>风大、要跳、要走 —— 一律连拍<i>单张抓不到头发、裙摆、脚同时到位的那一下。</i></li>
       <li>逆光点脸、顺光压暗<i>逆光保脸，天空过曝一点；顺光压暗保住云的层次。</i></li>
@@ -1269,9 +1313,9 @@ footer{margin:16px 16px 0;color:#9aa39e;font-size:10.5px;line-height:1.8}
   <h2 class="sect">说明</h2>
   <div class="card">
     <ul class="plain">
-      <li>照片来自小红书公开的图文教程（按「拍照姿势 / 构图 / 参数 / 场景」等关键词搜的），视频类跳过。</li>
+      <li>照片来自小红书公开的图文教程（按「拍照姿势 / 构图 / 参数 / 场景」等关键词搜的）。</li>
       <li>九宫格教程图已拆成单张，图上的字是原作者标的。</li>
-      <li><b>距离和倍数是按画面透视反推的参考值</b>，不是作者给的数据；实拍前后挪半步更靠谱。</li>
+      <li>距离和倍数是按画面透视反推的参考值，不是作者给的数据；实拍前后挪半步更靠谱。</li>
       <li>重复的（同一姿势换封面）已合并。</li>
     </ul>
   </div>
@@ -1283,19 +1327,47 @@ footer{margin:16px 16px 0;color:#9aa39e;font-size:10.5px;line-height:1.8}
 (function(){
   var deck=document.getElementById('deck'), tabs=document.getElementById('tabs');
   var pos=document.getElementById('pos'), tot=document.getElementById('tot');
-  var totTop=document.getElementById('totTop');
+  var nCat=document.getElementById('nCat'), hint=document.getElementById('hint');
+  var overview=document.getElementById('overview'), toc=document.getElementById('toc');
+  var back=document.getElementById('back');
   var pages=[].slice.call(deck.children);
+  var grps=[].slice.call(document.querySelectorAll('.grp'));
+  var cur='全部';
 
-  function visible(){ return pages.filter(function(p){ return !p.hidden; }); }
-  function apply(cat){
-    pages.forEach(function(p){ p.hidden=(cat!=='全部' && p.dataset.cat!==cat); });
-    [].forEach.call(tabs.children,function(b){ b.className=(b.dataset.cat===cat?'on':''); });
-    var n=visible().length;
-    tot.textContent=n; totTop.textContent=n;
-    deck.scrollLeft=0; pos.textContent=1;
+  function vis(){ return pages.filter(function(p){ return !p.hidden; }); }
+
+  function markThumb(i){
+    [].forEach.call(document.querySelectorAll('.grid button'),function(b){
+      b.classList.toggle('on', b.dataset.i===String(i+1));
+    });
   }
+
+  function apply(cat){
+    cur=cat;
+    var all=(cat==='全部');
+    pages.forEach(function(p){ p.hidden=!all && p.dataset.cat!==cat; });
+    [].forEach.call(tabs.children,function(b){ b.classList.toggle('on', b.dataset.cat===cat); });
+    overview.hidden=!all;
+    grps.forEach(function(g){ g.hidden=(g.dataset.cat!==cat); });
+    toc.hidden=all;
+    var n=vis().length;
+    tot.textContent=n; nCat.textContent=n;
+    hint.textContent=all?'左右滑动翻页 · 一共 '+n+' 张':'只有「'+cat+'」的 '+n+' 张 · 左右滑动';
+    deck.scrollLeft=0; pos.textContent=n?1:0; markThumb(0);
+  }
+
   tabs.addEventListener('click',function(e){
-    var b=e.target.closest('button'); if(b) apply(b.dataset.cat);
+    var b=e.target.closest('button'); if(!b) return;
+    apply(b.dataset.cat);
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  back.addEventListener('click',function(){ apply('全部'); });
+
+  [].forEach.call(document.querySelectorAll('.ov button'),function(b){
+    b.addEventListener('click',function(){
+      apply(b.dataset.cat);
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
   });
 
   var t;
@@ -1303,25 +1375,27 @@ footer{margin:16px 16px 0;color:#9aa39e;font-size:10.5px;line-height:1.8}
     clearTimeout(t);
     t=setTimeout(function(){
       var w=deck.clientWidth||1;
-      var i=Math.max(0,Math.min(visible().length-1,Math.round(deck.scrollLeft/w)));
+      var v=vis();
+      var i=Math.max(0,Math.min(v.length-1,Math.round(deck.scrollLeft/w)));
       pos.textContent=i+1;
-    },70);
+      var idx=v[i]?pages.indexOf(v[i])+1:0;
+      markThumb(idx-1);
+    },80);
   },{passive:true});
 
-  document.querySelectorAll('.grid button').forEach(function(b){
+  [].forEach.call(document.querySelectorAll('.grid button'),function(b){
     b.addEventListener('click',function(){
-      var cat=b.dataset.cat, i=parseInt(b.dataset.i,10)-1;
-      apply(cat);
-      var idx=0;
-      for(var k=0;k<pages.length;k++){
-        if(pages[k]===pages[i]) break;
-        if(!pages[k].hidden) idx++;
-      }
-      deck.scrollLeft=idx*deck.clientWidth;
+      var cat=b.dataset.cat, n=parseInt(b.dataset.i,10)-1;
+      if(cat!==cur) apply(cat);
+      var v=vis(), idx=v.indexOf(pages[n]);
+      deck.scrollLeft=Math.max(0,idx)*deck.clientWidth;
       pos.textContent=idx+1;
+      markThumb(n);
       window.scrollTo({top:0,behavior:'smooth'});
     });
   });
+
+  apply('全部');
 })();
 </script>
 </body>
