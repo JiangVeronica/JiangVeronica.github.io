@@ -421,11 +421,11 @@ footer .tools button.danger{color:#a2544a}
 
   function addTo(catId, name){
     var w = week(cur);
+    pushSnap(cur);
     var arr = w.x[catId] || [];
     if (arr.indexOf(name) < 0) arr.push(name);
     w.x[catId] = arr;
     w.f[catId] = Math.min(7, (+w.f[catId] || 0) + 1);
-    UNDO = [];
     save();
     SEEN = weeksSeen();
     build();
@@ -538,6 +538,11 @@ footer .tools button.danger{color:#a2544a}
     return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [], k:w.k || [] };
   }
   function on(k, id){ return !!peek(k).f[id]; }
+  function snap(k){ return JSON.parse(JSON.stringify(peek(k))); }
+  function pushSnap(k){
+    UNDO.push({ k:k, snap: snap(k) });
+    if (UNDO.length > 40) UNDO.shift();
+  }
   function timesOf(k, id){ var v = peek(k).f[id]; return v ? Math.min(7, +v || 1) : 0; }
   function bump(id){
     var v = timesOf(cur, id);
@@ -639,8 +644,13 @@ footer .tools button.danger{color:#a2544a}
         if (t && t.tagName === "I" && t.parentNode && t.parentNode.className.indexOf("xchip") >= 0) {
           var name = t.parentNode.getAttribute("data-n");
           var w = week(cur);
+          pushSnap(cur);
           w.x[f.id] = (w.x[f.id] || []).filter(function(v){ return v !== name; });
-          save(); SEEN = weeksSeen(); paint();
+          if (!w.x[f.id].length) delete w.x[f.id];
+          var c = +w.f[f.id] || 0;
+          if (c > 1) w.f[f.id] = c - 1; else delete w.f[f.id];
+          save(); SEEN = weeksSeen(); build();
+          toast("删掉了「" + name + "」");
         }
       });
 
@@ -728,18 +738,26 @@ footer .tools button.danger{color:#a2544a}
 
   var KWG = [["面","ref"],["饭","ref"],["饺","ref"],["包","ref"],["饼","ref"],["粥","ref"],
              ["粉","ref"],["馍","ref"],["糕","ref"],
-             ["牛","redm"],["羊","redm"],["猪","redm"],["排","redm"],
+             ["牛","redm"],["羊","redm"],["猪","redm"],["排","redm"],["肉","redm"],
              ["鸡","meat"],["鸭","meat"],["鹅","meat"],
              ["鱼","fish"],["虾","fish"],["蟹","fish"],["贝","fish"],["鱿","fish"],
-             ["豆","soy"],["蛋","egg"],
-             ["菜","veg3"],["瓜","veg3"],["菇","veg3"],["笋","veg3"]];
+             ["豆腐","soy"],["豆浆","soy"],["豆干","soy"],["豆皮","soy"],["腐竹","soy"],["毛豆","soy"],
+             ["蛋","egg"],
+             ["菜","veg3"],["瓜","veg3"],["菇","veg3"],["笋","veg3"],["茄","veg3"],["椒","veg3"],
+             ["奶","dairy"]];
 
-  function guessCat(n){
-    if (NAME2CAT[n]) return NAME2CAT[n];
-    for (var i = 0; i < KWG.length; i++) {
-      if (n.indexOf(KWG[i][0]) >= 0) return KWG[i][1];
+  function guessCats(n){
+    if (NAME2CAT[n]) return [NAME2CAT[n]];
+    var out = [], i, id;
+    for (id in LIB) {
+      for (i = 0; i < LIB[id].length; i++) {
+        if (n.indexOf(LIB[id][i]) >= 0) { if (out.indexOf(id) < 0) out.push(id); break; }
+      }
     }
-    return "";
+    for (i = 0; i < KWG.length; i++) {
+      if (n.indexOf(KWG[i][0]) >= 0 && out.indexOf(KWG[i][1]) < 0) out.push(KWG[i][1]);
+    }
+    return out;
   }
 
   function parseKcal(text){
@@ -759,20 +777,22 @@ footer .tools button.danger{color:#a2544a}
 
   function addMany(list){
     var w = week(cur), sum = 0;
+    pushSnap(cur);
     list.forEach(function(it){
-      var cid = guessCat(it.n);
-      if (cid) {
-        var arr = w.x[cid] || [];
-        if (arr.indexOf(it.n) < 0) arr.push(it.n);
-        w.x[cid] = arr;
-        w.f[cid] = Math.min(7, (+w.f[cid] || 0) + 1);
+      var cids = guessCats(it.n);
+      if (cids.length) {
+        cids.forEach(function(cid){
+          var arr = w.x[cid] || [];
+          if (arr.indexOf(it.n) < 0) arr.push(it.n);
+          w.x[cid] = arr;
+          w.f[cid] = Math.min(7, (+w.f[cid] || 0) + 1);
+        });
       } else if (w.o.indexOf(it.n) < 0) {
         w.o.push(it.n);
       }
       w.k.push({ n: it.n, kcal: it.kcal });
       sum += it.kcal;
     });
-    UNDO = [];
     save(); SEEN = weeksSeen(); build();
     toast("记了 " + list.length + " 条 · " + sum + " 千卡");
   }
@@ -837,8 +857,10 @@ footer .tools button.danger{color:#a2544a}
     if (t && t.tagName === "I" && t.parentNode && t.parentNode.getAttribute("data-o")) {
       var nm = t.parentNode.getAttribute("data-n");
       var w = week(cur);
+      pushSnap(cur);
       w.o = w.o.filter(function(v){ return v !== nm; });
-      save(); build();
+      save(); SEEN = weeksSeen(); build();
+      toast("删掉了「" + nm + "」");
     }
   });
   function buildNutri(){
@@ -951,7 +973,7 @@ footer .tools button.danger{color:#a2544a}
       r.title.textContent = L.t;
       r.tg.style.display = L.p ? "" : "none";
 
-      var ex = extras(cur, f.id).filter(function(v){ return v !== L.t; });
+      var ex = extras(cur, f.id);
       r.wrap.classList.toggle("hasx", ex.length > 0);
       var html = "";
       for (var i = 0; i < ex.length; i++) {
@@ -1048,12 +1070,18 @@ footer .tools button.danger{color:#a2544a}
   document.getElementById("undo").addEventListener("click", function(){
     var a = UNDO.pop();
     if (!a) { toast("没有可以撤销的操作"); return; }
-    var w = week(a.k);
-    var v = timesOf(a.k, a.id) - 1;
-    if (v > 0) { w.f[a.id] = v; } else { delete w.f[a.id]; }
+    if (a.snap) {
+      state.weeks[a.k] = a.snap;
+    } else {
+      var w = week(a.k);
+      var v = timesOf(a.k, a.id) - 1;
+      if (v > 0) { w.f[a.id] = v; } else { delete w.f[a.id]; }
+    }
     save();
-    if (a.k !== cur) { cur = a.k; build(); } else { paint(); }
-    toast("撤销一步");
+    SEEN = weeksSeen();
+    if (a.k !== cur) { cur = a.k; }
+    build();
+    toast(a.snap ? "撤回了刚才那一步" : "撤销一步");
   });
 
   document.getElementById("prev").addEventListener("click", function(){
