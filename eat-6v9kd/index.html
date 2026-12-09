@@ -315,6 +315,22 @@ footer .tools button.danger{color:#a2544a}
     </div>
   </div>
 
+  <div class="sec"><b>这周喝的含糖饮料</b><span class="secr"><span class="jq" id="dq">0/4</span></span></div>
+  <div class="junk">
+    <div class="jchips" id="dchips"></div>
+    <div class="jline">
+      <span class="jsum" id="dsum">本周还没有记</span>
+      <button class="jundo" id="dundo" type="button">撤销上一次</button>
+    </div>
+    <div class="jinrow">
+      <input class="jin" id="din" placeholder="别的，比如 蜜雪冰城">
+      <button class="xadd" id="dadd" type="button">加</button>
+    </div>
+    <div class="jline" style="margin-top:8px;justify-content:flex-start">
+      <span id="dtrend">最近三周：—</span>
+    </div>
+  </div>
+
   <div class="sec"><b>人体必需的营养</b></div>
   <div class="ncard"><div class="nmiss" id="nmiss"></div><div id="nutri"></div></div>
 
@@ -414,7 +430,8 @@ footer .tools button.danger{color:#a2544a}
     ]}
   ];
 
-  var SNACKS = ["薯片","奶茶","蛋糕","炸鸡","辣条","锅巴","冰淇淋","可乐","方便面"];
+  var SNACKS = ["薯片","蛋糕","炸鸡","辣条","锅巴","冰淇淋","方便面"];
+  var DRINKS = ["可乐","奶茶","果汁","柠檬茶","雪碧","冰红茶","能量饮料","全糖咖啡"];
   var WIN = 3;
   var OPEN = {};
   var UNDO = [];
@@ -628,12 +645,13 @@ footer .tools button.danger{color:#a2544a}
     if (!w.s) w.s = [];
     if (!w.o) w.o = [];
     if (!w.k) w.k = [];
+    if (!w.dr) w.dr = [];
     return w;
   }
   function peek(k){
     var w = state.weeks[k];
-    if (!w) return { f:{}, x:{}, s:[], o:[], k:[] };
-    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [], k:w.k || [] };
+    if (!w) return { f:{}, x:{}, s:[], o:[], k:[], dr:[] };
+    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [], k:w.k || [], dr:w.dr || [] };
   }
   function on(k, id){ return !!peek(k).f[id]; }
   function snap(k){ return JSON.parse(JSON.stringify(peek(k))); }
@@ -701,6 +719,16 @@ footer .tools button.danger{color:#a2544a}
   }
 
   var state = load();
+  function fixDrinks(){
+    for (var k in state.weeks){
+      var w = state.weeks[k];
+      if (!w || !w.s || !w.s.length) continue;
+      var keep = [], mv = [];
+      w.s.forEach(function(n){ (DRINKS.indexOf(n) >= 0 ? mv : keep).push(n); });
+      if (mv.length) { w.s = keep; w.dr = (w.dr || []).concat(mv); }
+    }
+  }
+  fixDrinks();
   prune();
 
   function labelOf(f){
@@ -716,6 +744,7 @@ footer .tools button.danger{color:#a2544a}
 
   function build(){
     flushPend();
+    fixDrinks();
     var box = document.getElementById("list");
     box.innerHTML = "";
     R = {};
@@ -807,6 +836,7 @@ footer .tools button.danger{color:#a2544a}
 
     buildNutri();
     buildJunk();
+    buildDrink();
     renderNav();
     paint();
     paintAdv();
@@ -1105,6 +1135,84 @@ footer .tools button.danger{color:#a2544a}
   }
 
   function quotas(){ return state.q || 3; }
+  function dquotas(){ return state.qd || 4; }
+
+  function drinkCounts(){
+    var c = {};
+    (peek(cur).dr || []).forEach(function(n){ c[n] = (c[n] || 0) + 1; });
+    return c;
+  }
+
+  function buildDrink(){
+    var box = document.getElementById("dchips");
+    if (!box) return;
+    var counts = drinkCounts();
+    var names = DRINKS.slice();
+    Object.keys(counts).forEach(function(n){ if (names.indexOf(n) < 0) names.push(n); });
+    box.innerHTML = names.map(function(n){
+      return '<button class="jchip" type="button" data-name="' + n + '" data-n="' + (counts[n] || 0) + '">' +
+             n + "<b>" + (counts[n] ? "✓" : "") + "</b></button>";
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll(".jchip"), function(b){
+      var name = b.getAttribute("data-name"), holdTm, didHold = false;
+      b.addEventListener("pointerdown", function(){
+        didHold = false;
+        holdTm = setTimeout(function(){ didHold = true; drinkMinus(name); }, 620);
+      });
+      ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+        b.addEventListener(ev, function(){ clearTimeout(holdTm); });
+      });
+      b.addEventListener("click", function(){
+        if (didHold) { didHold = false; return; }
+        var w = week(cur);
+        if (w.dr.length >= dquotas()) { toast("本周饮料 " + dquotas() + " 杯用完了"); return; }
+        pushSnap(cur);
+        w.dr.push(name);
+        save(); paintDrink();
+      });
+    });
+    paintDrink();
+  }
+
+  function drinkMinus(name){
+    var w = week(cur);
+    var i = w.dr.lastIndexOf(name);
+    if (i < 0) { toast(name + " 这周还没记"); return; }
+    pushSnap(cur);
+    w.dr.splice(i, 1);
+    save(); paintDrink();
+    toast("减掉一杯 " + name);
+  }
+
+  function paintDrink(){
+    var sum = document.getElementById("dsum");
+    if (!sum) return;
+    var w = peek(cur);
+    var total = (w.dr || []).length, q = dquotas();
+    var counts = drinkCounts();
+    var parts = Object.keys(counts).map(function(n){ return n + (counts[n] > 1 ? "×" + counts[n] : ""); });
+    sum.innerHTML = total ? "本周 <b>" + total + "</b> 杯 · " + parts.join(" · ") : "本周还没有记";
+
+    var dq = document.getElementById("dq");
+    dq.textContent = total + "/" + q;
+    dq.classList.toggle("full", total >= q);
+    document.getElementById("dchips").classList.toggle("full", total >= q);
+
+    Array.prototype.forEach.call(document.querySelectorAll("#dchips .jchip"), function(b){
+      var n = counts[b.getAttribute("data-name")] || 0;
+      b.setAttribute("data-n", n);
+      b.setAttribute("data-full", n > 0 ? "1" : "0");
+      b.querySelector("b").textContent = n > 1 ? "×" + n : (n ? "✓" : "");
+    });
+
+    var trend = [];
+    for (var i = WIN - 1; i >= 0; i--) {
+      var m = mondayFromKey(TODAY); m.setDate(m.getDate() - 7 * i);
+      trend.push((peek(keyOf(m)).dr || []).length);
+    }
+    var dt = document.getElementById("dtrend");
+    if (dt) dt.textContent = "最近三周：" + trend.join(" · ");
+  }
 
   function buildJunk(){
     var box = document.getElementById("jchips");
@@ -1153,6 +1261,35 @@ footer .tools button.danger{color:#a2544a}
     if (!(n >= 1 && n <= 14)) { toast("填 1 到 14 之间的数字"); return; }
     state.q = n; save(); paintSnack();
     toast("每周零食 " + n + " 份");
+  });
+
+  document.getElementById("dq").addEventListener("click", function(){
+    var v = window.prompt("每周饮料上限（1–14 杯）", String(dquotas()));
+    if (v === null) return;
+    var n = parseInt(v, 10);
+    if (!(n >= 1 && n <= 14)) { toast("填 1 到 14 之间的数字"); return; }
+    state.qd = n; save(); paintDrink();
+    toast("每周饮料 " + n + " 杯");
+  });
+  document.getElementById("dundo").addEventListener("click", function(){
+    var w = week(cur);
+    if (!w.dr.length) { toast("这周还没记过"); return; }
+    var last = w.dr.pop();
+    save(); buildDrink();
+    toast("撤销了：" + last);
+  });
+  document.getElementById("dadd").addEventListener("click", function(){
+    var el = document.getElementById("din");
+    var v = (el.value || "").replace(/\s+/g, "");
+    if (!v) return;
+    var s = week(cur).dr;
+    if (s.length >= dquotas()) { toast("本周饮料 " + dquotas() + " 杯用完了"); return; }
+    s.push(v);
+    el.value = "";
+    save(); buildDrink();
+  });
+  document.getElementById("din").addEventListener("keydown", function(e){
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("dadd").click(); }
   });
 
   function bmrOf(sex, kg, cm, age, bf){
@@ -1295,6 +1432,11 @@ footer .tools button.danger{color:#a2544a}
       var parts = Object.keys(c).map(function(n){ return n + (c[n] > 1 ? "×" + c[n] : ""); });
       L.push("垃圾零食 " + w.s.length + " 份（配额 " + quotas() + "）：" + parts.join("、"));
     }
+    if (w.dr && w.dr.length) {
+      var dc = drinkCounts();
+      var dp = Object.keys(dc).map(function(n){ return n + (dc[n] > 1 ? "×" + dc[n] : ""); });
+      L.push("含糖饮料 " + w.dr.length + " 杯（配额 " + dquotas() + "）：" + dp.join("、"));
+    }
 
     L.push("");
     L.push("请：");
@@ -1305,7 +1447,8 @@ footer .tools button.danger{color:#a2544a}
     L.push("番茄 3");
     L.push("鱼虾水产 2");
     L.push("零食 2");
-    L.push("（第一列是上面出现过的格子名，数字是每周想吃的次数；零食那行是每周份数上限）");
+    L.push("饮料 3");
+    L.push("（第一列是上面出现过的格子名，数字是每周想吃的次数；零食、饮料那两行是每周上限）");
     return L.join("\n");
   }
 
@@ -1368,6 +1511,7 @@ footer .tools button.danger{color:#a2544a}
       var n = parseInt(mm[2], 10);
       if (!name || !(n >= 1 && n <= 14)) return;
       if (name.indexOf("零食") >= 0) { out.push({ id:"__snack", n:n, label:"零食" }); return; }
+      if (name.indexOf("饮料") >= 0) { out.push({ id:"__drink", n:n, label:"饮料" }); return; }
       var hit = null, key = name.replace(/[\s·・]/g, "");
       for (var i = 0; i < FOODS.length; i++) {
         var f = FOODS[i];
@@ -1396,8 +1540,10 @@ footer .tools button.danger{color:#a2544a}
       var rel = (a.w === cur) ? "本周" : "上周";
       var rows = a.plan.map(function(p){
         var f = foodById(p.id);
-        var old = (p.id === "__snack") ? (peek(a.w).s.length || 0) : (f ? timesOf(a.w, p.id) : 0);
-        var hard = (p.id === "__snack" || LIM[p.id]) ? "（上限）" : "";
+        var old = (p.id === "__snack") ? (peek(a.w).s.length || 0)
+                : (p.id === "__drink") ? ((peek(a.w).dr || []).length || 0)
+                : (f ? timesOf(a.w, p.id) : 0);
+        var hard = (p.id === "__snack" || p.id === "__drink" || LIM[p.id]) ? "（上限）" : "";
         return p.label + " " + rel + " " + old + " → 目标 " + p.n + hard;
       });
       h += '<div class="advplan">' + rows.join("<br>") + "</div>";
@@ -1420,6 +1566,7 @@ footer .tools button.danger{color:#a2544a}
     var msgs = [], LIM = { ref:1, redm:1, organ:1 };
     plan.forEach(function(p){
       if (p.id === "__snack") { state.q = p.n; msgs.push("零食 " + p.n); return; }
+      if (p.id === "__drink") { state.qd = p.n; msgs.push("饮料 " + p.n); return; }
       var f = foodById(p.id);
       if (!f) return;
       state.w = state.w || {};
@@ -1507,7 +1654,7 @@ footer .tools button.danger{color:#a2544a}
     jq.classList.toggle("full", total >= q);
     document.getElementById("jchips").classList.toggle("full", total >= q);
 
-    Array.prototype.forEach.call(document.querySelectorAll(".jchip"), function(b){
+    Array.prototype.forEach.call(document.querySelectorAll("#jchips .jchip"), function(b){
       var n = counts[b.getAttribute("data-name")] || 0;
       b.setAttribute("data-n", n);
       b.setAttribute("data-full", n > 0 ? "1" : "0");
