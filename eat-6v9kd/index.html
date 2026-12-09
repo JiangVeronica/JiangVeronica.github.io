@@ -45,6 +45,7 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .item{background:#fff;border:1px solid #e5eae3;border-radius:14px;margin:0 0 8px;
   transition:background .15s,border-color .15s}
 .item[data-on="1"]{background:#f8fcf9;border-color:#cfe3d2}
+.item.flash{border-color:#8fbf9f;box-shadow:0 0 0 3px rgba(79,150,112,.17)}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 10px 12px 14px;
   cursor:pointer;border:0;background:none;font-family:inherit;color:inherit;border-radius:14px;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -138,7 +139,9 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .ncard{background:#fff;border:1px solid #e5eae3;border-radius:16px;padding:4px 14px 12px}
 .ngroup{font-size:10px;color:#a8b1ab;letter-spacing:1.4px;margin:12px 0 5px}
 .nrow{display:flex;align-items:baseline;gap:10px;padding:4.5px 0;transition:opacity .22s}
-.nrow.dim{opacity:.3}
+.nrow.dim{cursor:pointer}
+.nrow.dim .nm{color:#b3bdb6}
+.nrow.dim .ns{color:#c3ccc5}
 .nm{flex:none;width:74px;font-size:12px;color:#3c4741}
 .ns{flex:1;font-size:11px;color:#8b958f;line-height:1.5}
 
@@ -917,6 +920,13 @@ footer .tools button.danger{color:#a2544a}
       toast("删掉了「" + nm + "」");
     }
   });
+  function suggestOf(k){
+    var out = [];
+    FOODS.forEach(function(f){ if ((f.t || []).indexOf(k) >= 0) out.push(f.names[0]); });
+    if (!out.length) { for (var n in TOP) { if (TOP[n].indexOf(k) >= 0) out.push(n); } }
+    return out.slice(0, 3);
+  }
+
   function buildNutri(){
     var html = "";
     NUTRI.forEach(function(grp){
@@ -931,12 +941,21 @@ footer .tools button.danger{color:#a2544a}
     document.getElementById("nutri").innerHTML = html;
     Array.prototype.forEach.call(document.querySelectorAll(".nrow"), function(row){
       row.addEventListener("click", function(){
-        if (!row.classList.contains("dim")) return;
-        var k = row.getAttribute("data-k"), out = [];
-        FOODS.forEach(function(f){ if (f.t.indexOf(k) >= 0 && out.indexOf(f.names[0]) < 0) out.push(f.names[0]); });
+        var k = row.getAttribute("data-k"), out = [], el = null, i;
+        FOODS.forEach(function(f){ if ((f.t || []).indexOf(k) >= 0 && out.indexOf(f.names[0]) < 0) out.push(f.names[0]); });
         for (var n in TOP) { if (TOP[n].indexOf(k) >= 0 && out.indexOf(n) < 0) out.push(n); }
         if (!out.length) return;
-        toast("补 " + row.querySelector(".nm").textContent + "：" + out.slice(0, 4).join(" · "));
+        var isDim = row.classList.contains("dim");
+        toast((isDim ? "补 " : "这周来自 ") + row.querySelector(".nm").textContent + "：" + out.slice(0, 4).join(" "));
+        if (!isDim) return;
+        for (i = 0; i < FOODS.length; i++) {
+          if ((FOODS[i].t || []).indexOf(k) >= 0) { el = R[FOODS[i].id] && R[FOODS[i].id].wrap; break; }
+        }
+        if (!el) return;
+        el.scrollIntoView({ behavior:"smooth", block:"center" });
+        el.classList.add("flash");
+        clearTimeout(el._ft);
+        el._ft = setTimeout(function(){ el.classList.remove("flash"); }, 2200);
       });
     });
   }
@@ -1067,9 +1086,13 @@ footer .tools button.danger{color:#a2544a}
     var lack = [];
     Array.prototype.forEach.call(document.querySelectorAll(".nrow"), function(row){
       if (row.getAttribute("data-fixed")) return;
-      var names = srcNames(row.getAttribute("data-k"), by);
-      row.querySelector(".ns").textContent = names.join(" ");
+      var k = row.getAttribute("data-k");
+      var names = srcNames(k, by);
       var off = dim && !names.length;
+      var ns = row.querySelector(".ns");
+      if (names.length) ns.textContent = names.join("  ");
+      else if (off) ns.textContent = "建议 " + suggestOf(k).join("  ");
+      else ns.textContent = "";
       if (off) lack.push(row.querySelector(".nm").textContent);
       row.classList.toggle("dim", off);
     });
