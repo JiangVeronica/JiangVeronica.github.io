@@ -56,7 +56,6 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .item[data-on="1"] .chk{background:var(--c,#4f9670);border-color:var(--c,#4f9670);color:#fff}
 .item[data-full="1"] .chk{box-shadow:0 0 0 3px rgba(79,150,112,.10)}
 .item[data-capped="1"] .chk{background:#f1f4f0;border-color:#dde3da;color:#b7c0b9;box-shadow:none}
-.item[data-capped="1"] .cnt i{color:#b5604f}
 
 .body{flex:1;min-width:0}
 .t{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
@@ -65,10 +64,12 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .t em{font-style:normal;font-size:9.5px;color:#8b9d91;background:#f1f4f0;border:1px solid #e3eae2;
   border-radius:4px;padding:1px 4px;letter-spacing:.2px}
 .d{display:block;font-size:11px;color:#8b958f;margin-top:3px;line-height:1.55}
-.cnt{flex:none;padding-right:6px;opacity:0;transition:opacity .15s}
-.item[data-on="1"] .cnt{opacity:1}
-.cnt i{font-style:normal;font-size:10px;color:#b3bcb5;font-variant-numeric:tabular-nums}
+.cnt{flex:none;padding:8px 2px 8px 10px;margin:-8px 0;cursor:pointer}
+.cnt i{font-style:normal;font-size:10px;color:#c6cfc8;font-variant-numeric:tabular-nums;
+  border-bottom:1px dotted #dde4dd;padding-bottom:1px;line-height:1.2}
+.item[data-on="1"] .cnt i{color:#a8b2ab;border-color:#cdd6cd}
 .item[data-full="1"] .cnt i{color:#3f8a5f}
+.item[data-capped="1"] .cnt i{color:#b5604f;border-color:#e6c3bb}
 .addbox{display:none;margin:0 0 10px;background:#fff;border:1px solid #e5eae3;border-radius:12px;
   padding:10px 12px;box-shadow:0 1px 2px rgba(31,36,33,.04)}
 .addbox.on{display:block}
@@ -276,7 +277,7 @@ footer .tools button.danger{color:#a2544a}
     <div class="kcopy"><input id="kdish" type="text" placeholder="菜名，几道菜用顿号" maxlength="40" autocomplete="off"><b id="kcopy">复制提问词</b></div>
     <div class="kprev" id="kprev"></div>
   </div>
-  <div class="tip">点一下记一次，长按 0.6 秒清零</div>
+  <div class="tip">点一下记一次，长按 0.6 秒清零，点右边的 /N 改目标</div>
   <div id="list"></div>
   <div id="oth"></div>
   <div id="kcal"></div>
@@ -654,6 +655,24 @@ footer .tools button.danger{color:#a2544a}
     if (UNDO.length > 40) UNDO.shift();
     save(); paint();
   }
+  function setTarget(f){
+    var cur0 = wOf(f);
+    var s = window.prompt(f.names[0] + " · 每周想吃几次？（0–7，留空恢复默认）", cur0);
+    if (s === null) return;
+    s = String(s).trim();
+    var n = s === "" ? null : parseInt(s, 10);
+    if (n !== null && (isNaN(n) || n < 0 || n > 7)) { toast("填 0 到 7 之间的数"); return; }
+    UNDO.push({ k:cur, snap: snap(cur),
+      ws: { w: JSON.parse(JSON.stringify(state.w || {})),
+            cap: JSON.parse(JSON.stringify(state.cap || {})), q: quotas() } });
+    if (UNDO.length > 40) UNDO.shift();
+    state.w = state.w || {};
+    if (n === null) delete state.w[f.id];
+    else state.w[f.id] = n;
+    if (state.cap) delete state.cap[f.id];
+    save(); paint();
+    toast(n === null ? f.names[0] + " 恢复默认" : f.names[0] + " 目标 " + n + " 次");
+  }
   function extras(k, id){
     var x = peek(k).x[id];
     return x && x.length ? x : [];
@@ -719,6 +738,10 @@ footer .tools button.danger{color:#a2544a}
 
       var row = wrap.querySelector(".row");
       var xch = wrap.querySelector(".xch");
+      var cnt = wrap.querySelector(".cnt");
+      cnt.title = "改每周目标";
+      cnt.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+      cnt.addEventListener("click", function(e){ e.stopPropagation(); setTarget(f); });
 
       var holdTm = null, didHold = false;
       row.addEventListener("pointerdown", function(){
@@ -1509,7 +1532,7 @@ footer .tools button.danger{color:#a2544a}
       var r = R[f.id];
       if (!r) return;
       r.chk.textContent = v || "";
-      r.cnti.textContent = tw ? "/" + tw : "";
+      r.cnti.textContent = tw ? "/" + tw : "–";
       r.wrap.setAttribute("data-full", (v && tw && v >= tw) ? "1" : "0");
       r.wrap.setAttribute("data-capped", (v >= cp && cp < 7) ? "1" : "0");
       r.wrap.setAttribute("data-id", f.id);
