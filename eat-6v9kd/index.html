@@ -75,6 +75,13 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .addbtn{width:26px;height:26px;border-radius:50%;border:1px solid #dfe7dd;background:#fff;color:#5f6b64;
   font:16px/1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 .addbtn.on{background:#eef6f0;border-color:#cfe2d6;color:#3f6b52}
+.krow{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #eef1ec}
+.krow textarea{flex:1;border:0;background:none;font:13px/1.65 inherit;color:#1f2421;outline:none;
+  resize:none;height:21px;padding:0;overflow:hidden}
+.krow textarea::placeholder{color:#c2cbc4;font-size:12px}
+.krow button{border:0;background:none;color:#4f8a68;font:12px/1.6 inherit;padding:0 2px;cursor:pointer;flex:none}
+#kcal{font-size:10.5px;color:#9aa39e;padding:5px 0 0;letter-spacing:.2px}
+#kcal:empty{display:none}
 #oth .xchips{display:flex;padding:7px 14px 4px}
 #oth .xchip{background:#f4f6f2;border-color:#e3e8e0;color:#7d877f}
 #oth .xchip i{color:#a3ada5}
@@ -190,10 +197,15 @@ footer .tools button.danger{color:#a2544a}
   <div class="addbox" id="addbox">
     <input id="qin" type="text" placeholder="吃了什么？搜一下，自动归类" maxlength="12" autocomplete="off">
     <div class="sug" id="qsug"></div>
+    <div class="krow">
+      <textarea id="kin" rows="1" placeholder="粘贴热量：牛肉面 620，一行一个" maxlength="300"></textarea>
+      <button id="kadd" type="button">记</button>
+    </div>
   </div>
   <div class="tip">点一下记一次，长按 0.6 秒清零</div>
   <div id="list"></div>
   <div id="oth"></div>
+  <div id="kcal"></div>
 
   <div class="sec"><b>这周吃的垃圾零食</b></div>
   <div class="junk">
@@ -510,12 +522,13 @@ footer .tools button.danger{color:#a2544a}
     if (!w.x) w.x = {};
     if (!w.s) w.s = [];
     if (!w.o) w.o = [];
+    if (!w.k) w.k = [];
     return w;
   }
   function peek(k){
     var w = state.weeks[k];
-    if (!w) return { f:{}, x:{}, s:[], o:[] };
-    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [] };
+    if (!w) return { f:{}, x:{}, s:[], o:[], k:[] };
+    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [], k:w.k || [] };
   }
   function on(k, id){ return !!peek(k).f[id]; }
   function timesOf(k, id){ var v = peek(k).f[id]; return v ? Math.min(7, +v || 1) : 0; }
@@ -638,6 +651,15 @@ footer .tools button.danger{color:#a2544a}
         }).join("") + "</div>"
       : "";
 
+    var kk = peek(cur).k;
+    var kel = document.getElementById("kcal");
+    if (!kk.length) { kel.textContent = ""; }
+    else {
+      var ks = 0;
+      kk.forEach(function(x){ ks += (+x.kcal || 0); });
+      kel.textContent = "本周热量 " + kk.length + " 条 · 合计 " + ks + " 千卡";
+    }
+
     buildNutri();
     buildJunk();
     renderNav();
@@ -697,6 +719,73 @@ footer .tools button.danger{color:#a2544a}
     sug.classList.add("on");
   }
 
+  var KWG = [["面","ref"],["饭","ref"],["饺","ref"],["包","ref"],["饼","ref"],["粥","ref"],
+             ["粉","ref"],["馍","ref"],["糕","ref"],
+             ["牛","redm"],["羊","redm"],["猪","redm"],["排","redm"],
+             ["鸡","meat"],["鸭","meat"],["鹅","meat"],
+             ["鱼","fish"],["虾","fish"],["蟹","fish"],["贝","fish"],["鱿","fish"],
+             ["豆","soy"],["蛋","egg"],
+             ["菜","veg3"],["瓜","veg3"],["菇","veg3"],["笋","veg3"]];
+
+  function guessCat(n){
+    if (NAME2CAT[n]) return NAME2CAT[n];
+    for (var i = 0; i < KWG.length; i++) {
+      if (n.indexOf(KWG[i][0]) >= 0) return KWG[i][1];
+    }
+    return "";
+  }
+
+  function parseKcal(text){
+    var out = [];
+    (text || "").split(/[\n;；]+/).forEach(function(line){
+      line = line.replace(/\s+/g, " ").trim();
+      if (!line) return;
+      var m = line.match(/^(.*?)[\s:：,，]*([0-9]{2,5})\s*(?:kcal|千卡|大卡|卡)?$/i);
+      if (!m) return;
+      var nm = m[1].replace(/^[-–—·•\d.、)\s]+/, "").replace(/[（(][^)）]*[)）]/g, "").trim();
+      var kcal = parseInt(m[2], 10);
+      if (!nm || !kcal || kcal > 3000) return;
+      out.push({ n: nm.slice(0, 12), kcal: kcal });
+    });
+    return out;
+  }
+
+  function addMany(list){
+    var w = week(cur), sum = 0;
+    list.forEach(function(it){
+      var cid = guessCat(it.n);
+      if (cid) {
+        var arr = w.x[cid] || [];
+        if (arr.indexOf(it.n) < 0) arr.push(it.n);
+        w.x[cid] = arr;
+        w.f[cid] = Math.min(7, (+w.f[cid] || 0) + 1);
+      } else if (w.o.indexOf(it.n) < 0) {
+        w.o.push(it.n);
+      }
+      w.k.push({ n: it.n, kcal: it.kcal });
+      sum += it.kcal;
+    });
+    UNDO = [];
+    save(); SEEN = weeksSeen(); build();
+    toast("记了 " + list.length + " 条 · " + sum + " 千卡");
+  }
+
+  function kSubmit(){
+    var el = document.getElementById("kin");
+    var list = parseKcal(el.value);
+    if (!list.length) { toast("没看懂，一行一个：牛肉面 620"); return; }
+    addMany(list);
+    el.value = ""; el.style.height = "21px";
+  }
+
+  document.getElementById("kadd").addEventListener("click", kSubmit);
+  document.getElementById("kin").addEventListener("keydown", function(e){
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); kSubmit(); }
+  });
+  document.getElementById("kin").addEventListener("input", function(){
+    this.style.height = "21px";
+    this.style.height = Math.min(120, this.scrollHeight) + "px";
+  });
   document.getElementById("addBtn").addEventListener("click", openAdd);
   document.getElementById("qin").addEventListener("input", renderQ);
   document.getElementById("qin").addEventListener("keydown", function(e){
