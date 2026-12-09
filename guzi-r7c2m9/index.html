@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang='zh-CN'>
-<head>
+<head><meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
 <meta name='theme-color' content='#f3f7f1'>
@@ -607,10 +607,11 @@ function bars(obj,unit,mode,limit){
   return out;
 }
 function renderStat(){
-  var cnt=0,gsum=0,free=0,bySt={},byCat={},byIp={},byMonth={};
+  var cnt=0,gsum=0,ownSum=0,ownQty=0,giftQty=0,giftVal=0,free=0,bySt={},byCat={},byIp={},byMonth={};
   S.items.forEach(function(it){
     var q=+it.quantity||1,p=+it.price||0,v=p*q;
     cnt+=q;gsum+=v;if(!p)free+=q;
+    if((it.source_type||'自购')==='亲友赠送'){giftQty+=q;giftVal+=v}else{ownSum+=v;ownQty+=q}
     var st=it.status||'未填';bySt[st]=(bySt[st]||0)+q;
     var c=it.category||'未分类';byCat[c]=(byCat[c]||0)+q;
     var ip=it.ip_name||'未填';byIp[ip]=(byIp[ip]||0)+q;
@@ -620,10 +621,13 @@ function renderStat(){
   var h='';
   h+='<div class="blk"><h3>总览</h3>'
     +'<div class="kv"><span>谷子件数</span><b>'+cnt+' 件</b></div>'
-    +'<div class="kv"><span>谷子金额合计</span><b>¥'+fmt(gsum)+'</b></div>'
+    +'<div class="kv"><span>本人支出</span><b>¥'+fmt(ownSum)+'</b></div>'
+    +'<div class="kv"><span>其中：支出件数</span><b>'+ownQty+' 件</b></div>'
+    +'<div class="kv"><span>含赠品合计</span><b>¥'+fmt(gsum)+'</b></div>'
+    +(giftQty?'<div class="kv"><span>受赠估值（不计支出）</span><b>'+giftQty+' 件 / ¥'+fmt(giftVal)+'</b></div>':'')
     +'<div class="kv"><span>订单合计（折人民币）</span><b>¥'+fmt(osum)+'</b></div>'
     +'<div class="kv"><span>订单 / 付款记录</span><b>'+S.orders.length+' 张 / '+S.pays.length+' 笔</b></div>'
-    +'<div class="hn">两个金额口径不同，对不上是正常的：谷子合计＝每条填的单价×数量；订单合计＝外币金额×汇率＋国际运费＋其他费用。整单赠送、只记订单没绑谷子、只记谷子没建订单，都会让两者有差。</div></div>';
+    +'<div class="hn">「本人支出」不含亲友赠送，和电脑版统计口径一致；「含赠品合计」把赠品按你填的价算进去，只作参考。订单合计口径不同：外币金额×汇率＋国际运费＋其他费用，和谷子金额对不上是正常的。</div></div>';
   h+='<div class="blk"><h3>状态分布</h3>'+bars(bySt,'qty')+'</div>';
   h+='<div class="blk"><h3>分类</h3>'+bars(byCat,'qty','',8)+'</div>';
   h+='<div class="blk ip"><h3>IP</h3>'+bars(byIp,'qty','',6)+'</div>';
