@@ -82,6 +82,7 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .krow button{border:0;background:none;color:#4f8a68;font:12px/1.6 inherit;padding:0 2px;cursor:pointer;flex:none}
 #kcal{font-size:10.5px;color:#9aa39e;padding:5px 0 0;letter-spacing:.2px}
 #kcal:empty{display:none}
+#kcal .kclr{margin-left:9px;color:#aab4ac;cursor:pointer;border-bottom:1px dotted #d3dad4;padding-bottom:1px}
 .kcopy{padding:9px 2px 0;font-size:10.5px;color:#9aa39e;letter-spacing:.2px}
 .kcopy b{font-weight:400;color:#4f8a68;border-bottom:1px dotted #a9c9b6;padding-bottom:1px;cursor:pointer}
 .kprev{display:none;margin-top:9px;padding:9px 10px;background:#f6f8f4;border-radius:8px;
@@ -331,7 +332,7 @@ footer .tools button.danger{color:#a2544a}
     ref:  ["米饭","馒头","面条","米粉","米线","河粉","乌冬面","年糕","粥","烧饼","油条","粉丝",
            "意大利面","白粥","白面包","饼干","苏打饼","吐司","馍片"],
     veg:  ["西兰花","菠菜","油菜","菜心","鸡毛菜","芥蓝","空心菜","茼蒿","荠菜","韭菜","芹菜",
-           "芦笋","紫甘蓝","苋菜","芥菜"],
+           "芦笋","紫甘蓝","苋菜","芥菜","油麦菜","小白菜","上海青","奶白菜"],
     veg2: ["胡萝卜"],
     veg3: ["番茄","黄瓜","茄子","冬瓜","苦瓜","青椒","甜椒","西葫芦","丝瓜","秋葵","洋葱","白萝卜",
            "蒜薹","豆角","豌豆","荷兰豆","香菇","金针菇","平菇","杏鲍菇","木耳","海带","紫菜",
@@ -670,11 +671,12 @@ footer .tools button.danger{color:#a2544a}
 
     var kk = peek(cur).k;
     var kel = document.getElementById("kcal");
-    if (!kk.length) { kel.textContent = ""; }
+    if (!kk.length) { kel.innerHTML = ""; }
     else {
       var ks = 0;
       kk.forEach(function(x){ ks += (+x.kcal || 0); });
-      kel.textContent = "本周热量 " + kk.length + " 条 · 合计 " + ks + " 千卡";
+      kel.innerHTML = "本周热量 " + kk.length + " 条 · 合计 " + ks + " 千卡" +
+        '<span class="kclr" id="kclr">清空</span>';
     }
 
     buildNutri();
@@ -736,6 +738,32 @@ footer .tools button.danger{color:#a2544a}
     sug.classList.add("on");
   }
 
+  var DISH = [
+    ["皮蛋瘦肉粥",["ref","redm","egg"]],
+    ["扬州炒饭",["ref","egg"]],["蛋炒饭",["ref","egg"]],["炒饭",["ref","egg"]],
+    ["煲仔饭",["ref","redm"]],["盖浇饭",["ref"]],["盖饭",["ref"]],
+    ["牛肉面",["ref","redm"]],["牛腩面",["ref","redm"]],["炸酱面",["ref","redm"]],
+    ["热干面",["ref"]],["刀削面",["ref"]],["拌面",["ref"]],["汤面",["ref"]],["拉面",["ref"]],
+    ["煎饺",["ref"]],["水饺",["ref"]],["蒸饺",["ref"]],["饺子",["ref"]],
+    ["馄饨",["ref"]],["云吞",["ref"]],
+    ["肉包",["ref"]],["包子",["ref"]],
+    ["三明治",["ref"]],["汉堡",["ref","redm"]],["热狗",["ref","redm"]],
+    ["披萨",["ref","dairy"]],["寿司",["ref","fish"]],["饭团",["ref"]],
+    ["鸡蛋灌饼",["ref","egg"]],["手抓饼",["ref"]],["煎饼",["ref","egg"]],
+    ["螺蛳粉",["ref"]],["米线",["ref"]],["河粉",["ref"]],["凉皮",["ref"]],
+    ["肉夹馍",["ref","redm"]],
+    ["番茄炒蛋",["egg"]],["鱼香肉丝",["redm"]],["青椒肉丝",["redm"]],
+    ["宫保鸡丁",["meat","nut"]],["麻婆豆腐",["soy","redm"]],
+    ["糖醋排骨",["redm"]],["红烧肉",["redm"]],["可乐鸡翅",["meat"]],
+    ["清蒸鱼",["fish"]],["白灼虾",["fish"]],
+    ["蒜蓉西兰花",["veg"]],["上汤娃娃菜",["veg3"]],["醋溜白菜",["veg3"]],
+    ["干煸豆角",["veg3"]],["地三鲜",["veg3","grain"]],
+    ["紫菜蛋花汤",["egg"]],["番茄蛋汤",["egg"]],
+    ["排骨汤",["redm"]],["鸡汤",["meat"]],
+    ["麻辣烫",["redm","soy"]],["火锅",["redm","soy"]],
+    ["关东煮",["soy"]],["沙拉",["veg3"]],["烧烤",["redm"]]
+  ];
+
   var KWG = [["面","ref"],["饭","ref"],["饺","ref"],["包","ref"],["饼","ref"],["粥","ref"],
              ["粉","ref"],["馍","ref"],["糕","ref"],
              ["牛","redm"],["羊","redm"],["猪","redm"],["排","redm"],["肉","redm"],
@@ -744,18 +772,27 @@ footer .tools button.danger{color:#a2544a}
              ["豆腐","soy"],["豆浆","soy"],["豆干","soy"],["豆皮","soy"],["腐竹","soy"],["毛豆","soy"],
              ["蛋","egg"],
              ["菜","veg3"],["瓜","veg3"],["菇","veg3"],["笋","veg3"],["茄","veg3"],["椒","veg3"],
+             ["蔬","veg3"],
              ["奶","dairy"]];
 
   function guessCats(n){
     if (NAME2CAT[n]) return [NAME2CAT[n]];
-    var out = [], i, id;
+    var out = [], best = null, bl = 0, i, id;
+    for (i = 0; i < DISH.length; i++) {
+      if (n.indexOf(DISH[i][0]) >= 0 && DISH[i][0].length > bl) { best = DISH[i][1]; bl = DISH[i][0].length; }
+    }
+    if (best) best.forEach(function(c){ if (out.indexOf(c) < 0) out.push(c); });
     for (id in LIB) {
       for (i = 0; i < LIB[id].length; i++) {
         if (n.indexOf(LIB[id][i]) >= 0) { if (out.indexOf(id) < 0) out.push(id); break; }
       }
     }
+    var hasVeg = out.indexOf("veg") >= 0 || out.indexOf("veg2") >= 0 || out.indexOf("veg3") >= 0;
+    var meatStr = n.replace(/(鸡|鸭|鹅|鹌鹑)蛋|(鸡|鸭|猪|牛|鹅)血/g, "");
     for (i = 0; i < KWG.length; i++) {
-      if (n.indexOf(KWG[i][0]) >= 0 && out.indexOf(KWG[i][1]) < 0) out.push(KWG[i][1]);
+      if (KWG[i][1] === "veg3" && hasVeg) continue;
+      var s = KWG[i][1] === "meat" ? meatStr : n;
+      if (s.indexOf(KWG[i][0]) >= 0 && out.indexOf(KWG[i][1]) < 0) out.push(KWG[i][1]);
     }
     return out;
   }
@@ -806,8 +843,16 @@ footer .tools button.danger{color:#a2544a}
   }
 
   document.getElementById("kadd").addEventListener("click", kSubmit);
+  document.getElementById("kcal").addEventListener("click", function(e){
+    if (!e.target || e.target.id !== "kclr") return;
+    if (!confirm("清空本周的热量记录？食物清单不受影响。")) return;
+    pushSnap(cur);
+    week(cur).k = [];
+    save(); build();
+    toast("热量记录已清空");
+  });
 
-  var PROMPT = "看这张照片，估算整餐热量，拆成 2–4 个主要食物。\n严格按这个格式输出，一行一个，不要其他文字、不要「约」、不要单位：\n食物名 数字\n例：牛肉面 620";
+  var PROMPT = "看这张照片，估算整餐热量，拆成 2–5 个食材级条目。\n菜名要写出具体食材：「韭菜鸡蛋煎饺 480」而不是「煎饺」，「清炒油麦菜 90」而不是「清炒时蔬」。\n严格按这个格式输出，一行一个，不要其他文字、不要「约」、不要单位：\n食物名 数字\n例：牛肉面 620";
   function copyFallback(t){
     var a = document.createElement("textarea");
     a.value = t;
