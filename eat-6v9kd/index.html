@@ -256,6 +256,7 @@ footer .tools button.danger{color:#a2544a}
       <label class="kf"><i>体重</i><input id="mkg" type="number" inputmode="decimal" placeholder="55"><em>kg</em></label>
       <label class="kf"><i>身高</i><input id="mcm" type="number" inputmode="numeric" placeholder="165"><em>cm</em></label>
       <label class="kf"><i>年龄</i><input id="mage" type="number" inputmode="numeric" placeholder="35"><em>岁</em></label>
+      <label class="kf"><i>体脂</i><input id="mbf" type="number" inputmode="decimal" placeholder="—"><em>%</em></label>
       <label class="kf wide"><i>活动</i><select id="mact">
         <option value="1.2">久坐，几乎不运动</option>
         <option value="1.375">每周运动 1–3 次</option>
@@ -1078,11 +1079,15 @@ footer .tools button.danger{color:#a2544a}
     toast("每周零食 " + n + " 份");
   });
 
+  function bmrOf(sex, kg, cm, age, bf){
+    if (bf > 2 && bf < 60) return 370 + 21.6 * kg * (1 - bf / 100);
+    return 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
+  }
+
   function tdee(){
     var m = state.meta;
     if (!m || !m.kg || !m.cm || !m.age) return 0;
-    var b = 10 * m.kg + 6.25 * m.cm - 5 * m.age + (m.sex === "m" ? 5 : -161);
-    return Math.round(b * (m.act || 1.2));
+    return Math.round(bmrOf(m.sex, m.kg, m.cm, m.age, m.bf) * (m.act || 1.2));
   }
 
   function paintGoal(){
@@ -1112,6 +1117,7 @@ footer .tools button.danger{color:#a2544a}
     document.getElementById("mkg").value = m.kg || "";
     document.getElementById("mcm").value = m.cm || "";
     document.getElementById("mage").value = m.age || "";
+    document.getElementById("mbf").value = m.bf || "";
     document.getElementById("mact").value = String(m.act || 1.2);
     updateCalc();
   }
@@ -1120,6 +1126,7 @@ footer .tools button.danger{color:#a2544a}
     var kg = parseFloat(document.getElementById("mkg").value);
     var cm = parseFloat(document.getElementById("mcm").value);
     var age = parseInt(document.getElementById("mage").value, 10);
+    var bf = parseFloat(document.getElementById("mbf").value) || 0;
     var el = document.getElementById("mcalc");
     if (!kg || !cm || !age) { el.textContent = ""; return; }
     var sex = "f";
@@ -1127,8 +1134,7 @@ footer .tools button.danger{color:#a2544a}
       if (b.classList.contains("on")) sex = b.getAttribute("data-sex");
     });
     var act = parseFloat(document.getElementById("mact").value) || 1.2;
-    var b = 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
-    var t = Math.round(b * act);
+    var t = Math.round(bmrOf(sex, kg, cm, age, bf) * act);
     el.textContent = "日 " + t + " · 周 " + (t * 7);
   }
 
@@ -1145,7 +1151,7 @@ footer .tools button.danger{color:#a2544a}
       updateCalc();
     });
   });
-  ["mkg","mcm","mage"].forEach(function(id){
+  ["mkg","mcm","mage","mbf"].forEach(function(id){
     document.getElementById(id).addEventListener("input", updateCalc);
   });
   document.getElementById("mact").addEventListener("change", updateCalc);
@@ -1157,11 +1163,13 @@ footer .tools button.danger{color:#a2544a}
     if (!(kg > 25 && kg < 300)) { toast("体重填 25–300"); return; }
     if (!(cm > 100 && cm < 250)) { toast("身高填 100–250"); return; }
     if (!(age >= 10 && age < 100)) { toast("年龄填 10–99"); return; }
+    var bf = parseFloat(document.getElementById("mbf").value) || 0;
+    if (bf && !(bf > 2 && bf < 60)) { toast("体脂率填 3–60，不知道就留空"); return; }
     var sex = "f";
     Array.prototype.forEach.call(document.querySelectorAll(".sexs button"), function(b){
       if (b.classList.contains("on")) sex = b.getAttribute("data-sex");
     });
-    state.meta = { sex: sex, kg: kg, cm: cm, age: age,
+    state.meta = { sex: sex, kg: kg, cm: cm, age: age, bf: bf,
                    act: parseFloat(document.getElementById("mact").value) || 1.2 };
     save();
     document.getElementById("kpanel").classList.remove("on");
