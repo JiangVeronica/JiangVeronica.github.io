@@ -84,6 +84,31 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 #kcal{font-size:10.5px;color:#9aa39e;padding:5px 0 0;letter-spacing:.2px}
 #kcal:empty{display:none}
 #kcal .kclr{margin-left:9px;color:#aab4ac;cursor:pointer;border-bottom:1px dotted #d3dad4;padding-bottom:1px}
+.goalbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:10.5px;color:#9aa39e;
+  padding:6px 0 0;letter-spacing:.2px}
+.goalbar b{font-weight:600;color:#5d6a63;font-variant-numeric:tabular-nums}
+.goalbar .kset{color:#4f8a68;border-bottom:1px dotted #a9c9b6;padding-bottom:1px;cursor:pointer}
+.kbar{flex:0 0 100%;height:4px;background:#edf1eb;border-radius:3px;overflow:hidden;margin-top:1px}
+.kbar i{display:block;height:100%;background:#8fb79c;border-radius:3px;transition:width .3s}
+.kbar.over i{background:#c9705f}
+.kpanel{display:none;margin:9px 0 0;background:#fff;border:1px solid #e5eae3;border-radius:12px;padding:11px 12px}
+.kpanel.on{display:block}
+.kgrid{display:flex;flex-wrap:wrap;gap:9px 10px}
+.kf{display:flex;align-items:center;gap:6px;font-size:11px;color:#8b958f;flex:0 0 calc(50% - 5px)}
+.kf.wide{flex:0 0 100%}
+.kf input{border:0;background:none;font:13px/1.5 inherit;color:#1f2421;outline:none;width:50px;
+  border-bottom:1px solid #e7ebe4;padding:1px 0}
+.kf em{font-style:normal;font-size:10px;color:#b3bcb5}
+.kf select{border:0;background:none;font:11.5px/1.6 inherit;color:#3c4741;outline:none;flex:1;padding:1px 0}
+.sexs{display:flex;gap:4px}
+.sexs button{border:1px solid #e2e8e0;background:#fff;border-radius:6px;padding:1px 9px;
+  font:11px/1.6 inherit;color:#7d877f;cursor:pointer;font-family:inherit}
+.sexs button.on{background:#eef4ef;border-color:#cfe2d6;color:#3f6d52}
+.kfoot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;
+  padding-top:9px;border-top:1px solid #eef1ec}
+.kfoot span{font-size:10.5px;color:#9aa39e}
+.kfoot button{border:0;background:#eef4ef;color:#3f6d52;border-radius:8px;padding:5px 14px;
+  font:11.5px/1.5 inherit;cursor:pointer;font-family:inherit}
 .kcopy{display:flex;align-items:center;gap:9px;padding:10px 0 0}
 .kcopy input{flex:1;min-width:0;border:0;background:#f6f8f4;border-radius:7px;
   font:12px/1.5 inherit;color:#2b3a31;outline:none;padding:6px 9px}
@@ -224,6 +249,22 @@ footer .tools button.danger{color:#a2544a}
   <div id="list"></div>
   <div id="oth"></div>
   <div id="kcal"></div>
+  <div class="goalbar" id="goalbar"></div>
+  <div class="kpanel" id="kpanel">
+    <div class="kgrid">
+      <label class="kf"><i>性别</i><span class="sexs"><button type="button" data-sex="f" class="on">女</button><button type="button" data-sex="m">男</button></span></label>
+      <label class="kf"><i>体重</i><input id="mkg" type="number" inputmode="decimal" placeholder="55"><em>kg</em></label>
+      <label class="kf"><i>身高</i><input id="mcm" type="number" inputmode="numeric" placeholder="165"><em>cm</em></label>
+      <label class="kf"><i>年龄</i><input id="mage" type="number" inputmode="numeric" placeholder="35"><em>岁</em></label>
+      <label class="kf wide"><i>活动</i><select id="mact">
+        <option value="1.2">久坐，几乎不运动</option>
+        <option value="1.375">每周运动 1–3 次</option>
+        <option value="1.55">每周 3–5 次</option>
+        <option value="1.725">几乎每天</option>
+      </select></label>
+    </div>
+    <div class="kfoot"><span id="mcalc"></span><button id="msave" type="button">保存</button></div>
+  </div>
 
   <div class="sec"><b>这周吃的垃圾零食</b><span class="secr"><span class="jq" id="jq">0/3</span></span></div>
   <div class="junk">
@@ -458,6 +499,7 @@ footer .tools button.danger{color:#a2544a}
     return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
   }
   function mdLong(d){ return (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
+  function mdShort(d){ return (d.getMonth() + 1) + "/" + d.getDate(); }
   function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
 
   function load(){
@@ -688,6 +730,7 @@ footer .tools button.danger{color:#a2544a}
       kel.innerHTML = "本周热量 " + kk.length + " 条 · 合计 " + ks + " 千卡" +
         '<span class="kclr" id="kclr">清空</span>';
     }
+    paintGoal();
 
     buildNutri();
     buildJunk();
@@ -1035,6 +1078,97 @@ footer .tools button.danger{color:#a2544a}
     toast("每周零食 " + n + " 份");
   });
 
+  function tdee(){
+    var m = state.meta;
+    if (!m || !m.kg || !m.cm || !m.age) return 0;
+    var b = 10 * m.kg + 6.25 * m.cm - 5 * m.age + (m.sex === "m" ? 5 : -161);
+    return Math.round(b * (m.act || 1.2));
+  }
+
+  function paintGoal(){
+    var bar = document.getElementById("goalbar");
+    if (!bar) return;
+    var g = tdee();
+    if (!g) {
+      bar.innerHTML = '<span class="kset" id="kset">设一周热量目标</span>';
+      return;
+    }
+    var wk = g * 7, eaten = 0;
+    (peek(cur).k || []).forEach(function(x){ eaten += (+x.kcal || 0); });
+    var over = eaten > wk;
+    var pct = wk > 0 ? Math.round(Math.min(eaten, wk) / wk * 100) : 0;
+    bar.innerHTML =
+      "日 <b>" + g + "</b> · 周 <b>" + wk + "</b> · 已记 <b>" + eaten + "</b> 千卡" +
+      '<span class="kset" id="kset">改</span>' +
+      '<div class="kbar' + (over ? " over" : "") + '"><i style="width:' + pct + '%"></i></div>';
+  }
+
+  function fillMeta(){
+    var m = state.meta || {};
+    var sex = m.sex || "f";
+    Array.prototype.forEach.call(document.querySelectorAll(".sexs button"), function(b){
+      b.classList.toggle("on", b.getAttribute("data-sex") === sex);
+    });
+    document.getElementById("mkg").value = m.kg || "";
+    document.getElementById("mcm").value = m.cm || "";
+    document.getElementById("mage").value = m.age || "";
+    document.getElementById("mact").value = String(m.act || 1.2);
+    updateCalc();
+  }
+
+  function updateCalc(){
+    var kg = parseFloat(document.getElementById("mkg").value);
+    var cm = parseFloat(document.getElementById("mcm").value);
+    var age = parseInt(document.getElementById("mage").value, 10);
+    var el = document.getElementById("mcalc");
+    if (!kg || !cm || !age) { el.textContent = ""; return; }
+    var sex = "f";
+    Array.prototype.forEach.call(document.querySelectorAll(".sexs button"), function(b){
+      if (b.classList.contains("on")) sex = b.getAttribute("data-sex");
+    });
+    var act = parseFloat(document.getElementById("mact").value) || 1.2;
+    var b = 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
+    var t = Math.round(b * act);
+    el.textContent = "日 " + t + " · 周 " + (t * 7);
+  }
+
+  document.getElementById("goalbar").addEventListener("click", function(e){
+    if (!e.target || e.target.id !== "kset") return;
+    fillMeta();
+    document.getElementById("kpanel").classList.toggle("on");
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".sexs button"), function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".sexs button"), function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      updateCalc();
+    });
+  });
+  ["mkg","mcm","mage"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", updateCalc);
+  });
+  document.getElementById("mact").addEventListener("change", updateCalc);
+
+  document.getElementById("msave").addEventListener("click", function(){
+    var kg = parseFloat(document.getElementById("mkg").value);
+    var cm = parseFloat(document.getElementById("mcm").value);
+    var age = parseInt(document.getElementById("mage").value, 10);
+    if (!(kg > 25 && kg < 300)) { toast("体重填 25–300"); return; }
+    if (!(cm > 100 && cm < 250)) { toast("身高填 100–250"); return; }
+    if (!(age >= 10 && age < 100)) { toast("年龄填 10–99"); return; }
+    var sex = "f";
+    Array.prototype.forEach.call(document.querySelectorAll(".sexs button"), function(b){
+      if (b.classList.contains("on")) sex = b.getAttribute("data-sex");
+    });
+    state.meta = { sex: sex, kg: kg, cm: cm, age: age,
+                   act: parseFloat(document.getElementById("mact").value) || 1.2 };
+    save();
+    document.getElementById("kpanel").classList.remove("on");
+    paintGoal();
+    toast("日目标 " + tdee() + " 千卡");
+  });
+
   function paintSnack(){
     var w = peek(cur);
     var total = w.s.length, q = quotas();
@@ -1169,7 +1303,8 @@ footer .tools button.danger{color:#a2544a}
     var diff = Math.round((curM - todayM) / 604800000);
     document.getElementById("wkLabel").textContent =
       diff === 0 ? "本周" : (diff === -1 ? "上周" : mdLong(curM) + "那周");
-    document.getElementById("wkRange").textContent = mdLong(curM) + " – " + mdLong(addDays(curM, 6));
+    document.getElementById("wkRange").textContent =
+      mdShort(curM) + " 周一 – " + mdShort(addDays(curM, 6)) + " 周日";
     document.getElementById("next").disabled = cur >= TODAY;
     document.getElementById("prev").disabled = diff <= -(WIN - 1);
   }
