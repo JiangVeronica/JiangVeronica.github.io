@@ -138,8 +138,7 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 
 .ncard{background:#fff;border:1px solid #e5eae3;border-radius:16px;padding:4px 14px 12px}
 .ngroup{font-size:10px;color:#a8b1ab;letter-spacing:1.4px;margin:12px 0 5px}
-.nrow{display:flex;align-items:baseline;gap:10px;padding:4.5px 0;transition:opacity .22s}
-.nrow.dim{cursor:pointer}
+.nrow{display:flex;align-items:baseline;gap:10px;padding:4.5px 0;transition:opacity .22s}.nrow.dim{cursor:pointer}
 .nrow.dim .nm{color:#b3bdb6}
 .nrow.dim .ns{color:#c3ccc5}
 .nm{flex:none;width:74px;font-size:12px;color:#3c4741}
@@ -153,8 +152,12 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .jchip b{font-weight:600;color:#3f7d5c;font-size:11px;font-variant-numeric:tabular-nums}
 .jchip[data-n="0"] b{display:none}
 .jchip[data-n="0"]{color:#5d6a63}
-.jchip[data-full="1"]{background:#f4f6f2;border-color:#e7ebe4;color:#9ba69f}
-.jchip[data-full="1"]:hover{background:#f4f6f2;border-color:#e7ebe4}
+.jchip[data-full="1"]{background:#eef4ef;border-color:#d3e2d7;color:#3f7d5c}
+.jchip[data-full="1"]:hover{background:#eef4ef;border-color:#d3e2d7}
+#jchips.full .jchip[data-full="0"]{opacity:.36}
+.jq{font-size:11px;color:#8b958f;cursor:pointer;font-variant-numeric:tabular-nums;
+  border-bottom:1px dotted #d3dad4;padding-bottom:1px;letter-spacing:.3px}
+.jq.full{color:#b5604f;border-color:#e6c3bb}
 .jline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:11px;
   font-size:11px;color:#8b958f;line-height:1.6}
 .jsum{color:#5d6a63;flex:1}
@@ -222,7 +225,7 @@ footer .tools button.danger{color:#a2544a}
   <div id="oth"></div>
   <div id="kcal"></div>
 
-  <div class="sec"><b>这周吃的垃圾零食</b></div>
+  <div class="sec"><b>这周吃的垃圾零食</b><span class="secr"><span class="jq" id="jq">0/3</span></span></div>
   <div class="junk">
     <div class="jchips" id="jchips"></div>
     <div class="jline">
@@ -981,6 +984,8 @@ footer .tools button.danger{color:#a2544a}
     return c;
   }
 
+  function quotas(){ return state.q || 3; }
+
   function buildJunk(){
     var box = document.getElementById("jchips");
     var counts = snackCounts();
@@ -991,28 +996,61 @@ footer .tools button.danger{color:#a2544a}
              n + "<b>" + (counts[n] ? "✓" : "") + "</b></button>";
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll(".jchip"), function(b){
+      var name = b.getAttribute("data-name"), holdTm, didHold = false;
+      b.addEventListener("pointerdown", function(){
+        didHold = false;
+        holdTm = setTimeout(function(){ didHold = true; snackMinus(name); }, 620);
+      });
+      ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+        b.addEventListener(ev, function(){ clearTimeout(holdTm); });
+      });
       b.addEventListener("click", function(){
-        var name = b.getAttribute("data-name");
-        var s = week(cur).s;
-        if (s.indexOf(name) > -1) { toast(name + " 这周已经记过 1 次，限额用完了"); return; }
-        s.push(name);
-        save(); buildJunk();
+        if (didHold) { didHold = false; return; }
+        var w = week(cur);
+        if (w.s.length >= quotas()) { toast("本周零食 " + quotas() + " 份用完了"); return; }
+        pushSnap(cur);
+        w.s.push(name);
+        save(); paintSnack();
       });
     });
     paintSnack();
   }
 
+  function snackMinus(name){
+    var w = week(cur);
+    var i = w.s.lastIndexOf(name);
+    if (i < 0) { toast(name + " 这周还没记"); return; }
+    pushSnap(cur);
+    w.s.splice(i, 1);
+    save(); paintSnack();
+    toast("减掉一份 " + name);
+  }
+
+  document.getElementById("jq").addEventListener("click", function(){
+    var v = window.prompt("每周零食份额上限（1–14）", String(quotas()));
+    if (v === null) return;
+    var n = parseInt(v, 10);
+    if (!(n >= 1 && n <= 14)) { toast("填 1 到 14 之间的数字"); return; }
+    state.q = n; save(); paintSnack();
+    toast("每周零食 " + n + " 份");
+  });
+
   function paintSnack(){
     var w = peek(cur);
-    var total = w.s.length;
+    var total = w.s.length, q = quotas();
     var counts = snackCounts();
     var parts = Object.keys(counts).map(function(n){ return n + (counts[n] > 1 ? "×" + counts[n] : ""); });
     var sum = document.getElementById("jsum");
     if (!total) {
       sum.textContent = "本周还没有记";
     } else {
-      sum.innerHTML = "本周 <b>" + total + "</b> 种 · " + parts.join(" · ");
+      sum.innerHTML = "本周 <b>" + total + "</b> 份 · " + parts.join(" · ");
     }
+
+    var jq = document.getElementById("jq");
+    jq.textContent = total + "/" + q;
+    jq.classList.toggle("full", total >= q);
+    document.getElementById("jchips").classList.toggle("full", total >= q);
 
     Array.prototype.forEach.call(document.querySelectorAll(".jchip"), function(b){
       var n = counts[b.getAttribute("data-name")] || 0;
@@ -1026,7 +1064,7 @@ footer .tools button.danger{color:#a2544a}
       var m = mondayFromKey(TODAY); m.setDate(m.getDate() - 7 * i);
       trend.push(peek(keyOf(m)).s.length);
     }
-    document.getElementById("jtrend").textContent = "最近三周：" + trend.join(" · ") + " 种";
+    document.getElementById("jtrend").textContent = "最近三周：" + trend.join(" · ");
   }
 
   function paint(){
