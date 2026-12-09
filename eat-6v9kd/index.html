@@ -317,8 +317,8 @@ footer .tools button.danger{color:#a2544a}
     <div class="rvhead"><b id="radd">粘贴豆包建议</b><b id="rgen">生成复盘</b></div>
     <div class="rvbox" id="rvbox"></div>
     <div class="rvpaste" id="rvpaste">
-      <textarea id="rin" rows="3" placeholder="把豆包回的整段话粘进来，存到下周看"></textarea>
-      <div class="rvfoot"><b id="rsave">存到下周</b></div>
+      <textarea id="rin" rows="3" placeholder="把豆包回的整段话粘进来，这一周内都能看到"></textarea>
+      <div class="rvfoot"><b id="rsave">保存建议</b></div>
     </div>
   </div>
 
@@ -553,6 +553,7 @@ footer .tools button.danger{color:#a2544a}
     var floor = addDays(base, -7 * (WIN - 1));
     var f = keyOf(floor);
     for (var k in state.weeks) { if (k < f) delete state.weeks[k]; }
+    if (state.rep) { for (var r in state.rep) { if (r < f) delete state.rep[r]; } }
   }
   function save(){
     prune();
@@ -781,6 +782,7 @@ footer .tools button.danger{color:#a2544a}
     renderNav();
     paint();
     paintAdv();
+    autoRep();
     stamp();
   }
 
@@ -1279,10 +1281,10 @@ footer .tools button.danger{color:#a2544a}
     return L.join("\n");
   }
 
-  document.getElementById("rgen").addEventListener("click", function(){
+  var repAuto = "";
+  function showRep(txt){
     var box = document.getElementById("rvbox");
-    if (box.classList.contains("on")) { box.classList.remove("on"); return; }
-    var txt = buildReport();
+    if (!txt) { box.classList.remove("on"); box.innerHTML = ""; return; }
     box.innerHTML = "";
     var pre = document.createElement("pre");
     pre.textContent = txt;
@@ -1296,6 +1298,25 @@ footer .tools button.danger{color:#a2544a}
     box.appendChild(foot);
     box._txt = txt;
     box.classList.add("on");
+  }
+  function autoRep(){
+    if (repAuto === cur) return;
+    repAuto = cur;
+    var t = state.rep && state.rep[cur];
+    if (t) showRep(t);
+    else {
+      var box = document.getElementById("rvbox");
+      if (box) { box.classList.remove("on"); box.innerHTML = ""; }
+    }
+  }
+  document.getElementById("rgen").addEventListener("click", function(){
+    var box = document.getElementById("rvbox");
+    if (box.classList.contains("on")) { box.classList.remove("on"); return; }
+    var txt = buildReport();
+    if (!state.rep) state.rep = {};
+    state.rep[cur] = txt;
+    save();
+    showRep(txt);
   });
   document.getElementById("rvbox").addEventListener("click", function(e){
     if (!e.target || e.target.id !== "rcopy") return;
@@ -1334,19 +1355,22 @@ footer .tools button.danger{color:#a2544a}
     var box = document.getElementById("advcard");
     var a = state.adv;
     if (!a || !a.t || a.hide) { box.classList.remove("on"); box.innerHTML = ""; return; }
-    var nextW = keyOf(addDays(mondayFromKey(a.w), 7));
-    if (cur !== nextW) { box.classList.remove("on"); box.innerHTML = ""; return; }
+    var w0 = keyOf(mondayFromKey(a.w));
+    var w1 = keyOf(addDays(mondayFromKey(a.w), 7));
+    if (cur !== w0 && cur !== w1) { box.classList.remove("on"); box.innerHTML = ""; return; }
+    if (a.done && cur !== w0) { box.classList.remove("on"); box.innerHTML = ""; return; }
     if (!a.plan) a.plan = parseAdjust(a.t);
     var body = a.plan ? a.t.replace(/【调整】[\s\S]*$/, "").trim() : a.t;
-    var h = '<div class="advhead">上周豆包的建议<b id="advhide">收起</b></div>';
+    var h = '<div class="advhead">豆包的建议<b id="advhide">收起</b></div>';
     h += "<pre>" + esc(body) + "</pre>";
     if (a.plan && a.plan.length) {
       var LIM = { ref:1, redm:1, organ:1 };
+      var rel = (a.w === cur) ? "本周" : "上周";
       var rows = a.plan.map(function(p){
         var f = foodById(p.id);
         var old = (p.id === "__snack") ? (peek(a.w).s.length || 0) : (f ? timesOf(a.w, p.id) : 0);
         var hard = (p.id === "__snack" || LIM[p.id]) ? "（上限）" : "";
-        return p.label + " 上周 " + old + " → 目标 " + p.n + hard;
+        return p.label + " " + rel + " " + old + " → 目标 " + p.n + hard;
       });
       h += '<div class="advplan">' + rows.join("<br>") + "</div>";
       h += '<button class="advbtn" id="advapply" type="button"' + (a.done ? ' disabled' : '') + ">" + (a.done ? "已应用 ✓" : "按这个调整") + "</button>";
@@ -1388,7 +1412,8 @@ footer .tools button.danger{color:#a2544a}
     save();
     document.getElementById("rin").value = "";
     document.getElementById("rvpaste").classList.remove("on");
-    toast(state.adv.plan ? "已存，下周显示并可一键应用" : "已存，下周显示");
+    paintAdv();
+    toast(state.adv.plan ? "已保存，上方可直接应用" : "已保存，上方可查看");
   });
   document.getElementById("advcard").addEventListener("click", function(e){
     if (!e.target) return;
