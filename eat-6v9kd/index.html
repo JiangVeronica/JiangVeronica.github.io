@@ -82,6 +82,11 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .krow button{border:0;background:none;color:#4f8a68;font:12px/1.6 inherit;padding:0 2px;cursor:pointer;flex:none}
 #kcal{font-size:10.5px;color:#9aa39e;padding:5px 0 0;letter-spacing:.2px}
 #kcal:empty{display:none}
+.kcopy{padding:9px 2px 0;font-size:10.5px;color:#9aa39e;letter-spacing:.2px}
+.kcopy b{font-weight:400;color:#4f8a68;border-bottom:1px dotted #a9c9b6;padding-bottom:1px;cursor:pointer}
+.kprev{display:none;margin-top:9px;padding:9px 10px;background:#f6f8f4;border-radius:8px;
+  font:11px/1.8 inherit;color:#5c665f;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.kprev.on{display:block}
 #oth .xchips{display:flex;padding:7px 14px 4px}
 #oth .xchip{background:#f4f6f2;border-color:#e3e8e0;color:#7d877f}
 #oth .xchip i{color:#a3ada5}
@@ -201,6 +206,8 @@ footer .tools button.danger{color:#a2544a}
       <textarea id="kin" rows="1" placeholder="粘贴热量：牛肉面 620，一行一个" maxlength="300"></textarea>
       <button id="kadd" type="button">记</button>
     </div>
+    <div class="kcopy"><b id="kcopy">复制给豆包的提问词</b></div>
+    <div class="kprev" id="kprev"></div>
   </div>
   <div class="tip">点一下记一次，长按 0.6 秒清零</div>
   <div id="list"></div>
@@ -779,6 +786,31 @@ footer .tools button.danger{color:#a2544a}
   }
 
   document.getElementById("kadd").addEventListener("click", kSubmit);
+
+  var PROMPT = "看这张照片，估算整餐热量，拆成 2–4 个主要食物。\n严格按这个格式输出，一行一个，不要其他文字、不要「约」、不要单位：\n食物名 数字\n例：牛肉面 620";
+  function copyFallback(t){
+    var a = document.createElement("textarea");
+    a.value = t;
+    a.setAttribute("readonly", "");
+    a.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(a);
+    a.select(); a.setSelectionRange(0, t.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(a);
+    return ok;
+  }
+  document.getElementById("kcopy").addEventListener("click", function(){
+    var box = document.getElementById("kprev");
+    box.textContent = PROMPT;
+    box.classList.toggle("on");
+    function done(ok){ toast(ok ? "已复制，去豆包里粘" : "选中上面文字，手动复制"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(PROMPT).then(function(){ done(1); }, function(){ done(copyFallback(PROMPT)); });
+    } else {
+      done(copyFallback(PROMPT));
+    }
+  });
   document.getElementById("kin").addEventListener("keydown", function(e){
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); kSubmit(); }
   });
