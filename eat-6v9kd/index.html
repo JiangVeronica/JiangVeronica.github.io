@@ -55,6 +55,8 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
   font-weight:600;color:#a8b2ab;font-variant-numeric:tabular-nums;line-height:1}
 .item[data-on="1"] .chk{background:var(--c,#4f9670);border-color:var(--c,#4f9670);color:#fff}
 .item[data-full="1"] .chk{box-shadow:0 0 0 3px rgba(79,150,112,.10)}
+.item[data-capped="1"] .chk{background:#f1f4f0;border-color:#dde3da;color:#b7c0b9;box-shadow:none}
+.item[data-capped="1"] .cnt i{color:#b5604f}
 
 .body{flex:1;min-width:0}
 .t{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
@@ -110,14 +112,28 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .kfoot button{border:0;background:#eef4ef;color:#3f6d52;border-radius:8px;padding:5px 14px;
   font:11.5px/1.5 inherit;cursor:pointer;font-family:inherit}
 .review{margin:14px 0 2px}
-.rvhead{display:flex;align-items:center;justify-content:flex-end}
+.rvhead{display:flex;align-items:center;justify-content:flex-end;gap:14px}
 .rvhead b,.rvfoot b{font-size:10.5px;font-weight:400;color:#4f8a68;border-bottom:1px dotted #a9c9b6;
   padding-bottom:1px;cursor:pointer}
-.rvbox{display:none;margin-top:9px;background:#fff;border:1px solid #e5eae3;border-radius:12px;padding:11px 12px}
-.rvbox.on{display:block}
+.rvbox,.rvpaste{display:none;margin-top:9px;background:#fff;border:1px solid #e5eae3;border-radius:12px;padding:11px 12px}
+.rvbox.on,.rvpaste.on{display:block}
 .rvbox pre{margin:0;font:11px/1.78 inherit;color:#5c665f;white-space:pre-wrap;word-break:break-word;
   max-height:290px;overflow:auto}
 .rvfoot{display:flex;justify-content:flex-end;margin-top:9px;padding-top:8px;border-top:1px solid #eef1ec}
+.rvpaste textarea{width:100%;border:0;background:none;font:12px/1.7 inherit;color:#2b3a31;outline:none;
+  resize:none;padding:0}
+.rvpaste textarea::placeholder{color:#bcc6be;font-size:11.5px}
+.advcard{display:none;margin:0 0 12px;background:#fbfdf9;border:1px solid #dbe8dd;border-radius:14px;padding:11px 13px}
+.advcard.on{display:block}
+.advhead{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#8b958f}
+.advhead b{font-weight:400;color:#4f8a68;cursor:pointer;border-bottom:1px dotted #a9c9b6;padding-bottom:1px}
+.advcard pre{margin:8px 0 0;font:11px/1.75 inherit;color:#5c665f;white-space:pre-wrap;
+  max-height:200px;overflow:auto}
+.advplan{margin-top:9px;padding-top:9px;border-top:1px solid #e7efe7;font-size:11px;color:#5d6a63;line-height:1.9}
+.advplan s{color:#b3bcb5}
+.advbtn{margin-top:9px;width:100%;border:0;background:#e9f2ec;color:#33654a;border-radius:9px;padding:7px;
+  font:12px/1.5 inherit;cursor:pointer;font-family:inherit}
+.advbtn:disabled{background:#f4f6f3;color:#a5b0a8;cursor:default}
 .kcopy{display:flex;align-items:center;gap:9px;padding:10px 0 0}
 .kcopy input{flex:1;min-width:0;border:0;background:#f6f8f4;border-radius:7px;
   font:12px/1.5 inherit;color:#2b3a31;outline:none;padding:6px 9px}
@@ -235,6 +251,8 @@ footer .tools button.danger{color:#a2544a}
     <button id="next" aria-label="下一周">›</button>
   </div>
 
+  <div class="advcard" id="advcard"></div>
+
   <h1>这周补到哪几类</h1>
 
   <section class="hero">
@@ -296,8 +314,12 @@ footer .tools button.danger{color:#a2544a}
   <div class="ncard"><div class="nmiss" id="nmiss"></div><div id="nutri"></div></div>
 
   <div class="review">
-    <div class="rvhead"><b id="rgen">本周记完，生成复盘</b></div>
+    <div class="rvhead"><b id="radd">粘贴豆包建议</b><b id="rgen">生成复盘</b></div>
     <div class="rvbox" id="rvbox"></div>
+    <div class="rvpaste" id="rvpaste">
+      <textarea id="rin" rows="3" placeholder="把豆包回的整段话粘进来，存到下周看"></textarea>
+      <div class="rvfoot"><b id="rsave">存到下周</b></div>
+    </div>
   </div>
 
   <footer>
@@ -456,6 +478,8 @@ footer .tools button.danger{color:#a2544a}
     for (var i = 0; i < FOODS.length; i++) { if (FOODS[i].id === id) return FOODS[i]; }
     return null;
   }
+  function wOf(f){ var o = state.w && state.w[f.id]; return o == null ? f.w : o; }
+  function capOf(f){ var c = state.cap && state.cap[f.id]; return c == null ? 7 : c; }
 
   function catShort(id){
     var f = foodById(id);
@@ -613,8 +637,13 @@ footer .tools button.danger{color:#a2544a}
   }
   function timesOf(k, id){ var v = peek(k).f[id]; return v ? Math.min(7, +v || 1) : 0; }
   function bump(id){
+    var f = foodById(id);
     var v = timesOf(cur, id);
-    if (v >= 7) { toast("这周已经 7 次了"); return; }
+    var cap = capOf(f);
+    if (v >= cap) {
+      toast(cap < 7 ? (f.names[0] + " 这周上限 " + cap + " 次") : "这周已经 7 次了");
+      return;
+    }
     week(cur).f[id] = v + 1;
     UNDO.push({ k:cur, id:id });
     if (UNDO.length > 40) UNDO.shift();
@@ -751,6 +780,7 @@ footer .tools button.danger{color:#a2544a}
     buildJunk();
     renderNav();
     paint();
+    paintAdv();
     stamp();
   }
 
@@ -1272,6 +1302,100 @@ footer .tools button.danger{color:#a2544a}
     copyText(this._txt || "", function(ok){ toast(ok ? "已复制，去豆包里粘" : "选中文字手动复制"); });
   });
 
+  function esc(s){
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function parseAdjust(t){
+    var m = t.match(/【调整】([\s\S]*?)(?:\n\s*\n|$)/);
+    if (!m) return null;
+    var out = [];
+    m[1].split(/\n/).forEach(function(line){
+      line = line.replace(/^[-–—·•\d.、)\s]+/, "").trim();
+      if (!line) return;
+      var mm = line.match(/^(.+?)[\s:：,，]*([0-9]{1,2})\s*(?:次|份)?$/);
+      if (!mm) return;
+      var name = mm[1].replace(/[（(].*?[)）]/g, "").trim();
+      var n = parseInt(mm[2], 10);
+      if (!name || !(n >= 1 && n <= 14)) return;
+      if (name.indexOf("零食") >= 0) { out.push({ id:"__snack", n:n, label:"零食" }); return; }
+      var hit = null, key = name.replace(/[\s·・]/g, "");
+      for (var i = 0; i < FOODS.length; i++) {
+        var f = FOODS[i];
+        var fc = f.cat.replace(/[\s·・]/g, "");
+        if (fc.indexOf(key) >= 0 || f.names[0] === name || (name.length > 1 && name.indexOf(f.names[0]) >= 0)) { hit = f; break; }
+      }
+      if (hit) out.push({ id:hit.id, n:n, label:hit.cat.replace(" · ", "·") });
+    });
+    return out.length ? out : null;
+  }
+
+  function paintAdv(){
+    var box = document.getElementById("advcard");
+    var a = state.adv;
+    if (!a || !a.t || a.hide) { box.classList.remove("on"); box.innerHTML = ""; return; }
+    var nextW = keyOf(addDays(mondayFromKey(a.w), 7));
+    if (cur !== nextW) { box.classList.remove("on"); box.innerHTML = ""; return; }
+    if (!a.plan) a.plan = parseAdjust(a.t);
+    var body = a.plan ? a.t.replace(/【调整】[\s\S]*$/, "").trim() : a.t;
+    var h = '<div class="advhead">上周豆包的建议<b id="advhide">收起</b></div>';
+    h += "<pre>" + esc(body) + "</pre>";
+    if (a.plan && a.plan.length) {
+      var LIM = { ref:1, redm:1, organ:1 };
+      var rows = a.plan.map(function(p){
+        var f = foodById(p.id);
+        var old = (p.id === "__snack") ? (peek(a.w).s.length || 0) : (f ? timesOf(a.w, p.id) : 0);
+        var hard = (p.id === "__snack" || LIM[p.id]) ? "（上限）" : "";
+        return p.label + " 上周 " + old + " → 目标 " + p.n + hard;
+      });
+      h += '<div class="advplan">' + rows.join("<br>") + "</div>";
+      h += '<button class="advbtn" id="advapply" type="button"' + (a.done ? ' disabled' : '') + ">" + (a.done ? "已应用 ✓" : "按这个调整") + "</button>";
+    }
+    box.innerHTML = h;
+    box.classList.add("on");
+  }
+
+  function applyPlan(plan){
+    UNDO.push({ k:cur, snap: snap(cur),
+      ws: { w: JSON.parse(JSON.stringify(state.w || {})),
+            cap: JSON.parse(JSON.stringify(state.cap || {})), q: quotas() } });
+    if (UNDO.length > 40) UNDO.shift();
+    var msgs = [], LIM = { ref:1, redm:1, organ:1 };
+    plan.forEach(function(p){
+      if (p.id === "__snack") { state.q = p.n; msgs.push("零食 " + p.n); return; }
+      var f = foodById(p.id);
+      if (!f) return;
+      state.w = state.w || {};
+      state.w[p.id] = p.n;
+      if (p.n >= 7) { if (state.cap) delete state.cap[p.id]; }
+      else if (LIM[p.id]) { state.cap = state.cap || {}; state.cap[p.id] = p.n; }
+      msgs.push(f.cat.split(" · ")[0] + " 目标 " + p.n);
+    });
+    save(); build();
+    a.done = true; save(); paintAdv();
+    toast("已调整：" + msgs.join("、"));
+  }
+
+  document.getElementById("radd").addEventListener("click", function(){
+    var box = document.getElementById("rvpaste");
+    box.classList.toggle("on");
+    if (box.classList.contains("on")) setTimeout(function(){ document.getElementById("rin").focus(); }, 30);
+  });
+  document.getElementById("rsave").addEventListener("click", function(){
+    var t = document.getElementById("rin").value.trim();
+    if (!t) { toast("先粘点东西进来"); return; }
+    state.adv = { w: cur, t: t, plan: parseAdjust(t), hide: false };
+    save();
+    document.getElementById("rin").value = "";
+    document.getElementById("rvpaste").classList.remove("on");
+    toast(state.adv.plan ? "已存，下周显示并可一键应用" : "已存，下周显示");
+  });
+  document.getElementById("advcard").addEventListener("click", function(e){
+    if (!e.target) return;
+    if (e.target.id === "advhide") { state.adv.hide = true; save(); paintAdv(); }
+    else if (e.target.id === "advapply") { applyPlan(state.adv.plan); }
+  });
+
   function paintSnack(){
     var w = peek(cur);
     var total = w.s.length, q = quotas();
@@ -1309,12 +1433,15 @@ footer .tools button.danger{color:#a2544a}
     var n = 0;
     FOODS.forEach(function(f){
       var v = timesOf(cur, f.id);
+      var tw = wOf(f), cp = capOf(f);
       if (v) { by[f.id] = 1; n++; }
       var r = R[f.id];
       if (!r) return;
       r.chk.textContent = v || "";
-      r.cnti.textContent = f.w ? "/" + f.w : "";
-      r.wrap.setAttribute("data-full", (v && f.w && v >= f.w) ? "1" : "0");
+      r.cnti.textContent = tw ? "/" + tw : "";
+      r.wrap.setAttribute("data-full", (v && tw && v >= tw) ? "1" : "0");
+      r.wrap.setAttribute("data-capped", (v >= cp && cp < 7) ? "1" : "0");
+      r.wrap.setAttribute("data-id", f.id);
       r.wrap.setAttribute("data-on", by[f.id] ? "1" : "0");
       r.row.setAttribute("aria-pressed", by[f.id] ? "true" : "false");
       var L = labelOf(f);
@@ -1425,6 +1552,7 @@ footer .tools button.danger{color:#a2544a}
     if (!a) { toast("没有可以撤销的操作"); return; }
     if (a.snap) {
       state.weeks[a.k] = a.snap;
+      if (a.ws) { state.w = a.ws.w; state.cap = a.ws.cap; state.q = a.ws.q; }
     } else {
       var w = week(a.k);
       var v = timesOf(a.k, a.id) - 1;
