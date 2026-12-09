@@ -134,6 +134,10 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .advbtn{margin-top:9px;width:100%;border:0;background:#e9f2ec;color:#33654a;border-radius:9px;padding:7px;
   font:12px/1.5 inherit;cursor:pointer;font-family:inherit}
 .advbtn:disabled{background:#f4f6f3;color:#a5b0a8;cursor:default}
+.advbtns{display:flex;gap:8px;margin-top:9px;align-items:center}
+.advbtns .advbtn{margin-top:0;flex:1}
+.advundo{font-weight:400;font-size:11px;color:#a2aba5;cursor:pointer;flex:none;padding:0 2px}
+.advundo:hover{color:#7d8a83}
 .kcopy{display:flex;align-items:center;gap:9px;padding:10px 0 0}
 .kcopy input{flex:1;min-width:0;border:0;background:#f6f8f4;border-radius:7px;
   font:12px/1.5 inherit;color:#2b3a31;outline:none;padding:6px 9px}
@@ -692,6 +696,7 @@ footer .tools button.danger{color:#a2544a}
   }
 
   function build(){
+    flushPend();
     var box = document.getElementById("list");
     box.innerHTML = "";
     R = {};
@@ -1373,17 +1378,22 @@ footer .tools button.danger{color:#a2544a}
         return p.label + " " + rel + " " + old + " → 目标 " + p.n + hard;
       });
       h += '<div class="advplan">' + rows.join("<br>") + "</div>";
-      h += '<button class="advbtn" id="advapply" type="button"' + (a.done ? ' disabled' : '') + ">" + (a.done ? "已应用 ✓" : "按这个调整") + "</button>";
+      if (a.done === "next") {
+        h += '<div class="advbtns"><button class="advbtn" type="button" disabled>下周一生效 ✓</button><b class="advundo" id="advundo">取消</b></div>';
+      } else if (a.done) {
+        h += '<button class="advbtn" type="button" disabled>已应用 ✓</button>';
+      } else {
+        h += '<div class="advbtns">' +
+             '<button class="advbtn" type="button" data-mode="now">本周生效</button>' +
+             '<button class="advbtn" type="button" data-mode="next">下周生效</button>' +
+             "</div>";
+      }
     }
     box.innerHTML = h;
     box.classList.add("on");
   }
 
-  function applyPlan(plan){
-    UNDO.push({ k:cur, snap: snap(cur),
-      ws: { w: JSON.parse(JSON.stringify(state.w || {})),
-            cap: JSON.parse(JSON.stringify(state.cap || {})), q: quotas() } });
-    if (UNDO.length > 40) UNDO.shift();
+  function applyPlanCore(plan){
     var msgs = [], LIM = { ref:1, redm:1, organ:1 };
     plan.forEach(function(p){
       if (p.id === "__snack") { state.q = p.n; msgs.push("零食 " + p.n); return; }
@@ -1395,9 +1405,42 @@ footer .tools button.danger{color:#a2544a}
       else if (LIM[p.id]) { state.cap = state.cap || {}; state.cap[p.id] = p.n; }
       msgs.push(f.cat.split(" · ")[0] + " 目标 " + p.n);
     });
+    return msgs;
+  }
+
+  function applyPlan(plan, next){
+    if (!plan) return;
+    if (next) {
+      state.pend = { w: keyOf(addDays(mondayFromKey(cur), 7)), plan: plan };
+      if (state.adv) state.adv.done = "next";
+      save(); paintAdv();
+      toast("记下了，下周一生效");
+      return;
+    }
+    UNDO.push({ k:cur, snap: snap(cur),
+      ws: { w: JSON.parse(JSON.stringify(state.w || {})),
+            cap: JSON.parse(JSON.stringify(state.cap || {})), q: quotas() } });
+    if (UNDO.length > 40) UNDO.shift();
+    var msgs = applyPlanCore(plan);
     save(); build();
-    a.done = true; save(); paintAdv();
+    if (state.adv) state.adv.done = "now";
+    save(); paintAdv();
     toast("已调整：" + msgs.join("、"));
+  }
+
+  function flushPend(){
+    var p = state.pend;
+    if (!p || !p.plan || !p.w) return;
+    if (keyOf(new Date()) < p.w) return;
+    UNDO.push({ k:cur, snap: snap(cur),
+      ws: { w: JSON.parse(JSON.stringify(state.w || {})),
+            cap: JSON.parse(JSON.stringify(state.cap || {})), q: quotas() } });
+    if (UNDO.length > 40) UNDO.shift();
+    applyPlanCore(p.plan);
+    state.pend = null;
+    if (state.adv) state.adv.done = "now";
+    save();
+    toast("上周的建议已经生效");
   }
 
   document.getElementById("radd").addEventListener("click", function(){
@@ -1409,6 +1452,7 @@ footer .tools button.danger{color:#a2544a}
     var t = document.getElementById("rin").value.trim();
     if (!t) { toast("先粘点东西进来"); return; }
     state.adv = { w: cur, t: t, plan: parseAdjust(t), hide: false };
+    state.pend = null;
     save();
     document.getElementById("rin").value = "";
     document.getElementById("rvpaste").classList.remove("on");
@@ -1417,8 +1461,10 @@ footer .tools button.danger{color:#a2544a}
   });
   document.getElementById("advcard").addEventListener("click", function(e){
     if (!e.target) return;
-    if (e.target.id === "advhide") { state.adv.hide = true; save(); paintAdv(); }
-    else if (e.target.id === "advapply") { applyPlan(state.adv.plan); }
+    if (e.target.id === "advhide") { state.adv.hide = true; save(); paintAdv(); return; }
+    if (e.target.id === "advundo") { state.adv.done = null; state.pend = null; save(); paintAdv(); toast("已取消"); return; }
+    var md = e.target.getAttribute ? e.target.getAttribute("data-mode") : null;
+    if (md) applyPlan(state.adv.plan, md === "next");
   });
 
   function paintSnack(){
