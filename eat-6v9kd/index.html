@@ -143,6 +143,8 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .kcopy input{flex:1;min-width:0;border:0;background:#f6f8f4;border-radius:7px;
   font:12px/1.5 inherit;color:#2b3a31;outline:none;padding:6px 9px}
 .kcopy input::placeholder{color:#bcc6be;font-size:11.5px}
+.kppl{flex:none;border:1px solid #e6ece5;background:#f9fbf8;border-radius:7px;padding:5px 4px;
+  font:12px/1.4 inherit;color:#4f6a58;font-family:inherit;cursor:pointer;max-width:66px}
 .kcopy b{flex:none;font-weight:400;font-size:10.5px;color:#4f8a68;white-space:nowrap;
   border-bottom:1px dotted #a9c9b6;padding-bottom:1px;cursor:pointer}
 .kprev{display:none;margin-top:9px;padding:9px 10px;background:#f6f8f4;border-radius:8px;
@@ -281,7 +283,7 @@ footer .tools button.danger{color:#a2544a}
       <textarea id="kin" rows="1" placeholder="粘贴热量：牛肉面 620，一行一个" maxlength="300"></textarea>
       <button id="kadd" type="button">记</button>
     </div>
-    <div class="kcopy"><input id="kdish" type="text" placeholder="菜名，几道菜用顿号" maxlength="40" autocomplete="off"><b id="kcopy">复制提问词</b></div>
+    <div class="kcopy"><select class="kppl" id="kppl"><option value="1">1 人</option><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="5">5 人</option><option value="6">6 人</option><option value="8">8 人</option></select><input id="kdish" type="text" placeholder="菜名，几道菜用顿号" maxlength="40" autocomplete="off"><b id="kcopy">复制提问词</b></div>
     <div class="kprev" id="kprev"></div>
   </div>
   <div class="tip">点一下记一次，长按 0.6 秒清零，点右边的 /N 改目标</div>
@@ -1024,7 +1026,7 @@ footer .tools button.danger{color:#a2544a}
     toast("热量记录已清空");
   });
 
-  var PROMPT = "看这张照片，估算我这一餐。\n先判断是分餐还是合吃：每人一份各吃各的（各一碗面、各一份饭）按 1 人算；一桌几盘菜共享的，数一下几个人吃，热量和食材都按人数平均。\n只输出人均达到一份常规量的食材，不到就当成调味、不要输出：肉/鱼/虾/蛋/豆制品≥50克，蔬菜≥100克，主食≥50克干重，水果≥100克，奶≥200毫升，坚果≥15克。\n每行写「食材名 人均热量」，不要克数、不要单位、不要其他文字；汤、油、调料不单独输出；肉和主食写清种类，蔬菜写具体品种。\n第一行只写人数，格式「人数 1」或「人数 3」。\n例（3 人合吃）：\n人数 3\n米饭 110\n牛肉 80\n小白菜 25\n最后一行我会写菜名，以我说的为准，照片只用来估份量。\n这餐是：";
+  var PROMPT = "看这张照片，估算我这一餐，按人均算。\n这餐 {N} 个人吃（照片里只有我自己一份的话就是 1 个人）。\n只输出人均达到一份常规量的食材，不到就当成调味、不要输出：肉/鱼/虾/蛋/豆制品≥50克，蔬菜≥100克，主食≥50克干重，水果≥100克，奶≥200毫升，坚果≥15克。\n每行写「食材名 人均热量」，不要克数、不要单位、不要其他文字；汤、油、调料不单独输出；肉和主食写清种类，蔬菜写具体品种。\n例（2 个人吃）：\n米饭 110\n牛肉 80\n小白菜 25\n最后一行我会写菜名，以我说的为准，照片只用来估份量。\n这餐是：";
   function copyFallback(t){
     var a = document.createElement("textarea");
     a.value = t;
@@ -1047,10 +1049,17 @@ footer .tools button.danger{color:#a2544a}
   document.getElementById("kcopy").addEventListener("click", function(){
     var box = document.getElementById("kprev");
     var dish = (document.getElementById("kdish").value || "").replace(/\s+/g, "").trim();
-    var txt = PROMPT + dish;
+    var ppl = (document.getElementById("kppl").value || "1");
+    var txt = PROMPT.replace(/\{N\}/g, ppl) + dish;
     box.textContent = txt;
     box.classList.toggle("on");
     copyText(txt, function(ok){ toast(ok ? "已复制，去豆包里粘" : "选中上面文字，手动复制"); });
+  });
+  document.getElementById("kppl").addEventListener("change", function(){
+    var box = document.getElementById("kprev");
+    if (!box.classList.contains("on")) return;
+    var dish = (document.getElementById("kdish").value || "").replace(/\s+/g, "").trim();
+    box.textContent = PROMPT.replace(/\{N\}/g, this.value) + dish;
   });
   document.getElementById("kdish").addEventListener("keydown", function(e){
     if (e.key === "Enter") { e.preventDefault(); document.getElementById("kcopy").click(); }
