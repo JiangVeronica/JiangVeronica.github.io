@@ -211,7 +211,7 @@ footer .tools button.danger{color:#a2544a}
       <textarea id="kin" rows="1" placeholder="粘贴热量：牛肉面 620，一行一个" maxlength="300"></textarea>
       <button id="kadd" type="button">记</button>
     </div>
-    <div class="kcopy"><input id="kdish" type="text" placeholder="这餐叫什么（可不填）" maxlength="14" autocomplete="off"><b id="kcopy">复制提问词</b></div>
+    <div class="kcopy"><input id="kdish" type="text" placeholder="菜名，几道菜用顿号" maxlength="40" autocomplete="off"><b id="kcopy">复制提问词</b></div>
     <div class="kprev" id="kprev"></div>
   </div>
   <div class="tip">点一下记一次，长按 0.6 秒清零</div>
@@ -856,7 +856,7 @@ footer .tools button.danger{color:#a2544a}
     toast("热量记录已清空");
   });
 
-  var PROMPT = "看这张照片，估算这餐热量，按食材拆开。\n只输出达到一份常规量的食材，不到就当调味、不要输出：肉/鱼/虾/蛋/豆制品≥50克，蔬菜≥100克，主食≥50克干重，水果≥100克，奶≥200毫升，坚果≥15克。\n每行写「食材名 热量」，不要克数、不要单位、不要其他文字；汤、油、调料不单独输出；肉和主食写清种类，蔬菜写具体品种。\n例：\n面条 260\n牛肉 240\n小白菜 20\n这餐是：";
+  var PROMPT = "看这张照片，估算这餐热量，按食材拆开。\n只输出达到一份常规量的食材，不到就当调味、不要输出：肉/鱼/虾/蛋/豆制品≥50克，蔬菜≥100克，主食≥50克干重，水果≥100克，奶≥200毫升，坚果≥15克。\n每行写「食材名 热量」，不要克数、不要单位、不要其他文字；汤、油、调料不单独输出；肉和主食写清种类，蔬菜写具体品种。\n例：\n面条 260\n牛肉 240\n小白菜 20\n最后一行我会写菜名，以我说的为准，照片只用来估份量。\n这餐是：";
   function copyFallback(t){
     var a = document.createElement("textarea");
     a.value = t;
@@ -872,7 +872,7 @@ footer .tools button.danger{color:#a2544a}
   document.getElementById("kcopy").addEventListener("click", function(){
     var box = document.getElementById("kprev");
     var dish = (document.getElementById("kdish").value || "").replace(/\s+/g, "").trim();
-    var txt = PROMPT + (dish ? dish + "（以我说的为准）" : "");
+    var txt = PROMPT + dish;
     box.textContent = txt;
     box.classList.toggle("on");
     function done(ok){ toast(ok ? "已复制，去豆包里粘" : "选中上面文字，手动复制"); }
