@@ -223,6 +223,12 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
   font:16px/1.5 inherit;padding:2px 2px 3px;outline:none;color:#1f2421;border-radius:0}
 .jin::placeholder{color:#c4ccc7;font-size:13px}
 .jinrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.dsf{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;
+  border-top:1px solid #eef1ec;font-size:11px;color:#9aa39d}
+.dsfL{flex:1;line-height:1.5}
+.dsfN{color:#5d6a63;font-variant-numeric:tabular-nums;flex:none}
+.dsfB{border:1px solid #e3eae2;background:#fff;border-radius:999px;padding:3px 10px;
+  font:11px/1.4 inherit;color:#4f8a68;cursor:pointer;flex:none;font-family:inherit}
 
 .nmiss{display:none;font-size:11.5px;line-height:1.7;color:#8a6532;background:#fdf8ef;
   border:1px solid #f0e4cf;border-radius:10px;padding:7px 10px;margin:11px 0 1px}
@@ -328,6 +334,11 @@ footer .tools button.danger{color:#a2544a}
     </div>
     <div class="jline" style="margin-top:8px;justify-content:flex-start">
       <span id="dtrend">最近三周：—</span>
+    </div>
+    <div class="dsf">
+      <span class="dsfL">无糖 · 茶 / 黑咖啡 / 气泡水</span>
+      <span class="dsfN" id="dsfN">0 杯</span>
+      <button class="dsfB" id="dsfB" type="button">+1</button>
     </div>
   </div>
 
@@ -646,12 +657,13 @@ footer .tools button.danger{color:#a2544a}
     if (!w.o) w.o = [];
     if (!w.k) w.k = [];
     if (!w.dr) w.dr = [];
+    if (w.df == null) w.df = 0;
     return w;
   }
   function peek(k){
     var w = state.weeks[k];
-    if (!w) return { f:{}, x:{}, s:[], o:[], k:[], dr:[] };
-    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [], k:w.k || [], dr:w.dr || [] };
+    if (!w) return { f:{}, x:{}, s:[], o:[], k:[], dr:[], df:0 };
+    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [], k:w.k || [], dr:w.dr || [], df:w.df || 0 };
   }
   function on(k, id){ return !!peek(k).f[id]; }
   function snap(k){ return JSON.parse(JSON.stringify(peek(k))); }
@@ -1212,6 +1224,9 @@ footer .tools button.danger{color:#a2544a}
     }
     var dt = document.getElementById("dtrend");
     if (dt) dt.textContent = "最近三周：" + trend.join(" · ");
+
+    var dn = document.getElementById("dsfN");
+    if (dn) dn.textContent = (w.df || 0) + " 杯";
   }
 
   function buildJunk(){
@@ -1291,6 +1306,33 @@ footer .tools button.danger{color:#a2544a}
   document.getElementById("din").addEventListener("keydown", function(e){
     if (e.key === "Enter") { e.preventDefault(); document.getElementById("dadd").click(); }
   });
+
+  (function(){
+    var b = document.getElementById("dsfB");
+    if (!b) return;
+    var tm = null, held = false;
+    b.addEventListener("pointerdown", function(){
+      held = false;
+      clearTimeout(tm);
+      tm = setTimeout(function(){
+        held = true;
+        var w = week(cur);
+        if ((w.df || 0) > 0) {
+          w.df = w.df - 1; save(); paintDrink();
+          toast("减掉一杯无糖");
+        }
+      }, 620);
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+      b.addEventListener(ev, function(){ clearTimeout(tm); });
+    });
+    b.addEventListener("click", function(){
+      if (held) { held = false; return; }
+      var w = week(cur);
+      w.df = (w.df || 0) + 1;
+      save(); paintDrink();
+    });
+  })();
 
   function bmrOf(sex, kg, cm, age, bf){
     if (bf > 2 && bf < 60) return 370 + 21.6 * kg * (1 - bf / 100);
@@ -1437,6 +1479,7 @@ footer .tools button.danger{color:#a2544a}
       var dp = Object.keys(dc).map(function(n){ return n + (dc[n] > 1 ? "×" + dc[n] : ""); });
       L.push("含糖饮料 " + w.dr.length + " 杯（配额 " + dquotas() + "）：" + dp.join("、"));
     }
+    if (w.df) L.push("无糖饮料 " + w.df + " 杯（茶、黑咖啡、气泡水，不限量）");
 
     L.push("");
     L.push("请：");
