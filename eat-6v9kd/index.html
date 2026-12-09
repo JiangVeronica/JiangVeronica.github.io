@@ -146,7 +146,8 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .kcopy b{flex:none;font-weight:400;font-size:10.5px;color:#4f8a68;white-space:nowrap;
   border-bottom:1px dotted #a9c9b6;padding-bottom:1px;cursor:pointer}
 .kprev{display:none;margin-top:9px;padding:9px 10px;background:#f6f8f4;border-radius:8px;
-  font:11px/1.8 inherit;color:#5c665f;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+  font:11px/1.8 inherit;color:#5c665f;white-space:pre-wrap;user-select:text;-webkit-user-select:text;
+  max-height:230px;overflow:auto}
 .kprev.on{display:block}
 #oth .xchips{display:flex;padding:7px 14px 4px}
 #oth .xchip{background:#f4f6f2;border-color:#e3e8e0;color:#7d877f}
@@ -972,6 +973,7 @@ footer .tools button.danger{color:#a2544a}
     (text || "").split(/[\n;；]+/).forEach(function(line){
       line = line.replace(/\s+/g, " ").trim();
       if (!line) return;
+      if (/人数|人份|个人吃/.test(line)) return;
       var m = line.match(/^(.*?)[\s:：,，]*([0-9]{2,5})\s*(?:kcal|千卡|大卡|卡)?$/i);
       if (!m) return;
       var nm = m[1].replace(/^[-–—·•\d.、)\s]+/, "").replace(/[（(][^)）]*[)）]/g, "").trim();
@@ -1022,7 +1024,7 @@ footer .tools button.danger{color:#a2544a}
     toast("热量记录已清空");
   });
 
-  var PROMPT = "看这张照片，估算这餐热量，按食材拆开。\n只输出达到一份常规量的食材，不到就当调味、不要输出：肉/鱼/虾/蛋/豆制品≥50克，蔬菜≥100克，主食≥50克干重，水果≥100克，奶≥200毫升，坚果≥15克。\n每行写「食材名 热量」，不要克数、不要单位、不要其他文字；汤、油、调料不单独输出；肉和主食写清种类，蔬菜写具体品种。\n例：\n面条 260\n牛肉 240\n小白菜 20\n最后一行我会写菜名，以我说的为准，照片只用来估份量。\n这餐是：";
+  var PROMPT = "看这张照片，估算我这一餐。\n先判断是分餐还是合吃：每人一份各吃各的（各一碗面、各一份饭）按 1 人算；一桌几盘菜共享的，数一下几个人吃，热量和食材都按人数平均。\n只输出人均达到一份常规量的食材，不到就当成调味、不要输出：肉/鱼/虾/蛋/豆制品≥50克，蔬菜≥100克，主食≥50克干重，水果≥100克，奶≥200毫升，坚果≥15克。\n每行写「食材名 人均热量」，不要克数、不要单位、不要其他文字；汤、油、调料不单独输出；肉和主食写清种类，蔬菜写具体品种。\n第一行只写人数，格式「人数 1」或「人数 3」。\n例（3 人合吃）：\n人数 3\n米饭 110\n牛肉 80\n小白菜 25\n最后一行我会写菜名，以我说的为准，照片只用来估份量。\n这餐是：";
   function copyFallback(t){
     var a = document.createElement("textarea");
     a.value = t;
