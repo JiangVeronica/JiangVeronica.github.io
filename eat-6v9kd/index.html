@@ -109,6 +109,15 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .kfoot span{font-size:10.5px;color:#9aa39e}
 .kfoot button{border:0;background:#eef4ef;color:#3f6d52;border-radius:8px;padding:5px 14px;
   font:11.5px/1.5 inherit;cursor:pointer;font-family:inherit}
+.review{margin:14px 0 2px}
+.rvhead{display:flex;align-items:center;justify-content:flex-end}
+.rvhead b,.rvfoot b{font-size:10.5px;font-weight:400;color:#4f8a68;border-bottom:1px dotted #a9c9b6;
+  padding-bottom:1px;cursor:pointer}
+.rvbox{display:none;margin-top:9px;background:#fff;border:1px solid #e5eae3;border-radius:12px;padding:11px 12px}
+.rvbox.on{display:block}
+.rvbox pre{margin:0;font:11px/1.78 inherit;color:#5c665f;white-space:pre-wrap;word-break:break-word;
+  max-height:290px;overflow:auto}
+.rvfoot{display:flex;justify-content:flex-end;margin-top:9px;padding-top:8px;border-top:1px solid #eef1ec}
 .kcopy{display:flex;align-items:center;gap:9px;padding:10px 0 0}
 .kcopy input{flex:1;min-width:0;border:0;background:#f6f8f4;border-radius:7px;
   font:12px/1.5 inherit;color:#2b3a31;outline:none;padding:6px 9px}
@@ -285,6 +294,11 @@ footer .tools button.danger{color:#a2544a}
 
   <div class="sec"><b>人体必需的营养</b></div>
   <div class="ncard"><div class="nmiss" id="nmiss"></div><div id="nutri"></div></div>
+
+  <div class="review">
+    <div class="rvhead"><b id="rgen">本周记完，生成复盘</b></div>
+    <div class="rvbox" id="rvbox"></div>
+  </div>
 
   <footer>
     数据只存在这台设备的浏览器里，不上传；记录只留最近三周。<br>
@@ -919,18 +933,20 @@ footer .tools button.danger{color:#a2544a}
     document.body.removeChild(a);
     return ok;
   }
+  function copyText(t, done){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(copyFallback(t)); });
+    } else {
+      done(copyFallback(t));
+    }
+  }
   document.getElementById("kcopy").addEventListener("click", function(){
     var box = document.getElementById("kprev");
     var dish = (document.getElementById("kdish").value || "").replace(/\s+/g, "").trim();
     var txt = PROMPT + dish;
     box.textContent = txt;
     box.classList.toggle("on");
-    function done(ok){ toast(ok ? "已复制，去豆包里粘" : "选中上面文字，手动复制"); }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ done(1); }, function(){ done(copyFallback(txt)); });
-    } else {
-      done(copyFallback(txt));
-    }
+    copyText(txt, function(ok){ toast(ok ? "已复制，去豆包里粘" : "选中上面文字，手动复制"); });
   });
   document.getElementById("kdish").addEventListener("keydown", function(e){
     if (e.key === "Enter") { e.preventDefault(); document.getElementById("kcopy").click(); }
@@ -1175,6 +1191,85 @@ footer .tools button.danger{color:#a2544a}
     document.getElementById("kpanel").classList.remove("on");
     paintGoal();
     toast("日目标 " + tdee() + " 千卡");
+  });
+
+  function buildReport(){
+    var w = peek(cur), L = [];
+    var curM = mondayFromKey(cur);
+    var by = {};
+    FOODS.forEach(function(f){ if (timesOf(cur, f.id)) by[f.id] = 1; });
+
+    L.push("我这周（" + mdShort(curM) + "–" + mdShort(addDays(curM, 6)) + "）的饮食记录，请分析结构性问题，给下周的调整建议。");
+    L.push("");
+    var ate = [], none = [];
+    FOODS.forEach(function(f){
+      var v = timesOf(cur, f.id), ex = extras(cur, f.id);
+      var tag = f.cat.replace(" · ", "·");
+      if (!v) { none.push(tag); return; }
+      ate.push("- " + tag + " " + v + " 次（" + (ex.length ? ex.slice(0, 4).join("、") : f.names[0]) + "）");
+    });
+    L.push("吃了：");
+    ate.forEach(function(s){ L.push(s); });
+    if (none.length) L.push("没吃：" + none.join("、"));
+
+    var ok = [], lack = [];
+    NUTRI.forEach(function(grp){
+      grp.rows.forEach(function(r){
+        if (r.s) return;
+        (srcNames(r.k, by).length ? ok : lack).push(r.n);
+      });
+    });
+    L.push("");
+    if (ok.length) L.push("营养已覆盖：" + ok.join("、"));
+    if (lack.length) L.push("营养缺口：" + lack.join("、"));
+
+    var kk = w.k || [];
+    if (kk.length) {
+      var sum = 0;
+      kk.forEach(function(x){ sum += (+x.kcal || 0); });
+      var g = tdee();
+      L.push("热量：已记 " + kk.length + " 条，合计 " + sum + " 千卡" + (g ? "；日目标 " + g + "、周 " + (g * 7) + " 千卡" : ""));
+    }
+    if (w.s.length) {
+      var c = snackCounts();
+      var parts = Object.keys(c).map(function(n){ return n + (c[n] > 1 ? "×" + c[n] : ""); });
+      L.push("垃圾零食 " + w.s.length + " 份（配额 " + quotas() + "）：" + parts.join("、"));
+    }
+
+    L.push("");
+    L.push("请：");
+    L.push("1. 指出 2–3 个最该改的结构问题，别说「多吃蔬菜」这类空话");
+    L.push("2. 每条给一个下周就能执行的具体动作，写清吃什么、几次");
+    L.push("3. 最后按下面格式列出下周要调的格子，只写要改的，没提到的保持不变：");
+    L.push("【调整】");
+    L.push("番茄 3");
+    L.push("鱼虾水产 2");
+    L.push("零食 2");
+    L.push("（第一列是上面出现过的格子名，数字是每周想吃的次数；零食那行是每周份数上限）");
+    return L.join("\n");
+  }
+
+  document.getElementById("rgen").addEventListener("click", function(){
+    var box = document.getElementById("rvbox");
+    if (box.classList.contains("on")) { box.classList.remove("on"); return; }
+    var txt = buildReport();
+    box.innerHTML = "";
+    var pre = document.createElement("pre");
+    pre.textContent = txt;
+    box.appendChild(pre);
+    var foot = document.createElement("div");
+    foot.className = "rvfoot";
+    var b = document.createElement("b");
+    b.id = "rcopy";
+    b.textContent = "复制给豆包";
+    foot.appendChild(b);
+    box.appendChild(foot);
+    box._txt = txt;
+    box.classList.add("on");
+  });
+  document.getElementById("rvbox").addEventListener("click", function(e){
+    if (!e.target || e.target.id !== "rcopy") return;
+    copyText(this._txt || "", function(ok){ toast(ok ? "已复制，去豆包里粘" : "选中文字手动复制"); });
   });
 
   function paintSnack(){
