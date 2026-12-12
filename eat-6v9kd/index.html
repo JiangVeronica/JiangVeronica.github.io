@@ -200,7 +200,7 @@ h1{font-size:20px;margin:0 0 16px;letter-spacing:.4px;font-weight:600}
 .nrow.dim .nm{color:#b3bdb6}
 .nrow.dim .ns{color:#c3ccc5}
 .nm{flex:none;width:74px;font-size:12px;color:#3c4741}
-.ns{flex:1;font-size:11px;color:#8b958f;line-height:1.5}
+.ns{flex:1;min-width:0;font-size:11px;color:#8b958f;line-height:1.55;word-break:break-word}
 
 .junk{background:#fff;border:1px solid #e5eae3;border-radius:16px;padding:13px 14px 11px}
 .jchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -368,7 +368,7 @@ footer .tools button.danger{color:#a2544a}
     </div>
     <details class="basis">
       <summary>依据《中国居民膳食指南（2022）》</summary>
-      <p>每周 25 种以上食物；谷类 200–300g/天（全谷杂豆 50–150g）、蔬菜 300–500g/天（深色占一半）、水果 200–350g/天、奶相当于 300ml 液态奶/天、大豆坚果 25–35g/天、鱼 2 次/周（300–500g）、蛋 300–350g/周、畜禽肉 300–500g/周。这里把克数换成「一类吃没吃到」，每个种类只留一个最常吃的代表。食物库里的分类按谷薯（全谷与精制分开）、蔬菜（深绿、根茎、茄果）、水果、奶、大豆、坚果、鱼虾、蛋、禽畜白肉、禽畜红肉、内脏血归档（土豆、红薯、玉米算谷薯，不算蔬菜）。营养那栏只把「真能撑起这个量」的食物算作来源，含量只有一丁点的（比如苹果的维生素 C）不计。</p>
+      <p>每周 25 种以上食物；谷类 200–300g/天（全谷杂豆 50–150g）、蔬菜 300–500g/天（深色占一半）、水果 200–350g/天、奶相当于 300ml 液态奶/天、大豆坚果 25–35g/天、鱼 2 次/周（300–500g，其中含多脂鱼）、蛋 300–350g/周、畜禽肉 300–500g/周。这里把克数换成「一类吃没吃到」，每个种类只留一个最常吃的代表。食物库里的分类按谷薯（全谷与精制分开）、蔬菜（深绿、根茎、茄果）、水果、奶、大豆、坚果、水产（多脂鱼、虾贝蟹分开）、蛋、禽畜白肉、禽畜红肉、内脏血归档（土豆、红薯、玉米算谷薯，不算蔬菜）。营养那栏只把「真能撑起这个量」的食物算作来源，含量只有一丁点的（比如苹果的维生素 C、扇贝的维生素 D）不计。</p>
     </details>
   </footer>
 </div>
@@ -405,8 +405,10 @@ footer .tools button.danger{color:#a2544a}
       d:"植物蛋白、钙、异黄酮、镁" },
     { id:"nut",   names:["核桃"],   cat:"坚果", c:"#9a6b3f", w:4, t:["ve","efa","mg"],
       d:"维生素 E、α-亚麻酸（ω-3）、镁" },
-    { id:"fish",  names:["三文鱼"],  cat:"鱼虾水产", c:"#1f6076", w:2, t:["vd","efa"],
-      d:"维生素 D、EPA/DHA" },
+    { id:"fish",  names:["三文鱼"],  cat:"水产 · 脂鱼", c:"#1f6076", w:2, t:["vd","efa"],
+      d:"维生素 D、EPA/DHA（只有多脂鱼够量）" },
+    { id:"shell", names:["虾贝蟹"],  cat:"水产 · 虾贝", c:"#3a7d8c", w:3, t:["se","zn"],
+      d:"硒、锌、牛磺酸" },
     { id:"egg",   names:["鸡蛋"],   cat:"蛋类", c:"#d0a92f", w:4, t:["protein","va","se"],
       d:"完全蛋白、维生素 A、胆碱、硒" },
     { id:"meat",  names:["鸡胸肉"],  cat:"禽畜 · 白肉", c:"#a97b5c", w:4, t:["protein","b","se"],
@@ -444,6 +446,26 @@ footer .tools button.danger{color:#a2544a}
     ]}
   ];
 
+  var TIP = {
+    protein:"鸡蛋 2 个、鸡胸 100g、豆腐 150g、瘦牛肉 80g、虾 100g",
+    carb:   "燕麦 50g、米饭 1 碗、红薯 150g、玉米 1 根",
+    efa:    "三文鱼 100g、核桃 15g、亚麻籽 10g、菜籽油 2 勺",
+    fiber:  "燕麦 50g、西兰花 150g、苹果 1 个、杂豆 50g",
+    va:     "胡萝卜 100g、猪肝 25g、南瓜 150g、蛋黄 1 个",
+    b:      "燕麦、鸡蛋、牛奶、瘦肉、豆制品",
+    vc:     "西兰花 150g、番茄 2 个、彩椒 100g、猕猴桃 1 个",
+    vd:     "三文鱼 100g、沙丁鱼/秋刀鱼 100g、蛋黄 2 个、晒背 15 分钟",
+    ve:     "核桃 15g、葵花籽 15g、葵花籽油 2 勺",
+    vk:     "西兰花 150g、菠菜 150g、纳豆 50g",
+    ca:     "牛奶 300ml、豆腐 150g、芝麻酱 10g、小鱼干 20g",
+    fe:     "瘦牛肉 80g、鸭血 50g、猪肝 25g、菠菜 150g（配 VC）",
+    zn:     "扇贝/生蚝 100g、瘦牛肉 80g、南瓜子 15g",
+    se:     "鸡蛋 2 个、虾 100g、巴西坚果 2 颗",
+    i:      "加碘盐、海带/紫菜 10g、虾贝 100g",
+    k:      "番茄 2 个、香蕉 1 根、土豆 150g、杂豆",
+    mg:     "燕麦 50g、坚果 15g、深绿叶菜 150g、黑巧 10g"
+  };
+
   var SNACKS = ["薯片","蛋糕","炸鸡","辣条","锅巴","冰淇淋","方便面"];
   var DRINKS = ["可乐","奶茶","果汁","柠檬茶","雪碧","冰红茶","能量饮料","全糖咖啡","甜牛奶","乳酸菌饮料"];
   var WIN = 3;
@@ -470,8 +492,9 @@ footer .tools button.danger{color:#a2544a}
     nut:  ["核桃","杏仁","腰果","花生","瓜子","葵花籽","开心果","榛子","松子","巴旦木","亚麻籽",
            "芝麻","南瓜子","夏威夷果","碧根果","栗子"],
     fish: ["三文鱼","金枪鱼","鳕鱼","沙丁鱼","鲈鱼","鲅鱼","带鱼","黄花鱼","鲫鱼","草鱼","罗非鱼",
-           "黄鳝","泥鳅","虾","虾仁","虾皮","小龙虾","螃蟹","蛤蜊","扇贝","生蚝","青口贝","鱿鱼",
-           "墨鱼","章鱼","海参","鳗鱼"],
+           "黄鳝","泥鳅","鳗鱼","秋刀鱼","鲭鱼","鲳鱼","龙利鱼","多宝鱼","红鳟","鲑鱼"],
+    shell:["虾","虾仁","虾皮","小龙虾","螃蟹","蛤蜊","扇贝","生蚝","青口贝","鱿鱼","墨鱼","章鱼","海参",
+           "花蛤","蛏子","海螺","鲍鱼","皮皮虾","北极贝","蚬子","牡蛎","海胆","蟹"],
     egg:  ["鸡蛋","鸭蛋","鹌鹑蛋","鹅蛋","蛋清","咸鸭蛋","皮蛋"],
     meat: ["鸡胸肉","鸡腿","鸡翅","鸡胗","鸭肉","鸭腿","鸭胸","鹅肉","火鸡胸"],
     redm: ["瘦牛肉","牛肉","牛腱","牛腩","瘦猪肉","猪里脊","排骨","肉馅","猪蹄","羊肉","羊排",
@@ -744,7 +767,28 @@ footer .tools button.danger{color:#a2544a}
     }
   }
   fixDrinks();
+  fixShell();
   prune();
+
+  function fixShell(){
+    var RE = /虾|蟹|贝|鱿|蛤|蚝|蛏|蚬|鲍|螺|海参/;
+    for (var k in state.weeks){
+      var w = state.weeks[k];
+      if (!w || !w.x) continue;
+      var x = w.x.fish || [];
+      if (!x.length) continue;
+      var keep = [], mv = [];
+      x.forEach(function(n){ (RE.test(n) ? mv : keep).push(n); });
+      if (!mv.length) continue;
+      w.x.fish = keep;
+      w.x.shell = w.x.shell || [];
+      mv.forEach(function(n){ if (w.x.shell.indexOf(n) < 0) w.x.shell.push(n); });
+      if (!keep.length && w.f && w.f.fish) {
+        w.f.shell = Math.max(+w.f.shell || 0, +w.f.fish);
+        w.f.fish = 0;
+      }
+    }
+  }
 
   function labelOf(f){
     var best = null, bestN = 1;
@@ -760,6 +804,7 @@ footer .tools button.danger{color:#a2544a}
   function build(){
     flushPend();
     fixDrinks();
+    fixShell();
     var box = document.getElementById("list");
     box.innerHTML = "";
     R = {};
@@ -928,7 +973,8 @@ footer .tools button.danger{color:#a2544a}
     ["番茄炒蛋",["egg"]],["鱼香肉丝",["redm"]],["青椒肉丝",["redm"]],
     ["宫保鸡丁",["meat","nut"]],["麻婆豆腐",["soy","redm"]],
     ["糖醋排骨",["redm"]],["红烧肉",["redm"]],["可乐鸡翅",["meat"]],
-    ["清蒸鱼",["fish"]],["白灼虾",["fish"]],
+    ["清蒸鱼",["fish"]],["白灼虾",["shell"]],["蒜蓉扇贝",["shell"]],["小龙虾",["shell"]],
+    ["生蚝",["shell"]],["蛤蜊",["shell"]],["水煮鱼",["fish","veg3"]],["酸菜鱼",["fish"]],
     ["蒜蓉西兰花",["veg"]],["上汤娃娃菜",["veg3"]],["醋溜白菜",["veg3"]],
     ["干煸豆角",["veg3"]],["地三鲜",["veg3","grain"]],
     ["紫菜蛋花汤",["egg"]],["番茄蛋汤",["egg"]],
@@ -941,7 +987,8 @@ footer .tools button.danger{color:#a2544a}
              ["粉","ref"],["馍","ref"],["糕","ref"],
              ["牛","redm"],["羊","redm"],["猪","redm"],["排","redm"],["肉","redm"],
              ["鸡","meat"],["鸭","meat"],["鹅","meat"],
-             ["鱼","fish"],["虾","fish"],["蟹","fish"],["贝","fish"],["鱿","fish"],
+             ["鱼","fish"],["虾","shell"],["蟹","shell"],["贝","shell"],["鱿","shell"],
+             ["蛤","shell"],["蚝","shell"],["蛏","shell"],["蚬","shell"],["鲍","shell"],["螺","shell"],
              ["豆腐","soy"],["豆浆","soy"],["豆干","soy"],["豆皮","soy"],["腐竹","soy"],["毛豆","soy"],
              ["蛋","egg"],
              ["菜","veg3"],["瓜","veg3"],["菇","veg3"],["笋","veg3"],["茄","veg3"],["椒","veg3"],
@@ -961,10 +1008,10 @@ footer .tools button.danger{color:#a2544a}
       }
     }
     var hasVeg = out.indexOf("veg") >= 0 || out.indexOf("veg2") >= 0 || out.indexOf("veg3") >= 0;
-    var meatStr = n.replace(/(鸡|鸭|鹅|鹌鹑)蛋|(鸡|鸭|猪|牛|鹅)血/g, "");
+    var meatStr = n.replace(/(鸡|鸭|鹅|鹌鹑)蛋|(鸡|鸭|猪|牛|鹅)血|鱼香|鱼翅/g, "");
     for (i = 0; i < KWG.length; i++) {
       if (KWG[i][1] === "veg3" && hasVeg) continue;
-      var s = KWG[i][1] === "meat" ? meatStr : n;
+      var s = (KWG[i][1] === "meat" || KWG[i][1] === "fish" || KWG[i][1] === "shell") ? meatStr : n;
       if (s.indexOf(KWG[i][0]) >= 0 && out.indexOf(KWG[i][1]) < 0) out.push(KWG[i][1]);
     }
     return out;
@@ -1097,10 +1144,11 @@ footer .tools button.danger{color:#a2544a}
     }
   });
   function suggestOf(k){
+    if (TIP[k]) return [TIP[k]];
     var out = [];
     FOODS.forEach(function(f){ if ((f.t || []).indexOf(k) >= 0) out.push(f.names[0]); });
     if (!out.length) { for (var n in TOP) { if (TOP[n].indexOf(k) >= 0) out.push(n); } }
-    return out.slice(0, 3);
+    return out.slice(0, 4);
   }
 
   function buildNutri(){
@@ -1120,9 +1168,10 @@ footer .tools button.danger{color:#a2544a}
         var k = row.getAttribute("data-k"), out = [], el = null, i;
         FOODS.forEach(function(f){ if ((f.t || []).indexOf(k) >= 0 && out.indexOf(f.names[0]) < 0) out.push(f.names[0]); });
         for (var n in TOP) { if (TOP[n].indexOf(k) >= 0 && out.indexOf(n) < 0) out.push(n); }
-        if (!out.length) return;
+        if (!out.length && !TIP[k]) return;
         var isDim = row.classList.contains("dim");
-        toast((isDim ? "补 " : "这周来自 ") + row.querySelector(".nm").textContent + "：" + out.slice(0, 4).join(" "));
+        var show = isDim && TIP[k] ? [TIP[k]] : out.slice(0, 4);
+        toast((isDim ? "补 " : "这周来自 ") + row.querySelector(".nm").textContent + "：" + show.join("  "));
         if (!isDim) return;
         for (i = 0; i < FOODS.length; i++) {
           if ((FOODS[i].t || []).indexOf(k) >= 0) { el = R[FOODS[i].id] && R[FOODS[i].id].wrap; break; }
@@ -1499,7 +1548,7 @@ footer .tools button.danger{color:#a2544a}
     L.push("3. 最后按下面格式列出下周要调的格子，只写要改的，没提到的保持不变：");
     L.push("【调整】");
     L.push("番茄 3");
-    L.push("鱼虾水产 2");
+    L.push("三文鱼 2");
     L.push("零食 2");
     L.push("饮料 3");
     L.push("（第一列是上面出现过的格子名，数字是每周想吃的次数；零食、饮料那两行是每周上限）");
