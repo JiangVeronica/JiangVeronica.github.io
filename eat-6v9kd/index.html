@@ -346,7 +346,13 @@ footer .tools button.danger{color:#a2544a}
   </div>
 
   <div class="sec"><b>人体必需的营养</b></div>
-  <div class="ncard"><div class="nmiss" id="nmiss"></div><div id="nutri"></div></div>
+  <div class="ncard"><div class="nmiss" id="nmiss"></div><div id="nutri"></div>
+    <div class="dsf" id="suprow">
+      <span class="dsfL">补剂 · 鱼油胶囊</span>
+      <span class="dsfN" id="supN">0 粒</span>
+      <button class="dsfB" id="supB" type="button">+1</button>
+    </div>
+  </div>
 
   <div class="review">
     <div class="rvhead"><b id="radd">粘贴豆包建议</b><b id="rgen">生成复盘</b></div>
@@ -684,12 +690,13 @@ footer .tools button.danger{color:#a2544a}
     if (!w.k) w.k = [];
     if (!w.dr) w.dr = [];
     if (w.df == null) w.df = 0;
+    if (!w.sp) w.sp = {};
     return w;
   }
   function peek(k){
     var w = state.weeks[k];
-    if (!w) return { f:{}, x:{}, s:[], o:[], k:[], dr:[], df:0 };
-    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [], k:w.k || [], dr:w.dr || [], df:w.df || 0 };
+    if (!w) return { f:{}, x:{}, s:[], o:[], k:[], dr:[], df:0, sp:{} };
+    return { f:w.f || {}, x:w.x || {}, s:w.s || [], o:w.o || [], k:w.k || [], dr:w.dr || [], df:w.df || 0, sp:w.sp || {} };
   }
   function on(k, id){ return !!peek(k).f[id]; }
   function snap(k){ return JSON.parse(JSON.stringify(peek(k))); }
@@ -1197,6 +1204,7 @@ footer .tools button.danger{color:#a2544a}
         if (ov && ov.indexOf(key) > -1) { out.push(ex[j]); break; }
       }
     }
+    if (key === "efa" && (peek(cur).sp["鱼油"] || 0) > 0 && out.indexOf("鱼油") < 0) out.push("鱼油");
     return out;
   }
 
@@ -1287,6 +1295,7 @@ footer .tools button.danger{color:#a2544a}
 
     var dn = document.getElementById("dsfN");
     if (dn) dn.textContent = (w.df || 0) + " 杯";
+    paintSup();
   }
 
   function buildJunk(){
@@ -1391,6 +1400,40 @@ footer .tools button.danger{color:#a2544a}
       var w = week(cur);
       w.df = (w.df || 0) + 1;
       save(); paintDrink();
+    });
+  })();
+
+  function paintSup(){
+    var n = peek(cur).sp["鱼油"] || 0;
+    document.getElementById("supN").textContent = n + " 粒";
+  }
+  (function(){
+    var b = document.getElementById("supB");
+    if (!b) return;
+    var tm = null, held = false;
+    b.addEventListener("pointerdown", function(){
+      held = false;
+      clearTimeout(tm);
+      tm = setTimeout(function(){
+        held = true;
+        pushSnap(cur);
+        var w = week(cur);
+        if ((w.sp["鱼油"] || 0) > 0) {
+          w.sp["鱼油"] = w.sp["鱼油"] - 1;
+          if (!w.sp["鱼油"]) delete w.sp["鱼油"];
+          save(); paint(); toast("减掉一粒鱼油");
+        }
+      }, 620);
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+      b.addEventListener(ev, function(){ clearTimeout(tm); });
+    });
+    b.addEventListener("click", function(){
+      if (held) { held = false; return; }
+      pushSnap(cur);
+      var w = week(cur);
+      w.sp["鱼油"] = (w.sp["鱼油"] || 0) + 1;
+      save(); paint(); toast("鱼油 ×" + w.sp["鱼油"]);
     });
   })();
 
@@ -1540,6 +1583,7 @@ footer .tools button.danger{color:#a2544a}
       L.push("含糖饮料 " + w.dr.length + " 杯（配额 " + dquotas() + "）：" + dp.join("、"));
     }
     if (w.df) L.push("无糖饮料 " + w.df + " 杯（茶、黑咖啡、气泡水，不限量）");
+    if (w.sp && w.sp["鱼油"]) L.push("补剂：鱼油 " + w.sp["鱼油"] + " 粒（每粒 400mg EPA，只补必需脂肪酸，不含维生素 D）");
 
     L.push("");
     L.push("请：");
@@ -1862,6 +1906,7 @@ footer .tools button.danger{color:#a2544a}
     var vn = Object.keys(seen).length;
     document.getElementById("varN").textContent = vn;
     document.querySelector(".var").classList.toggle("hit", vn >= 25);
+    paintSup();
   }
 
   function stamp(){
