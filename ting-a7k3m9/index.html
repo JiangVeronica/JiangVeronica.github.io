@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#07090a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="就听到这儿">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>就听到这儿</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#07090a;color:#dfe4e1;
+  font:16px/1.7 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:contain}
+.wrap{max-width:560px;margin:0 auto;padding:calc(34px + env(safe-area-inset-top)) 22px
+  calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:19px;font-weight:400;letter-spacing:3px;margin:0 0 10px;color:#e6ebe7}
+.lead{color:#6d7772;font-size:13px;line-height:1.9;margin:0 0 30px;letter-spacing:.3px}
+.group{margin:0 0 26px}
+.gt{font-size:11px;color:#4a534e;letter-spacing:.28em;margin:0 0 8px;padding-left:2px}
+.item{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;
+  background:none;border:0;border-top:1px solid #171d1a;padding:16px 2px;
+  font:inherit;color:#c9d1cc;cursor:pointer;transition:.18s}
+.item:last-child{border-bottom:1px solid #171d1a}
+.item:active{background:#0e1211;color:#eef2ef}
+.item b{font-weight:400;font-size:16px;letter-spacing:.5px;flex:1;min-width:0}
+.item span{flex:none;font-size:11.5px;color:#4f5852;letter-spacing:.5px}
+.note{color:#3f4744;font-size:11.5px;letter-spacing:.4px;text-align:center;margin:10px 0 0}
+
+/* 看视频入口 */
+.watch{margin-top:34px;text-align:center}
+.watch>button{font:inherit;font-size:12px;color:#414a46;background:none;border:0;
+  cursor:pointer;letter-spacing:.6px;padding:10px}
+#watchbox{margin-top:14px;text-align:left}
+.wl{color:#5c6661;font-size:12.5px;line-height:1.85;margin:0 0 12px}
+.link{display:flex;gap:8px;margin:0 0 12px}
+.link input{flex:1;min-width:0;font:inherit;font-size:13.5px;color:#dfe4e1;background:#101413;
+  border:1px solid #222a27;border-radius:10px;padding:12px 13px}
+.link input::placeholder{color:#3f4744}
+.link button{flex:none;font:inherit;font-size:13.5px;color:#c9d1cc;background:#151b19;
+  border:1px solid #2a3330;border-radius:10px;padding:0 16px;cursor:pointer}
+.msg{font-size:12px;color:#8a6f5a;line-height:1.9;margin:0;min-height:0}
+.msg:empty{display:none}
+.hint{font-size:11.5px;color:#4a534e;line-height:1.9;margin:10px 0 0;letter-spacing:.2px}
+.hint:empty{display:none}
+.how{margin-top:16px;border-top:1px solid #171d1a;padding-top:12px}
+.how summary{font-size:12px;color:#6d7772;cursor:pointer;list-style:none;letter-spacing:.4px}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:" ›";color:#3f4744}
+.how[open] summary::after{content:" ⌄"}
+.how ol,.how p{margin:10px 0 0;padding-left:0;color:#5c6661;font-size:12px;line-height:2}
+.how ol{padding-left:18px}
+.how ol li{margin-bottom:2px}
+.how b{font-weight:400;color:#9fb0a7}
+
+/* 备选下拉 */
+.pick{margin:0 0 10px}
+#pick{width:100%;font:inherit;font-size:13.5px;color:#c2ccc6;background:#101413;
+  border:1px solid #222a27;border-radius:10px;padding:12px 34px 12px 13px;
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,#4f5852 50%),
+    linear-gradient(135deg,#4f5852 50%,transparent 50%);
+  background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+#pick optgroup{background:#0d1110;color:#5c6661;font-size:12px}
+#pick option{background:#0d1110;color:#c2ccc6;font-size:13.5px}
+#pick:focus{outline:none;border-color:#3a4a44}
+
+/* 下拉：原生 select 装不下长标题，换成自己画的一层 */
+.pickbtn{width:100%;font:inherit;font-size:13.5px;color:#c2ccc6;background:#101413;
+  border:1px solid #222a27;border-radius:10px;padding:12px 13px;text-align:left;
+  cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickbtn::after{content:" ›";color:#3f4744}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(4,6,5,.74);
+  display:flex;align-items:flex-end}
+#sheet[hidden]{display:none}
+.sheet-in{width:100%;max-height:78vh;overflow-y:auto;background:#0b0f0e;
+  border-top:1px solid #1b2320;border-radius:16px 16px 0 0;
+  padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
+.sheet-h{font-size:11px;color:#4a534e;letter-spacing:.28em;margin:0 0 10px}
+.sheet-g{font-size:11px;color:#4a534e;letter-spacing:.2em;margin:14px 0 2px}
+.sheet-i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  width:100%;text-align:left;font:inherit;font-size:14px;overflow:hidden;
+  line-height:1.6;color:#c9d1cc;background:none;border:0;border-top:1px solid #151b19;
+  padding:14px 2px;cursor:pointer}
+.sheet-i:active{background:#0e1211}
+.sheet-x{width:100%;margin-top:14px;font:inherit;font-size:13px;color:#6b7770;
+  background:none;border:1px solid #1f2724;border-radius:10px;padding:12px 0;cursor:pointer}
+
+/* 视频层 */
+#vw{position:fixed;inset:0;z-index:40;display:none;background:#07090a;overflow-y:auto}
+#vw.on{display:block}
+#vw .inner{max-width:560px;margin:0 auto;
+  padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.vid{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;margin:0 0 16px}
+.vid iframe{width:100%;height:100%;border:0;display:block;position:absolute;inset:0}
+.vid-flat{aspect-ratio:auto;background:none}
+.tapnote{font-size:11.5px;color:#3f4744;margin:-6px 0 14px;letter-spacing:.2px}
+.vid-flat a{display:block;text-align:center;font-size:15px;color:#cfd6d1;
+  background:#151b19;border:1px solid #2a3330;border-radius:12px;padding:18px 0;
+  text-decoration:none;letter-spacing:1px}
+.vidopen{display:block;text-align:center;font-size:13.5px;color:#cfd6d1;background:#151b19;
+  border:1px solid #2a3330;border-radius:12px;padding:14px 0;margin:0 0 14px;
+  text-decoration:none;letter-spacing:.5px}
+.vidopen[hidden]{display:none}
+.big{display:block;width:100%;font:inherit;font-size:17px;letter-spacing:3px;
+  color:#e8ece9;background:transparent;border:1px solid #2f3835;border-radius:14px;
+  padding:20px 0;cursor:pointer;margin-top:6px}
+.big:active{background:#141917}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;font:inherit;font-size:12.5px;color:#7c8680;background:none;
+  border:1px solid #1f2724;border-radius:10px;padding:11px 0;cursor:pointer}
+a{color:#8fa79a}
+
+/* 播放层 */
+#play{position:fixed;inset:0;z-index:50;display:none}
+#play.on{display:block}
+#veil{position:absolute;inset:0;background:#07090a;opacity:0;transition:opacity 1.6s ease;overflow:hidden}
+#play.on #veil{opacity:1}
+#veil::before,#veil::after{content:"";position:absolute;border-radius:50%;
+  filter:blur(70px);opacity:.55;will-change:transform}
+#veil::before{width:130vw;height:62vh;left:-15vw;top:16vh;
+  background:radial-gradient(closest-side,rgba(92,124,112,.16),rgba(92,124,112,0));
+  animation:drift1 30s ease-in-out infinite alternate}
+#veil::after{width:100vw;height:52vh;right:-25vw;top:44vh;
+  background:radial-gradient(closest-side,rgba(58,88,104,.12),rgba(58,88,104,0));
+  animation:drift2 38s ease-in-out infinite alternate}
+#veil.settle::before,#veil.settle::after{opacity:0;transition:opacity 8s ease}
+@keyframes drift1{from{transform:translate3d(-5vw,0,0) scale(1)}to{transform:translate3d(7vw,-4vh,0) scale(1.18)}}
+@keyframes drift2{from{transform:translate3d(4vw,2vh,0) scale(1.12)}to{transform:translate3d(-7vw,-2vh,0) scale(1)}}
+#card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:14px;opacity:0;transition:opacity 1.5s ease;pointer-events:none}
+#card.on{opacity:1}
+#card b{font-weight:400;font-size:16px;letter-spacing:.55em;text-indent:.55em;color:#9fb0a7}
+#card i{font-style:normal;font-size:11px;letter-spacing:.35em;text-indent:.35em;color:#465049}
+#hud{position:absolute;left:0;right:0;bottom:0;padding:0 22px calc(20px + env(safe-area-inset-bottom));
+  opacity:0;transition:opacity .5s ease}
+#hud.on{opacity:1}
+#bar{height:1px;background:rgba(120,140,130,.2);margin-bottom:16px}
+#bar i{display:block;height:100%;width:0;background:rgba(150,175,160,.5)}
+#hud .row button{color:#6b7770;border-color:#1d2522;font-size:12px;padding:10px 0}
+#hud .row #btn-timer{color:#0b1a13;background:#8fd0ad;border-color:#8fd0ad;
+  font-weight:700;flex:1.25;font-size:12.5px}
+#hud .row #btn-timer:active{background:#74b993}
+#hud-note{font-size:11.5px;color:#4a534e;letter-spacing:.3px;margin:0 0 12px;
+  text-align:center;min-height:16px}
+.item.more b{font-size:13.5px;color:#7c8680}
+.item.on b{color:#eef2ef}
+.item.on span{color:#7f9489}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>就听到这儿</h1>
+  <p class="lead">挑一个，点下去就自己放。<br>不用管它，屏幕会自己黑。</p>
+  <div class="group" id="mine" hidden>
+    <p class="gt">我的 · 加了口令</p>
+    <div id="mine-box"></div>
+  </div>
+  <div class="group" id="wait" hidden>
+    <p class="gt">待转 · 主机开机自己转</p>
+    <div id="wait-box"></div>
+  </div>
+  <div id="list"></div>
+  <div class="watch">
+    <button id="btn-watch">想先看个视频？</button>
+    <div id="watchbox" hidden>
+      <p class="wl">不知道看什么就往下拉；有链接就贴进格子。<br>B站 在页面里播，其他平台跳去原网页。</p>
+      <div class="pick">
+        <button id="pick" class="pickbtn" aria-label="备选视频">选一个能反复看的</button>
+      </div>
+      <div class="link">
+        <input id="in-url" type="url" inputmode="url" autocomplete="off" placeholder="BV1CrEm6sEEA">
+        <button id="btn-go">打开</button>
+      </div>
+      <p class="hint" id="def-hint"></p>
+      <details class="how">
+        <summary>怎么拿到 BV 号</summary>
+        <ol>
+          <li>B站 App 里点「分享」→「复制链接」，得到的是一串 <b>bili2233.cn</b> 短链，里面没有视频号。</li>
+          <li>把这条短链粘到手机浏览器的<b>地址栏</b>（不是搜索框），回车。</li>
+          <li>跳过去以后看地址栏：<b>/video/</b> 后面那 11 位，<b>BV</b> 开头，就是它。</li>
+          <li>整段复制，粘回上面的格子，回车。</li>
+        </ol>
+        <p>手机上如果弹「打开 B站 App」，别点，地址栏里的号已经出来了。<br>
+        上面格子里的灰字可以直接用，不填就按它走。</p>
+      </details>
+      <p class="msg" id="msg"></p>
+    </div>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+
+<div id="vw">
+  <div class="inner">
+    <div class="vid" id="vid-box"></div>
+    <a class="vidopen" id="vid-open" target="_blank" rel="noopener noreferrer" hidden>在 B 站里打开 ›</a>
+    <p class="tapnote">没画面、没声音，就点一下播放器中间</p>
+    <p class="wl" id="vid-hint"></p>
+    <button class="big" id="btn-stop2">就听到这儿</button>
+    <div class="row">
+      <button id="btn-stay">再看一会儿</button>
+      <button id="btn-close">收起</button>
+    </div>
+  </div>
+</div>
+
+<div id="play">
+  <div id="veil"></div>
+  <div id="card"><b id="card-t"></b><i id="card-s"></i></div>
+  <div id="hud">
+    <p id="hud-note"></p>
+    <div id="bar"><i></i></div>
+    <div class="row">
+      <button id="btn-pause">暂停</button>
+      <button id="btn-timer">计时</button>
+      <button id="btn-next">换一个</button>
+      <button id="btn-out">退出</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata" playsinline></audio>
+<audio id="amb" preload="none" loop></audio>
+
+<div id="sheet" hidden>
+  <div class="sheet-in">
+    <p class="sheet-h" id="sheet-h">现在这几个</p>
+    <div id="sheet-list"></div>
+    <button class="sheet-x" id="sheet-x">收起</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== 素材清单 ===================== */
+  var LIB = [
+    {id:'002', kind:'book', title:'下西洋 · 第一回（男声）', sub:'明 · 永乐三年', min:'31 分钟',
+     src:'audio/002-下西洋-第一回-云健.mp3'},
+    {id:'001', kind:'book', title:'汴河上的夜船（男声）', sub:'宋 · 漕运', min:'11 分钟',
+     src:'audio/001-汴河上的夜船-云健.mp3'},
+    {id:'001f', kind:'book', title:'汴河上的夜船（女声）', sub:'宋 · 漕运 · 晓晓', min:'10 分钟',
+     src:'audio/001-汴河上的夜船-晓晓.mp3'},
+    {id:'004', kind:'book', title:'下西洋 · 第二回（男声）', sub:'明 · 永乐三年', min:'12 分钟',
+     src:'audio/004-下西洋-第二回-云健.mp3'},
+    {id:'004f', kind:'book', title:'下西洋 · 第二回（女声）', sub:'明 · 永乐三年 · 晓晓', min:'11 分钟',
+     src:'audio/004-下西洋-第二回-晓晓.mp3'},
+
+    {id:'003', kind:'guide', title:'呼吸与身体', sub:'跟着走，不用记', min:'5 分钟',
+     src:'audio/003-呼吸引导-云健.mp3', then:'n-rain'},
+
+    {id:'n-rain',  kind:'noise', title:'雨',   min:'循环', src:'audio/noise-雨-v2.mp3',   loop:true},
+    {id:'n-brook', kind:'noise', title:'溪流', min:'循环', src:'audio/noise-溪流-v2.mp3', loop:true},
+    {id:'n-sea',   kind:'noise', title:'海浪', min:'循环', src:'audio/noise-海浪-v2.mp3', loop:true},
+    {id:'n-fan',   kind:'noise', title:'风扇', min:'循环', src:'audio/noise-风扇-v2.mp3', loop:true},
+    {id:'n-fire',  kind:'noise', title:'篝火', min:'循环', src:'audio/noise-篝火-v2.mp3', loop:true},
+    {id:'n-night', kind:'noise', title:'深夜', min:'循环', src:'audio/noise-深夜-v2.mp3', loop:true},
+    {id:'n-brown', kind:'noise', title:'棕噪音', min:'循环', src:'audio/noise-棕噪音-v2.mp3', loop:true},
+    {id:'n-pink',  kind:'noise', title:'粉红噪音', min:'循环', src:'audio/noise-粉红噪音-v2.mp3', loop:true}
+  ];
+
+  /* 音频一律先走 jsDelivr 镜像：本站实测只有 7~30 KB/s，一章要等好几分钟；
+     镜像快十几倍，不通就自动退回本站。 */
+  var CDNBASE = 'https://cdn.jsdelivr.net/gh/JiangVeronica/JiangVeronica.github.io@main/ting-a7k3m9/';
+  var useCDN = true;
+  function srcOf(p){
+    if(!useCDN || /^https?:|^data:/.test(p)) return p;
+    return CDNBASE + p.split('/').map(encodeURIComponent).join('/');
+  }
+
+  var GROUPS = [
+    {kind:'book',  name:'有声书'},
+    {kind:'guide', name:'引导'},
+    {kind:'noise', name:'背景音'}
+  ];
+
+  var KEY = 'jtdz.v3';
+  var store = load();
+  var $ = function(id){ return document.getElementById(id); };
+  var audio = $('audio'), amb = $('amb'), play = $('play'), veil = $('veil'), card = $('card');
+  var hud = $('hud'), bar = $('bar').firstElementChild;
+  var cur = null, curSrc = '', hudTimer = null, cardTimer = null, settleTimer = null, srcTimer = null;
+  var AMBV = 1;                    // 背景音文件本身就是"垫底"音量，不用再衰减
+                                   // （iPhone/iPad 上 JS 改不了音量，所以压音量必须做进文件里）
+  var ambId = '';
+
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+  function byId(id){ return LIB.filter(function(x){ return x.id === id; })[0]; }
+
+  function noiseUse(){
+    try{ return JSON.parse(localStorage.getItem('jtdz.noise') || '{}') || {}; }catch(e){ return {}; }
+  }
+  function saveNoiseUse(u){
+    try{ localStorage.setItem('jtdz.noise', JSON.stringify(u)); }catch(e){}
+  }
+  function itemHtml(it){
+    var on = (it.kind === 'noise' && ambId === it.id);
+    return '<button class="item' + (on ? ' on' : '') + '" data-id="' + it.id + '"><b>'
+      + it.title + '</b><span>' + (on ? '垫底中' : it.min) + '</span></button>';
+  }
+
+  /* ---------- 列表 ---------- */
+  function render(){
+    var html = '';
+    GROUPS.forEach(function(g){
+      var items = LIB.filter(function(x){ return x.kind === g.kind; });
+      if(!items.length) return;
+      html += '<div class="group"><p class="gt">' + g.name + '</p>';
+      if(g.kind === 'noise'){
+        // 只为常用的两个露在外面，其余折起来
+        var use = noiseUse();
+        var ordered = items.slice().sort(function(a, b){
+          var ua = use[a.id] || 0, ub = use[b.id] || 0;
+          if(ua !== ub) return ub - ua;
+          return items.indexOf(a) - items.indexOf(b);
+        });
+        ordered.slice(0, 2).forEach(function(it){ html += itemHtml(it); });
+        html += '<div id="noise-more"' + ($('noise-more') && !$('noise-more').hidden ? '' : ' hidden') + '>';
+        ordered.slice(2).forEach(function(it){ html += itemHtml(it); });
+        html += '</div>';
+        if(ordered.length > 2){
+          html += '<button class="item more" id="noise-toggle"><b>更多声音</b><span>'
+            + (ordered.length - 2) + '</span></button>';
+        }
+      } else {
+        // 超过 3 条就折起来，只露前 3 条
+        var LIM = 3;
+        items.slice(0, LIM).forEach(function(it){ html += itemHtml(it); });
+        if(items.length > LIM){
+          var open = !!foldOpen[g.kind];
+          html += '<div class="fold-more" id="fold-' + g.kind + '"' + (open ? '' : ' hidden') + '>';
+          items.slice(LIM).forEach(function(it){ html += itemHtml(it); });
+          html += '</div><button class="item more" data-fold="' + g.kind + '"><b>'
+            + (open ? '收起' : (g.kind === 'noise' ? '更多声音' : '更多')) + '</b><span>'
+            + (items.length - LIM) + '</span></button>';
+        }
+      }
+      html += '</div>';
+    });
+    $('list').innerHTML = html;
+    var n = LIB.filter(function(x){ return x.kind !== 'noise'; }).length;
+    var m = LIB.filter(function(x){ return x.kind === 'noise'; }).length;
+    $('note').textContent = n + ' 段内容 · ' + m + ' 种背景音';
+  }
+
+  var foldOpen = {};
+  $('list').addEventListener('click', function(e){
+    var f = e.target.closest('[data-fold]');
+    if(f){ var k = f.dataset.fold; foldOpen[k] = !foldOpen[k]; render(); return; }
+    var t = e.target.closest('#noise-toggle');
+    if(t){
+      var box = $('noise-more');
+      box.hidden = !box.hidden;
+      t.querySelector('b').textContent = box.hidden ? '更多声音' : '收起';
+      return;
+    }
+    var b = e.target.closest('.item');
+    if(!b) return;
+    var it = byId(b.dataset.id);
+    if(!it) return;
+    if(it.kind === 'noise'){ toggleAmb(it); return; }
+    begin(it, resumePoint(it), false);
+  });
+
+  render();
+
+  /* ---------- 声音叠底 ---------- */
+  function showHud(){
+    hud.classList.add('on');
+    clearTimeout(hudTimer);
+    hudTimer = setTimeout(function(){ hud.classList.remove('on'); }, 7000);
+  }
+
+  function openAmbView(it){
+    play.classList.add('on');
+    veil.classList.remove('settle');
+    $('card-t').textContent = it.title;
+    $('card-s').textContent = '背景音 · 垫底';
+    card.classList.add('on');
+    clearTimeout(cardTimer);
+    cardTimer = setTimeout(function(){ card.classList.remove('on'); }, 3600);
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function(){ veil.classList.add('settle'); }, 6000);
+    $('btn-pause').textContent = '暂停';
+    showHud();
+  }
+
+  function toggleAmb(it){
+    if(ambId === it.id){
+      amb.pause();
+      ambId = '';
+      if(!cur){ play.classList.remove('on'); veil.classList.remove('settle'); }   // 只放背景音时，关掉连播放层一起收
+      updateHudNote();
+      render();
+      return;
+    }
+    ambId = it.id;
+    amb.src = srcOf(it.src);
+    amb.loop = true;
+    amb.volume = AMBV;
+    amb.play().catch(function(){});
+    if(!cur) openAmbView(it);        // 没在有声书里，就单独开一屏，好让你能点「计时」
+    var u = noiseUse();
+    u[it.id] = (u[it.id] || 0) + 1;
+    saveNoiseUse(u);
+    armSafety();
+    updateHudNote();
+    render();
+  }
+
+  /* ---------- 续听：上次听到哪儿 ---------- */
+  function fmtTime(s){
+    s = Math.max(0, Math.floor(s || 0));
+    var m = Math.floor(s / 60), ss = s % 60;
+    return m + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+  function resumePoint(it){
+    var L = store.last;
+    if(L && L.id === it.id && !L.done && L.t > 15) return L.t;
+    return 0;
+  }
+
+  /* ---------- 下一段有声书 ---------- */
+  function nextBook(){
+    var played = store.played || {};
+    var books = LIB.filter(function(x){ return x.kind === 'book'; });
+    var fresh = books.filter(function(x){ return !played[x.id]; });
+    if(fresh.length) return fresh[0];
+    if(cur && cur.kind === 'book'){
+      var i = books.indexOf(cur);
+      return books[(i + 1) % books.length];
+    }
+    return books[0];
+  }
+
+  /* ---------- 播放 ---------- */
+  function begin(it, from, quick){
+    cur = it;
+    store.last = {id:it.id, t:from || 0, done:false, at:Date.now()};
+    store.played = store.played || {};
+    store.played[it.id] = true;
+    save();
+
+    play.classList.add('on');
+    veil.classList.remove('settle');
+    $('card-t').textContent = it.title;
+    $('card-s').textContent = (from > 15) ? ('接着上次 · ' + fmtTime(from)) : (it.sub || '');
+    card.classList.add('on');
+    clearTimeout(cardTimer);
+    cardTimer = setTimeout(function(){ card.classList.remove('on'); }, 3600);
+
+    audio.loop = !!it.loop;
+    var url = srcOf(it.src);
+    var same = (url === curSrc);
+    if(!same){ curSrc = url; audio.src = url; audio.load(); }
+
+    // 先把 play() 发出去，再去等元数据。反过来做的话，一章 4MB 在慢网下要等几十秒，
+    // 浏览器记的"这次点击"早就过期了，play() 被静默拒绝 —— 结果只有背景音在响。
+    var p = audio.play();
+    if(p && p.catch) p.catch(function(){ armTap(); });
+
+    var want = (from > 3 ? from : 0);
+    var seek = function(){
+      if(want){
+        try{ audio.currentTime = want; }catch(e){}
+        want = 0;
+      }
+    };
+    if(same && audio.readyState >= 1) seek();
+    else audio.addEventListener('loadedmetadata', seek, {once:true});
+
+    // 镜像 20 秒还没起来，就退回本站
+    clearTimeout(srcTimer);
+    srcTimer = setTimeout(function(){
+      if(cur === it && useCDN && audio.readyState < 2){
+        useCDN = false;
+        var at = from || 0;
+        curSrc = '';
+        begin(it, at, quick);
+      }
+    }, 20000);
+
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function(){ veil.classList.add('settle'); }, quick ? 2600 : 6000);
+    setSession(it);
+    armSafety();
+    updateHudNote();
+    showHud();
+  }
+
+  /* 手机/浏览器把 play() 拦了：下一次触摸就把它点亮 */
+  var tapArmed = false;
+  function armTap(){
+    if(tapArmed) return;
+    tapArmed = true;
+    $('hud-note').textContent = '轻点一下屏幕继续';
+    var once = function(){
+      document.removeEventListener('pointerdown', once, true);
+      tapArmed = false;
+      audio.play().catch(function(){});
+      updateHudNote();
+    };
+    document.addEventListener('pointerdown', once, true);
+  }
+
+  function setSession(it){
+    if(!('mediaSession' in navigator)) return;
+    try{
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: it.title, artist: it.sub || '就听到这儿', album: '就听到这儿'
+      });
+    }catch(e){}
+  }
+
+  amb.addEventListener('error', function(){
+    if(useCDN && ambId){
+      useCDN = false;
+      var a = byId(ambId);
+      if(a){ amb.src = a.src; amb.play().catch(function(){}); }
+    }
+  });
+
+  audio.addEventListener('error', function(){
+    if(useCDN && cur && curSrc.indexOf(CDNBASE) === 0){
+      useCDN = false;
+      var at = audio.currentTime || 0;
+      curSrc = '';
+      begin(cur, at, true);
+    }
+  });
+
+  audio.addEventListener('timeupdate', function(){
+    if(!cur || !audio.duration || cur.loop) return;
+    bar.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    // 私密的：听到 95% 就当听完了，从列表里撤掉
+    if(cur.kind === 'mine' && audio.currentTime / audio.duration > 0.95){
+      if(!mineDoneSet()[cur.id.replace('mine-', '')]){
+        markMineDone(cur.id.replace('mine-', ''));
+        renderMine();
+      }
+    }
+    // 每 5 秒记一次位置；关页面、刷新、关机都不会丢
+    if(Math.floor(audio.currentTime) % 5 === 0){
+      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now()};
+      save();
+    }
+  });
+
+  window.addEventListener('pagehide', function(){
+    if(cur && audio.currentTime > 15 && !cur.loop){
+      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now()};
+      save();
+    }
+  });
+
+  function stillOn(){ return !!(sleepAt && !fadeStart); }   // 定时还没到（或 90 分保险还在）
+
+  audio.addEventListener('ended', function(){
+    if(!cur || cur.loop) return;
+    store.last = {id:cur.id, t:0, done:true, at:Date.now()};
+    save();
+    if(cur.then){ var nx = byId(cur.then); if(nx) return begin(nx, 0, true); }
+    if(cur.kind === 'book') return begin(nextBook(), 0, true);
+    if(cur.kind === 'mine'){
+      markMineDone(cur.id.replace('mine-', ''));
+      renderMine();
+      var m = nextMine();
+      if(m) return playMine(m);
+      // 都听完了，但定时还没到：把刚这条再来一遍，别让它没到点就静悄悄停掉
+      var self = MINE.items.filter(function(x){ return 'mine-' + x.id === cur.id; })[0];
+      if(self && stillOn()) return playMine(self);
+      return;
+    }
+    // 引导 / 其它没有下一段的：只要定时还在，就自己从头再放一遍
+    if(stillOn()) begin(cur, 0, true);
+  });
+
+  /* ---------- 睡眠倒计时：到点前 30 秒慢慢收到 0，然后停 ---------- */
+  var FADE_MS = 30000;
+  var SAFETY_MIN = 90;     // 忘了设计时也不会响一整夜：最多 90 分钟自己停
+  var STEPS = [0, 30, 45, 60, 90];
+  var sleepAt = 0, sleepMin = 0, fadeStart = 0, tickId = null, safety = false;
+
+  /* 开始响就先把"保险"上好；用户自己设了定时就不覆盖 */
+  function armSafety(){
+    if(sleepAt || fadeStart) return;
+    safety = true;
+    sleepAt = Date.now() + SAFETY_MIN * 60000;
+    ensureTick();
+    updateHudNote();
+  }
+
+  function updateHudNote(stopped){
+    var parts = [];
+    if(ambId){ var a = byId(ambId); if(a) parts.push(a.title + ' 垫底'); }
+    if(fadeStart) parts.push('正在淡出');
+    else if(sleepAt){
+      var left = Math.round((sleepAt - Date.now()) / 60000);
+      parts.push((safety ? '最多 ' : '') + (left > 0 ? left + ' 分后停' : '马上就停'));
+    }
+    if(!parts.length && stopped) parts.push('停了，睡吧');
+    $('hud-note').textContent = parts.join(' · ');
+  }
+
+  function ensureTick(){
+    if(tickId) return;
+    tickId = setInterval(tick, 1000);
+  }
+
+  function setSleep(min){
+    sleepMin = min;
+    sleepAt = min ? Date.now() + min * 60000 : 0;
+    fadeStart = 0;
+    safety = false;
+    audio.volume = 1;
+    if(ambId) amb.volume = AMBV;
+    $('btn-timer').textContent = min ? min + ' 分' : '计时';
+    updateHudNote();
+    if(min) ensureTick();
+    else if(cur || ambId) armSafety();   // 关掉定时也别让它响一整夜
+  }
+
+  function tick(){
+    if(fadeStart){
+      var p = (Date.now() - fadeStart) / FADE_MS;
+      if(p >= 1){ finishFade(); return; }
+      var f = 1 - p;
+      audio.volume = f;
+      if(ambId) amb.volume = AMBV * f;
+      return;
+    }
+    if(!sleepAt){ clearInterval(tickId); tickId = null; return; }
+    var left = sleepAt - Date.now();
+    if(left <= FADE_MS){ fadeStart = Date.now(); }
+    updateHudNote();
+  }
+
+  function finishFade(){
+    audio.pause();
+    audio.volume = 1;
+    if(ambId){ amb.pause(); amb.volume = AMBV; ambId = ''; }
+    clearInterval(tickId); tickId = null;
+    fadeStart = 0; sleepAt = 0; safety = false;
+    $('btn-timer').textContent = '计时';
+    $('btn-pause').textContent = '继续';
+    render();
+    updateHudNote(true);
+  }
+
+  $('btn-timer').onclick = function(){
+    var i = STEPS.indexOf(sleepMin);
+    setSleep(STEPS[(i + 1) % STEPS.length]);
+  };
+
+  /* 从暂停里接着放，也要重新上保险 */
+  audio.addEventListener('play', armSafety);
+  amb.addEventListener('play', armSafety);
+
+  /* ---------- 播放层交互 ---------- */
+  play.addEventListener('click', function(e){
+    if(e.target.closest('button')) return;
+    hud.classList.toggle('on');
+    clearTimeout(hudTimer);
+    if(hud.classList.contains('on')){
+      hudTimer = setTimeout(function(){ hud.classList.remove('on'); }, 7000);
+    }
+  });
+
+  $('btn-pause').onclick = function(){
+    if(!cur && ambId){                       // 只放了背景音
+      if(amb.paused){ amb.play().catch(function(){}); this.textContent = '暂停'; }
+      else { amb.pause(); this.textContent = '继续'; }
+      return;
+    }
+    if(audio.paused){ audio.play().catch(function(){}); this.textContent = '暂停'; }
+    else { audio.pause(); this.textContent = '继续'; }
+  };
+  $('btn-next').onclick = function(){
+    if(!cur && ambId){
+      var ns = LIB.filter(function(x){ return x.kind === 'noise'; });
+      var k = 0;
+      ns.forEach(function(x, j){ if(x.id === ambId) k = j; });
+      var nb = ns[(k + 1) % ns.length];
+      ambId = '';
+      toggleAmb(nb);
+      return;
+    }
+    if(cur && cur.kind === 'mine' && window.nextMine){
+      var m = nextMine(); if(m) return playMine(m);
+    }
+    var i = LIB.indexOf(cur);
+    begin(LIB[(i + 1) % LIB.length], 0, true);
+  };
+  $('btn-out').onclick = function(){
+    if(cur && audio.currentTime > 15 && !cur.loop){
+      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now()};
+      save();
+    }
+    audio.pause(); audio.loop = false;
+    amb.pause(); ambId = '';
+    audio.volume = 1; amb.volume = AMBV;
+    play.classList.remove('on');
+    veil.classList.remove('settle');
+    hud.classList.remove('on');
+    $('btn-pause').textContent = '暂停';
+    render();
+  };
+
+  /* ---------- 看视频 ---------- */
+  var OTHER = [
+    ['xiaohongshu.com','小红书'],['xhslink.com','小红书'],
+    ['douyin.com','抖音'],['iesdouyin.com','抖音'],
+    ['v.qq.com','腾讯视频'],['iqiyi.com','爱奇艺'],
+    ['youku.com','优酷'],['mgtv.com','芒果'],
+    ['weibo.com','微博'],['b23.tv','B站短链'],['bili2233.cn','B站短链']
+  ];
+
+  /* iOS/iPadOS 的 Safari 会拦掉 iframe 里 B站的第三方 Cookie（登录态），外链播放器容易加载不出来或黑屏。
+     所以每个 B站视频下面都挂一个「在 B 站里打开」；iOS 上额外写一行提示，点了会直接进 B站 App 或手机浏览器播。 */
+  function isIOS(){
+    var ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function openVideo(href, hint, openHref){
+    var box = $('vid-box');
+    box.className = 'vid';
+    box.innerHTML = '<iframe src="' + href + '" allow="autoplay; fullscreen"'
+      + ' allowfullscreen scrolling="no" frameborder="0"></iframe>';
+    var o = $('vid-open');
+    if(openHref){
+      o.href = openHref;
+      o.hidden = false;
+      o.textContent = '在 B 站里打开 ›';
+    } else {
+      o.hidden = true;
+      o.removeAttribute('href');
+    }
+    $('vid-hint').textContent = hint;
+    $('vw').classList.add('on');
+  }
+
+  function openLink(href, hint, label){
+    var box = $('vid-box');
+    box.className = 'vid vid-flat';
+    box.innerHTML = '<a href="' + href + '" target="_blank" rel="noopener noreferrer">'
+      + label + ' ›</a>';
+    $('vid-open').hidden = true;
+    $('vid-hint').textContent = hint;
+    $('vw').classList.add('on');
+  }
+
+  $('btn-watch').onclick = function(){ $('watchbox').hidden = !$('watchbox').hidden; };
+
+  /* ---------- 永久固定（不跟随机片单走、看了也不会消失，除非用户明确说换新的冥想视频，别删） ---------- */
+  var PINS = [
+    {cat:'助眠冥想', bv:'BV1CrEm6sEEA', t:'北欧夜空疗愈 · 20 分钟'},
+    {cat:'助眠冥想', bv:'BV1764y1h723', t:'睡前放空，5 分钟就睡'},
+    {cat:'剧',       bv:'BV1txNB6qE6P', t:'平民的六个老朋友 S01EP01'},
+    {cat:'解说',     bv:'BV1VU4y1u7Cc', t:'神探狄仁杰1 · 剧情解说',
+     note:'合集在页面里只放这一条，选集面板出不来。'}
+  ];
+
+  /* 格子里的灰字默认值：不填直接回车就走它 */
+  var DEFAULT = {bv:'BV1CrEm6sEEA', t:'【助眠冥想】20分钟 · 北欧夜空疗愈'};
+
+  var vTimer = null, vOpenedAt = 0;
+
+  function playBv(bv, page, note){
+    vOpenedAt = Date.now();
+    var ios = isIOS();
+    var hint = bv + '　' + (note || '看完这一点，就收起来。');
+    if(ios) hint = '黑屏或一直转圈，就点下面「在 B 站里打开」 · ' + bv;
+    openVideo('https://player.bilibili.com/player.html?bvid=' + bv
+      + '&page=' + (page || 1) + '&autoplay=1&danmaku=0&high_quality=1',
+      hint, 'https://m.bilibili.com/video/' + bv);
+    curV = null;
+    for(var i=0;i<POOL.length;i++){ if(POOL[i].bv === bv){ curV = POOL[i]; break; } }
+    // 不点按钮也行：开够 20 分钟就当看过了
+    clearTimeout(vTimer);
+    if(curV){
+      vTimer = setTimeout(function(){
+        if(curV && curV.bv === bv) markSeen(bv);
+      }, 20 * 60 * 1000);
+    }
+  }
+
+  (function setDefault(){
+    if(!DEFAULT || !DEFAULT.bv) return;
+    $('in-url').placeholder = DEFAULT.bv;
+    $('def-hint').textContent = '不填就按灰字走：' + DEFAULT.t;
+  })();
+
+  /* ---------- 随机片单：看过的自动换掉 ---------- */
+  var DYN = [], POOL = [], SHOWN = 4, seen = {}, curV = null, ALLP = PINS;
+
+  try { seen = JSON.parse(localStorage.getItem('jtdz.seen') || '{}') || {}; } catch(e){ seen = {}; }
+
+  function markSeen(bv){
+    if(!bv) return;
+    seen[bv] = 1;
+    try { localStorage.setItem('jtdz.seen', JSON.stringify(seen)); } catch(e){}
+    buildPick();
+  }
+
+  function freshPool(){
+    var out = [];
+    for(var i=0;i<POOL.length && out.length<SHOWN;i++){
+      if(!seen[POOL[i].bv]) out.push(POOL[i]);
+    }
+    return out;
+  }
+
+  function buildPick(){
+    DYN = freshPool();
+    var empty = (DYN.length === 0 && POOL.length > 0);
+    if(empty){
+      DYN = POOL.slice(0, SHOWN).map(function(p){
+        return {cat:'现在这几个', bv:p.bv, t:p.t + '（看过）'};
+      });
+    }
+
+    ALLP = DYN.concat(PINS);
+    var cats = [];
+    ALLP.forEach(function(p){ if(cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+    // 「助眠冥想」永远排在最下面
+    var MIND = '助眠冥想';
+    cats = cats.filter(function(c){ return c !== MIND; }).concat(cats.indexOf(MIND) < 0 ? [] : [MIND]);
+
+    var html = '';
+    cats.forEach(function(c){
+      html += '<p class="sheet-g">' + c + '</p>';
+      ALLP.filter(function(p){ return p.cat === c; }).forEach(function(p){
+        html += '<button class="sheet-i" data-bv="' + p.bv + '">' + p.t + '</button>';
+      });
+    });
+    $('sheet-list').innerHTML = html;
+
+    if(empty) $('pick').textContent = '都看过了，等你开机补新的';
+    else if(DYN.length) $('pick').textContent = '现在这几个 · 还有 ' + freshPool().length + ' 条新的';
+    else $('pick').textContent = '选一个能反复看的';
+  }
+
+  buildPick();
+
+  $('pick').onclick = function(){ $('sheet').hidden = false; };
+  $('sheet-x').onclick = function(){ $('sheet').hidden = true; };
+  $('sheet').addEventListener('click', function(e){
+    if(e.target === this){ this.hidden = true; return; }
+    var b = e.target.closest('[data-bv]');
+    if(!b) return;
+    var p = ALLP.filter(function(x){ return x.bv === b.dataset.bv; })[0];
+    this.hidden = true;
+    if(p) playBv(p.bv, 1, p.note);
+  });
+
+  /* 主机开着时脚本会补货，没补过就一直用现有的 */
+  fetch('picks.json?_=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d || !d.items || !d.items.length) return;
+      POOL = d.items.map(function(x){
+        return {cat:'现在这几个', bv:x.bv, t:x.show + ' · ' + x.t};
+      });
+      buildPick();
+    })
+    .catch(function(){});
+
+  $('btn-go').onclick = function(){
+    var raw = ($('in-url').value || '').trim();
+    var m = $('msg');
+    m.textContent = '';
+    if(!raw){
+      if(DEFAULT && DEFAULT.bv){ playBv(DEFAULT.bv, 1); return; }
+      m.textContent = '先把链接粘进来';
+      return;
+    }
+    if(!/^https?:\/\//i.test(raw) && raw.indexOf('.') > -1 && raw.indexOf(' ') < 0){
+      raw = 'https://' + raw;
+    }
+
+    var bv = raw.match(/BV[0-9A-Za-z]{10}/);
+    if(bv){
+      var p = raw.match(/[?&]p=(\d+)/);
+      playBv(bv[0], p ? p[1] : 1);
+      return;
+    }
+
+    var hit = null;
+    for(var i=0;i<OTHER.length;i++){
+      if(raw.indexOf(OTHER[i][0]) > -1){ hit = OTHER[i]; break; }
+    }
+    if(hit && hit[1] === 'B站短链'){
+      m.innerHTML = '这种链接里没有视频号。<br>'
+        + '点下面打开，跳过去以后看地址栏：<b>/video/</b> 后面那 11 位（BV 开头）就是，'
+        + '整段复制回来贴上。<br>'
+        + '<a href="' + raw + '" target="_blank" rel="noopener noreferrer">打开跳转页 ›</a>'
+        + '　不想复制就发给我，我转好放进下面的「已存」。';
+      return;
+    }
+    if(hit){
+      openLink(raw, hit[1] + '不在页面里播，只跳去原网页。', '打开' + hit[1]);
+      return;
+    }
+    m.textContent = '没认出这是什么平台的链接。B站的话，直接把 BV 号贴进来也行。';
+  };
+
+  $('in-url').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); $('btn-go').click(); }
+  });
+
+  $('btn-stop2').onclick = function(){
+    if(curV) markSeen(curV.bv);
+    $('vid-box').innerHTML = '';
+    $('vw').classList.remove('on');
+    begin(nextBook(), 0, false);
+  };
+  $('btn-stay').onclick = function(){ $('vid-hint').textContent = '那就再看一会儿，不着急。'; };
+  $('btn-close').onclick = function(){
+    // 看了超过 8 分钟也算看过，只是没按「就听到这儿」
+    if(curV && vOpenedAt && Date.now() - vOpenedAt > 8 * 60 * 1000) markSeen(curV.bv);
+    $('vid-box').innerHTML = '';
+    $('vw').classList.remove('on');
+    curV = null;
+  };
+
+  /* ===================== 我的（加了口令） ===================== */
+  /* 只在完整版出这一栏：/ting-a7k3m9/f/ 或者 ?full=1
+     阉割版（给别人看的那个链接）里没有任何入口，也不会去读 mine.json */
+  var FULL = /[?&]full=1/.test(location.search) || /\/f(\/|$)/.test(location.pathname);
+  var MKEY = 'jtdz.k';
+  var MINE = {items: [], salt: null, iter: 200000, chk: '', chkiv: '', key: null, cache: {}};
+  var mineFold = false;
+
+  function b64u(s){
+    var raw = atob(s), u = new Uint8Array(raw.length);
+    for(var i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i);
+    return u;
+  }
+
+  function deriveKey(pass){
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey'])
+      .then(function(b){
+        return crypto.subtle.deriveKey(
+          {name: 'PBKDF2', salt: MINE.salt, iterations: MINE.iter, hash: 'SHA-256'},
+          b, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+      });
+  }
+
+  function openIt(key, ivB64, buf){
+    return crypto.subtle.decrypt({name: 'AES-GCM', iv: b64u(ivB64)}, key, buf);
+  }
+
+  /* 标题也是加密的：清单公开，别让人从文件名看出你在听什么 */
+  function decryptTitles(){
+    var jobs = MINE.items.map(function(it){
+      if(it.name || it.title){ it.name = it.name || it.title; return Promise.resolve(1); }
+      if(!it.t){ it.name = '（旧条目）'; return Promise.resolve(1); }
+      return openIt(MINE.key, it.tiv, b64u(it.t)).then(function(b){
+        it.name = new TextDecoder('utf-8').decode(b);
+      }).catch(function(){ it.name = '（没解开）'; });
+    });
+    return Promise.all(jobs);
+  }
+
+  /* 听完就记一笔，这条从列表里消失 */
+  function mineDoneSet(){
+    try{ return JSON.parse(localStorage.getItem('jtdz.mdone') || '{}') || {}; }catch(e){ return {}; }
+  }
+  /* 跨设备：这台（iPad/手机/电脑）听完的，顺手喊给主机听（ntfy 公共频道，不存隐私）；
+     主机开机时收到就删文件。做法很土：每次打开页面把「已听清单」重发一遍，防止主机当时没开机。 */
+  var DONE_URL = 'https://ntfy.sh/jtdz-done-a7k3m9xq8v2';
+  var donePosted = '';
+  function postDone(){
+    try{
+      var ids = Object.keys(mineDoneSet()).sort();
+      if(!ids.length) return;
+      var key = ids.join(',');
+      if(key === donePosted) return;
+      donePosted = key;
+      fetch(DONE_URL, {method:'POST', mode:'no-cors', body: 'jtdz ' + key}).catch(function(){});
+    }catch(e){}
+  }
+  function markMineDone(id){
+    try{
+      var d = mineDoneSet();
+      d[id] = Date.now();
+      localStorage.setItem('jtdz.mdone', JSON.stringify(d));
+    }catch(e){}
+    postDone();
+  }
+
+  function renderMine(){
+    var box = $('mine-box');
+    if(!MINE.items.length){ $('mine').hidden = true; return; }
+    $('mine').hidden = false;
+
+    if(!MINE.key){
+      box.innerHTML = '<p class="wl">这里是你自己的东西，加了口令。<br>'
+        + '输一次，这台设备就记住，以后不用再输。</p>'
+        + '<div class="link"><input id="m-pass" type="password" autocomplete="off" placeholder="口令">'
+        + '<button id="m-go">解锁</button></div><p class="msg" id="m-msg"></p>';
+      $('m-go').onclick = unlockMine;
+      $('m-pass').addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); unlockMine(); }
+      });
+      return;
+    }
+
+    var done = mineDoneSet(), h = '', left = MINE.items.filter(function(it){ return !done[it.id]; });
+    var LIM = 3, hit = mineFold ? left : left.slice(0, LIM);
+    hit.forEach(function(it){
+      h += '<button class="item" data-mine="' + it.id + '"><b>' + (it.name || it.title)
+        + '</b><span>' + (it.min || '') + '</span></button>';
+    });
+    if(left.length > LIM){
+      h += '<button class="item more" data-mfold="1"><b>' + (mineFold ? '收起' : '更多')
+        + '</b><span>' + (left.length - LIM) + '</span></button>';
+    }
+    if(!left.length){
+      h = '<p class="wl">都听完了。新的丢进坚果云「待转」就会自己出现。</p>';
+    }
+    box.innerHTML = h;
+    box.onclick = function(e){
+      if(e.target.closest('[data-mfold]')){ mineFold = !mineFold; renderMine(); return; }
+      var b = e.target.closest('[data-mine]');
+      if(!b) return;
+      var it = MINE.items.filter(function(x){ return x.id === b.dataset.mine; })[0];
+      if(it) playMine(it);
+    };
+  }
+
+  function unlockMine(){
+    var pass = ($('m-pass').value || '').trim();
+    var msg = $('m-msg');
+    if(!pass){ if(msg) msg.textContent = '口令还没填'; return; }
+    if(msg) msg.textContent = '解……';
+    deriveKey(pass).then(function(k){
+      return openIt(k, MINE.chkiv, b64u(MINE.chk)).then(function(){
+        MINE.key = k;
+        try{ localStorage.setItem(MKEY, pass); }catch(e){}
+        decryptTitles().then(function(){
+          renderMine();
+          setTimeout(prefetchMine, 1500);
+        });
+      });
+    }).catch(function(){
+      if($('m-msg')) $('m-msg').textContent = '口令不对，再试一次';
+    });
+  }
+
+  function playMine(it){
+    var t = {id: 'mine-' + it.id, kind: 'mine', title: it.name || it.title,
+             sub: it.sub || '', min: it.min || '', src: ''};
+    var cached = MINE.cache[it.id];
+    if(cached){
+      t.src = cached;
+      begin(t, 0, false);
+      return;
+    }
+    var from = resumePoint(t);
+    play.classList.add('on');
+    veil.classList.remove('settle');
+    $('card-t').textContent = '正在解开…';
+    $('card-s').textContent = it.name || it.title;
+    card.classList.add('on');
+    clearTimeout(cardTimer);
+
+    var urls = mUrls(it), k = 0;
+    function tryNext(){
+      if(k >= urls.length) return Promise.reject(new Error('all failed'));
+      var u = urls[k++];
+      return grab(u, 45000, function(got, total){
+        if(!total) return;
+        $('card-s').textContent = (got / 1048576).toFixed(1) + ' / '
+          + (total / 1048576).toFixed(1) + ' MB';
+      }).catch(function(){ return tryNext(); });
+    }
+
+    tryNext()
+      .then(function(buf){ return openIt(MINE.key, it.iv, buf); })
+      .then(function(pt){
+        var url = URL.createObjectURL(new Blob([pt], {type: 'audio/mpeg'}));
+        MINE.cache[it.id] = url;
+        t.src = url;
+        begin(t, from, false);
+      })
+      .catch(function(){
+        card.classList.remove('on');
+        play.classList.remove('on');
+        var box = $('mine-box');
+        if(box && !box.querySelector('.mine-err')) {
+          box.insertAdjacentHTML('afterbegin', '<p class="msg mine-err">这段没拿到。网不好，等一下再点一次就行。</p>');
+        }
+      });
+  }
+
+  /* 取文件：带进度、带超时。
+     GitHub Pages 从这边下只有二十几 KB/s，一集 30 分钟差不多 10MB，要等八分钟；
+     同一个文件走 jsDelivr 快十倍，所以优先走它，不通再退回本站。 */
+  var CDN = 'https://cdn.jsdelivr.net/gh/JiangVeronica/JiangVeronica.github.io@main/ting-a7k3m9/m/';
+
+  function mUrls(it){
+    var tag = MINE.tag || '1';
+    return [CDN + encodeURIComponent(it.file) + '?v=' + tag, 'm/' + it.file];
+  }
+
+  function grab(url, ms, onProg){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var ctl = (window.AbortController) ? new AbortController() : null;
+      var timer = setTimeout(function(){
+        if(done) return;
+        done = true;
+        if(ctl){ try{ ctl.abort(); }catch(e){} }
+        reject(new Error('timeout'));
+      }, ms);
+      var opt = {cache: 'force-cache'};
+      if(ctl) opt.signal = ctl.signal;
+      fetch(url, opt)
+        .then(function(r){
+          if(!r.ok) throw new Error('http ' + r.status);
+          var total = parseInt(r.headers.get('content-length') || '0', 10);
+          if(!r.body || !r.body.getReader) return r.arrayBuffer();
+          var reader = r.body.getReader(), chunks = [], got = 0;
+          function pump(){
+            return reader.read().then(function(res){
+              if(res.done){
+                var out = new Uint8Array(got), off = 0;
+                for(var i = 0; i < chunks.length; i++){ out.set(chunks[i], off); off += chunks[i].length; }
+                return out.buffer;
+              }
+              chunks.push(res.value);
+              got += res.value.length;
+              if(onProg) onProg(got, total);
+              return pump();
+            });
+          }
+          return pump();
+        })
+        .then(function(b){ if(done) return; done = true; clearTimeout(timer); resolve(b); })
+        .catch(function(e){ if(done) return; done = true; clearTimeout(timer); reject(e); });
+    });
+  }
+
+  /* 解锁后先把最新那条悄悄拉下来，点的时候就不用等 */
+  function prefetchMine(){
+    var it = MINE.items[MINE.items.length - 1];
+    if(!it || MINE.cache[it.id] || MINE.busy) return;
+    MINE.busy = it.id;
+    var urls = mUrls(it), k = 0;
+    function tryNext(){
+      if(k >= urls.length) return Promise.reject(new Error('all failed'));
+      return grab(urls[k++], 60000).catch(function(){ return tryNext(); });
+    }
+    tryNext()
+      .then(function(buf){ return openIt(MINE.key, it.iv, buf); })
+      .then(function(pt){
+        if(!MINE.cache[it.id]){
+          MINE.cache[it.id] = URL.createObjectURL(new Blob([pt], {type: 'audio/mpeg'}));
+        }
+      })
+      .catch(function(){})
+      .then(function(){ MINE.busy = null; });
+  }
+
+  function nextMine(){
+    if(!MINE.items.length) return null;
+    var done = mineDoneSet();
+    var left = MINE.items.filter(function(x){ return !done[x.id]; });
+    if(!left.length) return null;
+    var ids = MINE.items.map(function(x){ return 'mine-' + x.id; });
+    var i = ids.indexOf(cur && cur.id);
+    for(var k = 1; k <= MINE.items.length; k++){
+      var it = MINE.items[(i + k) % MINE.items.length];
+      if(!done[it.id]) return it;
+    }
+    return left[0];
+  }
+  window.nextMine = nextMine;
+  window.playMine = playMine;
+
+  (function initMine(){
+    if(!FULL || !window.crypto || !crypto.subtle){ $('mine').hidden = true; return; }
+    fetch('mine.json?_=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(!d || !d.items || !d.items.length) return;
+        MINE.items = d.items;
+        MINE.iter = d.iter || 200000;
+        MINE.salt = b64u(d.salt);
+        MINE.chk = d.chk;
+        MINE.chkiv = d.chkiv;
+        MINE.tag = d.items.length + '-' + String(d.salt || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 6);
+        setTimeout(postDone, 3000);   // 每次打开把「已听」重报一遍，主机开机就能收到
+        var saved = '';
+        try{ saved = localStorage.getItem(MKEY) || ''; }catch(e){}
+        if(!saved) return renderMine();
+        deriveKey(saved).then(function(k){
+          return openIt(k, MINE.chkiv, b64u(MINE.chk)).then(function(){ MINE.key = k; });
+        }).then(function(){ return decryptTitles(); })
+          .then(function(){ renderMine(); setTimeout(prefetchMine, 1500); }).catch(function(){
+          try{ localStorage.removeItem(MKEY); }catch(e){}
+          renderMine();
+        });
+      })
+      .catch(function(){});
+  })();
+
+  /* ---------- 待转：坚果云里丢 txt，主机开机自己转 ---------- */
+  function renderWait(q){
+    var box = $('wait-box');
+    if(!q){ $('wait').hidden = true; return; }
+    $('wait').hidden = false;
+    var pend = q.pending || [];
+    var h = '';
+    if(pend.length){
+      h += '<p class="wl">' + pend.join('、')
+        + '。<br>主机一开机就转，转完这里会变。</p>';
+    } else {
+      h += '<p class="wl">没有在等的。<br>把 txt 放进坚果云：'
+        + '<b style="font-weight:400;color:#9fb0a7">我的坚果云 › 小工具 › 就听到这儿 › 待转</b></p>';
+    }
+    if(q.last && q.last.at){
+      h += '<p class="hint">上一篇转好：' + q.last.at + '</p>';
+    }
+    box.innerHTML = h;
+  }
+
+  (function initWait(){
+    if(!FULL){ $('wait').hidden = true; return; }
+    fetch('queue.json?_=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(renderWait)
+      .catch(function(){});
+  })();
+})();
+</script>
+</body>
+</html>

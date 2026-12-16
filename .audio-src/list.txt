@@ -1,0 +1,5 @@
+# 格式：直链|存进仓库的文件名
+# 改这个文件会自动触发 .github/workflows/fetch-audio.yml 把音频拉进 ting-a7k3m9/audio/
+https://aka.doubaocdn.com/s/4cBG6NTwaH|001-汴河上的夜船-晓晓.mp3
+https://aka.doubaocdn.com/s/6bpx8VjoAq|001-汴河上的夜船-云健.mp3
+https://aka.doubaocdn.com/s/mRO8eU4i7d|002-下西洋-第一回-云健.mp3

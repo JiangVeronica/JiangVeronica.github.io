@@ -1,0 +1,38 @@
+name: fetch-audio
+
+on:
+  push:
+    paths:
+      - '.audio-src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取音频
+        run: |
+          set -euo pipefail
+          mkdir -p ting-a7k3m9/audio
+          while IFS='|' read -r url out; do
+            url="$(echo "$url" | tr -d '\r')"
+            out="$(echo "$out" | tr -d '\r')"
+            [ -z "$url" ] && continue
+            case "$url" in \#*) continue;; esac
+            echo "下载 $out"
+            curl -fsSL "$url" -o "ting-a7k3m9/audio/$out"
+            ls -lh "ting-a7k3m9/audio/$out"
+          done < .audio-src/list.txt
+
+      - name: 提交
+        run: |
+          git config user.name "audio-bot"
+          git config user.email "audio-bot@users.noreply.github.com"
+          git add ting-a7k3m9/audio
+          git commit -m "素材：拉取音频" || echo "没有变化"
+          git push

@@ -1,0 +1,43 @@
+name: upload-files
+
+on:
+  push:
+    paths:
+      - '.upload/queue.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载并写入
+        run: |
+          set -euo pipefail
+          if ! grep -qE '^(https?://)' .upload/queue.txt; then
+            echo "队列为空，什么也不做"
+            exit 0
+          fi
+          while IFS='|' read -r url path; do
+            url="$(echo "$url" | tr -d '\r')"
+            path="$(echo "$path" | tr -d '\r')"
+            [ -z "$url" ] && continue
+            case "$url" in \#*) continue;; esac
+            mkdir -p "$(dirname "$path")"
+            echo "下载 $path"
+            curl -fsSL "$url" -o "$path"
+            ls -lh "$path"
+          done < .upload/queue.txt
+          printf '# 队列已清空，下次只需在这里加新行\n' > .upload/queue.txt
+
+      - name: 提交
+        run: |
+          git config user.name "upload-bot"
+          git config user.email "upload-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "更新文件（自动）" || echo "无变化"
+          git push
