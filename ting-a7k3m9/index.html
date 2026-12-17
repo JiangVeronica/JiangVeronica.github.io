@@ -193,6 +193,10 @@ a{color:#8fa79a}
     </div>
   </div>
   <p class="note" id="note"></p>
+  <div class="group" id="bed" hidden>
+    <p class="gt">这几天最晚设计时的时间</p>
+    <div id="bed-box"></div>
+  </div>
 </div>
 
 <div id="vw">
@@ -614,8 +618,45 @@ a{color:#8fa79a}
     tickId = setInterval(tick, 1000);
   }
 
+  /* ---------- 每天最晚一次设定时的时间（就是大概开始睡的点） ---------- */
+  var BED_KEY = 'jtdz.bed';
+  function bedAll(){ try{ return JSON.parse(localStorage.getItem(BED_KEY) || '{}') || {}; }catch(e){ return {}; } }
+  function p2(n){ return n < 10 ? '0' + n : '' + n; }
+  function markBed(min){
+    var d = new Date();
+    var day = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    var hm = p2(d.getHours()) + ':' + p2(d.getMinutes());
+    var all = bedAll();
+    if(!all[day] || hm >= all[day].hm) all[day] = {hm: hm, min: min};
+    var days = Object.keys(all).sort();
+    while(days.length > 30){ delete all[days.shift()]; }
+    try{ localStorage.setItem(BED_KEY, JSON.stringify(all)); }catch(e){}
+    renderBed();
+  }
+  function renderBed(){
+    var box = $('bed-box');
+    if(!box) return;
+    var all = bedAll();
+    var days = Object.keys(all).sort().slice(-7).reverse();
+    if(!days.length){ $('bed').hidden = true; return; }
+    $('bed').hidden = false;
+    var WK = ['日','一','二','三','四','五','六'];
+    var h = '';
+    days.forEach(function(k){
+      var it = all[k];
+      var dt = new Date(k + 'T00:00:00');
+      var wd = isNaN(dt) ? '' : ' 周' + WK[dt.getDay()];
+      h += '<p class="wl" style="margin:0 0 6px">' + k.slice(5) + wd
+        + '　<b style="color:#cfd6d1;font-weight:400">' + it.hm + '</b>'
+        + '　' + it.min + ' 分</p>';
+    });
+    box.innerHTML = h;
+  }
+  renderBed();
+
   function setSleep(min){
     sleepMin = min;
+    if(min > 0) markBed(min);
     sleepAt = min ? Date.now() + min * 60000 : 0;
     fadeStart = 0;
     safety = false;
