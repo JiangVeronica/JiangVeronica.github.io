@@ -642,5 +642,26 @@ async function loadAll(){
 
 })();
 </script>
-</body>
+<!--owner-gate-->
+<style>
+#owner-gate{position:fixed;inset:0;z-index:2147483647;background:#f5f2ec;display:flex;align-items:center;justify-content:center;font:15px system-ui,-apple-system,"PingFang SC",sans-serif}
+#owner-gate .box{width:min(86vw,320px);background:#fff;border-radius:16px;padding:24px 20px;box-shadow:0 8px 30px rgba(0,0,0,.08);text-align:center}
+#owner-gate h2{margin:0 0 14px;font-size:17px;font-weight:600;color:#333}
+#owner-gate input{width:100%;box-sizing:border-box;padding:10px 12px;font-size:16px;border:1px solid #d9d4ca;border-radius:10px;outline:none}
+#owner-gate input:focus{border-color:#8a7f6d}
+#owner-gate button{margin-top:12px;width:100%;padding:10px;border:0;border-radius:10px;background:#4a4338;color:#fff;font-size:15px}
+#owner-gate .err{min-height:18px;margin-top:8px;font-size:12px;color:#c0392b}
+</style>
+<div id="owner-gate"><div class="box"><h2>请输入口令</h2><input id="owner-gate-input" type="password" autocomplete="off" placeholder="口令"><button id="owner-gate-btn" type="button">进入</button><div class="err" id="owner-gate-err"></div></div></div>
+<script>
+(function(){
+try{if(localStorage.getItem('owner-gate-ok')==='1'){document.getElementById('owner-gate').remove();return;}}catch(e){}
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function ok(){try{localStorage.setItem('owner-gate-ok','1')}catch(e){}var g=document.getElementById('owner-gate');if(g)g.remove();}
+function check(){var v=document.getElementById('owner-gate-input').value;crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(d){if(hex(d)==='31e599c828edebb6a9621ec36ae57680bc5db5933037ce6596d6d7b07bdaf5c3'){ok();}else{document.getElementById('owner-gate-err').textContent='口令不对';}}).catch(function(){document.getElementById('owner-gate-err').textContent='浏览器不支持校验，请用新版浏览器';});}
+document.getElementById('owner-gate-btn').addEventListener('click',check);
+document.getElementById('owner-gate-input').addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+document.getElementById('owner-gate-input').focus();
+})();
+</script></body>
 </html>
