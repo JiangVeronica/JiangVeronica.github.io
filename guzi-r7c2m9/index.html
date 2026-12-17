@@ -81,7 +81,7 @@ body{background:var(--bg);color:var(--tx);font:16px/1.55 -apple-system,BlinkMacS
 <body>
 <div class='hd'>
   <div class='h1'><span class='ttl'>谷子本</span><span class='hp'><button class='tb' id='bTransit'>在途<span id='nTr'></span></button><button class='tb' id='bStat'>统计</button><button class='tb' id='bSet'>数据</button></span></div>
-  <div class='sr'><input id='q' type='search' placeholder='搜品名、IP、系列、分类、位置、备注' autocomplete='off' autocorrect='off'></div>
+  <div class='sr'><input id='q' type='search' placeholder='搜品名、IP、系列、分类、位置、备注（多个词用空格隔开）' autocomplete='off' autocorrect='off'></div>
   <div class='stat' id='stat'>载入中…</div>
 </div>
 <div class='list' id='list'></div>
@@ -161,7 +161,15 @@ var TT=null;
 function toast(m){var e=$('t');e.textContent=m;e.classList.add('on');clearTimeout(TT);TT=setTimeout(function(){e.classList.remove('on')},1800)}
 
 function sortItems(a){return a.slice().sort(function(x,y){var bx=x.buy_date||'',by=y.buy_date||'';if(bx!==by)return bx<by?1:-1;return (y.id||0)-(x.id||0)})}
-function filt(){var q=S.q.trim().toLowerCase();return S.items.filter(function(it){if(!q)return true;var s=[it.ip_name,it.item_name,it.series_name,it.category,it.storage_location,it.buy_channel,it.remark,it.source_type,it.status,it.order_id].join(' ').toLowerCase();return s.indexOf(q)>=0})}
+function filt(){
+  var qs=S.q.trim().toLowerCase().split(/\s+/).filter(function(x){return x});
+  if(!qs.length)return S.items;
+  return S.items.filter(function(it){
+    var s=[it.ip_name,it.item_name,it.series_name,it.category,it.storage_location,it.buy_channel,it.remark,it.source_type,it.status,it.order_id].join(' ').toLowerCase();
+    for(var i=0;i<qs.length;i++){if(s.indexOf(qs[i])<0)return false}
+    return true;
+  });
+}
 
 function ownSum(){var s=0;S.items.forEach(function(it){if((it.source_type||'自购')!=='亲友赠送')s+=(parseFloat(it.price)||0)*(parseInt(it.quantity,10)||0)});return s}
 
