@@ -17,7 +17,10 @@
 body{margin:0;background:#f2f5f1;color:#1f2421;
   font:15px/1.5 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased}
-.wrap{max-width:520px;margin:0 auto;padding:40px 18px 34px}
+.wrap{max-width:520px;margin:0 auto;padding:40px 18px 34px;position:relative}
+.share{position:absolute;top:12px;right:18px;font-size:12px;color:#7b8580;text-decoration:none;
+  background:#fff;border:1px solid #e4e8e3;border-radius:999px;padding:4px 11px;line-height:1.5}
+.share:active{background:#f7f9f5}
 h1{font-size:21px;margin:0 0 7px;letter-spacing:.5px;font-weight:600}
 .sub{margin:0 0 24px;color:#7b8580;font-size:12.5px;line-height:1.75}
 .card{display:flex;align-items:center;gap:14px;padding:14px 15px;margin:0 0 12px;
@@ -41,6 +44,7 @@ footer code{font-family:inherit;color:#6b7671;background:#e9ede7;padding:1px 6px
 </head>
 <body>
 <div class="wrap">
+  <a class="share" href="https://jiangveronica.github.io/share-3c9k7x/">分享 ↗</a>
   <h1>我的小工具</h1>
   <p class="sub">每个页面都把数据存在当前这台设备的浏览器里，不经过服务器；换设备要用各页的「导出」搬过去。</p>
 
@@ -106,10 +110,10 @@ footer code{font-family:inherit;color:#6b7671;background:#e9ede7;padding:1px 6px
 <div id="owner-gate"><div class="box"><h2>请输入口令</h2><input id="owner-gate-input" type="password" autocomplete="off" placeholder="口令"><button id="owner-gate-btn" type="button">进入</button><div class="err" id="owner-gate-err"></div></div></div>
 <script>
 (function(){
-try{if(localStorage.getItem('owner-gate-ok')==='1'){document.getElementById('owner-gate').remove();return;}}catch(e){}
 function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
-function ok(){try{localStorage.setItem('owner-gate-ok','1')}catch(e){}var g=document.getElementById('owner-gate');if(g)g.remove();}
-function check(){var v=document.getElementById('owner-gate-input').value;crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(d){if(hex(d)==='31e599c828edebb6a9621ec36ae57680bc5db5933037ce6596d6d7b07bdaf5c3'){ok();}else{document.getElementById('owner-gate-err').textContent='口令不对';}}).catch(function(){document.getElementById('owner-gate-err').textContent='浏览器不支持校验，请用新版浏览器';});}
+function unlock(pw){try{localStorage.setItem('owner-gate-ok','1');localStorage.setItem('owner-gate-pw',pw)}catch(e){}var g=document.getElementById('owner-gate');if(g)g.remove();try{window.dispatchEvent(new Event('owner-gate-pass'));}catch(e){}}
+try{if(localStorage.getItem('owner-gate-ok')==='1'&&localStorage.getItem('owner-gate-pw')){unlock(localStorage.getItem('owner-gate-pw'));return;}}catch(e){}
+function check(){var v=document.getElementById('owner-gate-input').value;crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(d){if(hex(d)==='31e599c828edebb6a9621ec36ae57680bc5db5933037ce6596d6d7b07bdaf5c3'){unlock(v);}else{document.getElementById('owner-gate-err').textContent='口令不对';}}).catch(function(){document.getElementById('owner-gate-err').textContent='浏览器不支持校验，请用新版浏览器';});}
 document.getElementById('owner-gate-btn').addEventListener('click',check);
 document.getElementById('owner-gate-input').addEventListener('keydown',function(e){if(e.key==='Enter')check();});
 document.getElementById('owner-gate-input').focus();
