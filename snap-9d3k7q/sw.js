@@ -1,17 +1,10 @@
 // 拍照手册离线缓存与更新
-const VERSION = "2026.12.22-f2da96";
+const VERSION = "2026.12.22-dd8b2a";
 const CACHE = "photo-book-" + VERSION;
 const SCOPE = self.registration.scope;
 const SHELL = [
   "./", "./index.html", "./manifest.webmanifest", "./favicon.png",
   "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
-  "./img/card-bigchar.jpg",
-  "./img/card-profile.jpg",
-  "./img/card-rock.jpg",
-  "./img/card-snow.jpg",
-  "./img/card-summit.jpg",
-  "./img/card-temple.jpg",
-  "./img/card-walk.jpg",
   "./img/t-01.jpg",
   "./img/t-02.jpg",
   "./img/t-03.jpg",
@@ -88,7 +81,14 @@ const SHELL = [
   "./img/t-81.jpg",
   "./img/t-82.jpg",
   "./img/t-83.jpg",
-  "./img/t-84.jpg"
+  "./img/t-84.jpg",
+  "./img/t-bigchar.jpg",
+  "./img/t-profile.jpg",
+  "./img/t-rock.jpg",
+  "./img/t-snow.jpg",
+  "./img/t-summit.jpg",
+  "./img/t-temple.jpg",
+  "./img/t-walk.jpg"
 ];
 
 self.addEventListener("install", event => {
