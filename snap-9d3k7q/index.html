@@ -1,1914 +1,316 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f5f1">
-<title>拍照速查</title>
+<title>拍照手册</title>
+<meta name="description" content="手机拍照姿势速查，离线可用">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="theme-color" content="#2f6b4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="拍照手册">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.png" type="image/png">
 <style>
+:root{
+  --bg:#f2f5f1;--card:#fff;--ink:#1f2421;--muted:#718078;--line:#e3e9e4;
+  --green:#2f6b4f;--green2:#7fae7a;--soft:#e8f0ea;--warn:#b54b3a;
+  --shadow:0 4px 18px rgba(31,36,33,.075);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#f2f5f1;color:#1f2421;
-  font:15px/1.55 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;overscroll-behavior-y:contain}
-.wrap{max-width:520px;margin:0 auto;padding:0 0 40px}
-.pad{padding:0 16px}
-.num{font-family:"Century Gothic","PingFang SC",sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.55 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button{font:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 
-/* 顶部 */
-.top{position:sticky;top:0;z-index:20;background:rgba(242,245,241,.94);
-  backdrop-filter:blur(8px);border-bottom:1px solid #e7ebe6;padding:12px 0 0}
-.head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
-h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.4px}
-h1 em{font-style:normal;color:#8b958f;font-size:11.5px;font-weight:400;margin-left:7px;letter-spacing:0}
-.count{font-size:11px;color:#9aa39e}
-.count b{font-family:"Century Gothic",sans-serif;color:#2f6b4f}
+header{position:sticky;top:0;z-index:30;background:rgba(242,245,241,.94);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(226,233,228,.9);padding:10px 16px 0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.titleline{display:flex;align-items:baseline;gap:9px;min-width:0}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:650;letter-spacing:.5px}
+.count{font-size:11px;color:var(--muted);white-space:nowrap}
+.count b{color:var(--green);font-family:"Century Gothic",system-ui,sans-serif}
+.seg{display:flex;background:#e6ece7;border-radius:999px;padding:3px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;color:#5f6d65;font-size:12px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--green);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px;margin:0 -16px;padding-left:16px;padding-right:16px}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;font:inherit;font-size:12.5px;color:#5d6763;background:#fff;
-  border:1px solid #e4e8e3;border-radius:999px;padding:5px 12px;cursor:pointer;transition:.16s}
-.tabs button.on{background:#2f6b4f;border-color:#2f6b4f;color:#fff}
+.tabs button{flex:none;font-size:12.5px;color:#5f6d65;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:5px 13px;cursor:pointer;transition:.15s}
+.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
 
-/* 画册 */
-.stage{padding-top:12px}
-.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth}
-.deck::-webkit-scrollbar{display:none}
-.page{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 12px}
-.page[hidden]{display:none}
-
-.book{display:flex;flex-direction:column;background:#fff;border:1px solid #e4e8e3;
-  border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(31,36,33,.07)}
-.frame{position:relative;flex:none;aspect-ratio:4/5;overflow:hidden;background:#eef2ee}
-.pic{position:absolute;inset:0;z-index:2;line-height:0}
-.pic img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block}
-.pic .gl{position:absolute;background:rgba(255,255,255,.34);pointer-events:none}
-.pic .gl.v{top:0;bottom:0;width:1px}
-.pic .gl.h{left:0;right:0;height:1px}
-
-.cap{padding:11px 14px 13px;border-top:1px solid #f0f3ef;background:#fff;flex:none}
-.cap .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.cap b{font-size:14.5px;font-weight:600;letter-spacing:.2px}
-.cap .idx{font-family:"Century Gothic",sans-serif;font-size:10px;color:#b9c4bd;letter-spacing:1px}
-.steps3{margin:8px 0 9px;display:grid;gap:3px}
-.steps3 span{font-size:11.5px;line-height:1.5;color:#5f6b65;padding-left:15px;position:relative}
-.steps3 span:before{content:attr(data-n);position:absolute;left:0;top:0;color:#8aa898;
-  font-family:"Century Gothic",sans-serif;font-size:10.5px}
+main{flex:1;padding:10px 12px 14px}
+#bookView{display:flex;flex-direction:column;align-items:center}
+.book{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);
+  border-radius:20px;overflow:hidden;box-shadow:var(--shadow);touch-action:pan-y;user-select:none}
+.frame{position:relative;width:100%;aspect-ratio:4/5;background:#e9eee9;overflow:hidden;cursor:pointer}
+.frame img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block}
+.gridlines{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(to right,transparent 33.2%,rgba(255,255,255,.3) 33.2%,rgba(255,255,255,.3) 33.45%,transparent 33.45%,transparent 66.5%,rgba(255,255,255,.3) 66.5%,rgba(255,255,255,.3) 66.75%,transparent 66.75%),
+  linear-gradient(to bottom,transparent 33.2%,rgba(255,255,255,.3) 33.2%,rgba(255,255,255,.3) 33.45%,transparent 33.45%,transparent 66.5%,rgba(255,255,255,.3) 66.5%,rgba(255,255,255,.3) 66.75%,transparent 66.75%)}
+.cat{position:absolute;left:11px;top:11px;background:rgba(24,42,32,.58);color:#fff;
+  font-size:11px;line-height:1;padding:6px 9px;border-radius:999px;backdrop-filter:blur(4px)}
+.cap{padding:12px 15px 14px;border-top:1px solid #f0f3ef}
+.cap .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cap b{font-size:16px;font-weight:650;letter-spacing:.2px}
+.cap .idx{font-family:"Century Gothic",system-ui,sans-serif;font-size:10.5px;color:#a8b5ad;white-space:nowrap}
+.steps{margin:9px 0 10px;display:grid;gap:4px}
+.steps span{font-size:12.5px;line-height:1.52;color:#4f5c55;padding-left:17px;position:relative}
+.steps i{position:absolute;left:0;top:0;font-style:normal;color:var(--green2);font-family:"Century Gothic",system-ui,sans-serif;font-size:10.5px;font-weight:700}
 .spec{margin:0;display:grid;grid-template-columns:30px 1fr;row-gap:2px;column-gap:8px;
-  font-size:12px;line-height:1.45;border-top:1px dashed #eef2ee;padding-top:8px}
-.spec dt{color:#9aa39e;font-size:10px;letter-spacing:.5px;padding-top:1px}
-.spec dd{margin:0;color:#2c322e}
+  font-size:12px;line-height:1.45;border-top:1px dashed #e8eee9;padding-top:8px}
+.spec dt{color:#98a59e;font-size:10.5px;letter-spacing:.4px;padding-top:1px}
+.spec dd{margin:0;color:#2f3833}
 
-.pager{display:flex;align-items:center;justify-content:center;gap:7px;
-  font-size:10.5px;color:#9aa39e;padding:9px 16px 2px}
-.pager b{font-family:"Century Gothic",sans-serif;color:#2f6b4f;font-size:11.5px}
-.hint{text-align:center;color:#b3bcb6;font-size:10px;padding:2px 16px 0}
+.controls{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 0 2px;width:100%;max-width:400px}
+.controls button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  color:var(--green);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.04)}
+.controls button:active{transform:scale(.96)}
+.pager{font-size:11px;color:var(--muted);min-width:62px;text-align:center;font-family:"Century Gothic",system-ui,sans-serif}
+.pager b{color:var(--green);font-size:13px}
+.hint{font-size:10.5px;color:#a2aea7;margin-top:5px;text-align:center}
 
-/* 分组小标题 */
-h2.sect{font-size:13.5px;font-weight:600;margin:22px 16px 9px;color:#2c322e;
-  display:flex;align-items:center;gap:8px}
-h2.sect em{font-style:normal;font-weight:400;font-size:10.5px;color:#a3ada7}
-h2.sect:after{content:"";flex:1;height:1px;background:#e7ebe6}
+#gridView[hidden],#bookView[hidden]{display:none}
+.group{margin:4px 0 20px}
+.group h2{font-size:13.5px;font-weight:650;margin:0 4px 9px;color:#2c352f;display:flex;align-items:center;gap:8px}
+.group h2 em{font-style:normal;font-weight:400;font-size:10.5px;color:#9eaaa3}
+.group h2:after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.item{border:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  text-align:left;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.03);display:flex;flex-direction:column}
+.item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#e8eee9}
+.item span{display:block;font-size:11.5px;line-height:1.35;color:#37423c;padding:7px 8px 8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
 
-/* 一层：分类入口 */
-.ov{margin:0 16px;display:grid;gap:8px}
-.ov button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;cursor:pointer;
-  background:#fff;border:1px solid #e4e8e3;border-radius:13px;font:inherit;text-align:left;
-  transition:.16s}
-.ov button:active{background:#f7faf6}
-.ov .thumbs{display:flex;gap:3px;flex:none}
-.ov .thumbs img{width:34px;aspect-ratio:1/1;object-fit:cover;border-radius:6px;display:block;background:#eef2ee}
-.ov .meta{flex:1;min-width:0}
-.ov .meta b{display:block;font-size:13.5px;font-weight:600}
-.ov .meta span{font-size:10.5px;color:#9aa39e}
-.ov .meta i{font-style:normal;font-family:"Century Gothic",sans-serif}
-.ov .go{color:#b3bcb6;font-size:15px;padding-right:2px}
-
-/* 二层：该分类目录 */
-.back{display:inline-flex;align-items:center;gap:4px;margin:2px 16px 0;padding:3px 0;border:0;
-  background:none;color:#7d8883;font:inherit;font-size:11.5px;cursor:pointer}
-.back:hover{color:#2f6b4f}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 16px}
-.grid button{padding:0;border:0;border-radius:9px;overflow:hidden;background:#eef2ee;
-  cursor:pointer;line-height:0;position:relative}
-.grid button.on{outline:2px solid #2f6b4f;outline-offset:-2px}
-.grid img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
-.grid span{position:absolute;left:0;right:0;bottom:0;font-size:8.5px;color:#fff;
-  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62));padding:9px 4px 3px;
-  line-height:1.25;text-align:left;font-family:inherit}
-.grp{counter-reset:t}
-.grp .cnt{font-size:10.5px;color:#a3ada7;margin:-3px 16px 8px}
-
-/* 文字卡 */
-.card{background:#fff;border:1px solid #e4e8e3;border-radius:13px;padding:13px 14px 11px;
-  margin:0 16px 10px;box-shadow:0 1px 2px rgba(31,36,33,.04)}
-ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
-ol.steps li{position:relative;padding:0 0 0 24px;margin:0 0 9px;font-size:13px;line-height:1.5}
-ol.steps li:last-child{margin-bottom:2px}
-ol.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;
-  width:17px;height:17px;border-radius:5px;background:#eef4ee;color:#3e7a5c;font-size:10px;
-  line-height:17px;text-align:center;font-family:"Century Gothic",sans-serif}
-ol.steps li i{font-style:normal;display:block;color:#8a948f;font-size:11px;margin-top:2px}
-ul.plain{margin:0;padding:0;list-style:none}
-ul.plain li{font-size:12.5px;line-height:1.55;padding:0 0 0 12px;position:relative;margin-bottom:5px}
-ul.plain li:last-child{margin-bottom:0}
-ul.plain li:before{content:"";position:absolute;left:2px;top:7px;width:3px;height:3px;
-  border-radius:50%;background:#b9c7bf}
-footer{margin:18px 16px 0;color:#a8b1ab;font-size:10px;line-height:1.8;text-align:center}
+.foot{text-align:center;color:#a7b3ac;font-size:10px;padding:2px 0 12px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:rgba(31,42,35,.92);color:#fff;font-size:12.5px;padding:8px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:99;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:360px){.cap b{font-size:15px}.steps span{font-size:12px}.grid{gap:6px}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
+  <header>
+    <div class="head">
+      <div class="titleline"><h1>拍照手册</h1><span class="count"><b>84</b> 个姿势</span></div>
+      <div class="seg" role="tablist">
+        <button id="tabBook" class="on" type="button">画册</button>
+        <button id="tabGrid" type="button">目录</button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </header>
 
-  <div class="top">
-    <div class="pad head">
-      <div><h1>拍照速查<em>照着摆就行</em></h1></div>
-      <span class="count"><b id="nCat">75</b> 张</span>
-    </div>
-    <div class="tabs" id="tabs"><button data-cat="全部" class="on">全部</button><button data-cat="海边">海边</button><button data-cat="合照">合照</button><button data-cat="近景">近景</button><button data-cat="街拍">街拍</button><button data-cat="咖啡店">咖啡店</button><button data-cat="草地">草地</button><button data-cat="场景">场景</button><button data-cat="坐姿">坐姿</button></div>
-  </div>
-
-  <div class="stage">
-    <div class="deck" id="deck">
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-01.jpg" alt="双手托脸笑" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 双手托脸笑</b><span class="idx">01</span></div>
-          <div class="steps3">
-            <span data-n="1">站到离手机 2 米，正对海</span><span data-n="2">手机举到眼睛高度，竖握</span><span data-n="3">双手贴脸颊，笑开的那一下连按 3 张</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点脸锁曝光</dd>
-            <dt>构图</dt><dd>人占中间三格，海平线压肩线</dd>
-            <dt>距离</dt><dd>约 2 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-02.jpg" alt="双手举高仰头" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 双手举高仰头</b><span class="idx">02</span></div>
-          <div class="steps3">
-            <span data-n="1">先站直，脚与肩同宽</span><span data-n="2">手机降到腰高，镜头往上仰一点</span><span data-n="3">两只手伸直举过头，脸朝天，连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，举手那一下按</dd>
-            <dt>构图</dt><dd>人居中，头顶留一格</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰微仰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-03.jpg" alt="蹲着挥手" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 蹲着挥手</b><span class="idx">03</span></div>
-          <div class="steps3">
-            <span data-n="1">蹲下来，膝盖并拢朝侧 45 度</span><span data-n="2">手机退到胸口高度，略往下压</span><span data-n="3">一只手往镜头挥，等浪退再按</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，人像模式</dd>
-            <dt>构图</dt><dd>人占右侧三格，左侧留海</dd>
-            <dt>距离</dt><dd>约 2.5 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-04.jpg" alt="单手举高回头" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 单手举高回头</b><span class="idx">04</span></div>
-          <div class="steps3">
-            <span data-n="1">背对海站，身体侧 30 度</span><span data-n="2">手机齐腰，竖拍</span><span data-n="3">一只手举高，脸转回镜头，风吹时连按</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，吹风时连按</dd>
-            <dt>构图</dt><dd>人占中间，手别出框</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-05.jpg" alt="侧坐举手" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 侧坐举手</b><span class="idx">05</span></div>
-          <div class="steps3">
-            <span data-n="1">坐在沙滩上，一条腿伸直</span><span data-n="2">手机齐胸，略往下俯拍</span><span data-n="3">一只手撑地，另一只手举高，看海别看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点浪花测光</dd>
-            <dt>构图</dt><dd>人占左下，右上留海面</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐胸略俯</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-06.jpg" alt="单脚翘起张臂" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 单脚翘起张臂</b><span class="idx">06</span></div>
-          <div class="steps3">
-            <span data-n="1">侧对海站，重心放一只脚</span><span data-n="2">手机齐腰，退到能装下整条腿</span><span data-n="3">一条腿往后翘，双手张开，连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，翘腿那一下按</dd>
-            <dt>构图</dt><dd>人居中，脚踩画面下沿</dd>
-            <dt>距离</dt><dd>约 3.5 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="合照">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-07.jpg" alt="牵手抬腿走" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>合照 · 牵手抬腿走</b><span class="idx">07</span></div>
-          <div class="steps3">
-            <span data-n="1">两人一前一后，靠内侧的手牵着</span><span data-n="2">手机退到 3.5 米，齐腰高</span><span data-n="3">一起往前走，外侧那条腿抬起来，连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，走三步按一次</dd>
-            <dt>构图</dt><dd>两人占中间六格，脚踩下沿</dd>
-            <dt>距离</dt><dd>约 3.5 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="合照">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-08.jpg" alt="一起举手招呼" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>合照 · 一起举手招呼</b><span class="idx">08</span></div>
-          <div class="steps3">
-            <span data-n="1">两人并肩站，中间留一条缝</span><span data-n="2">手机齐腰，别用广角贴近</span><span data-n="3">同时举手，一个人举高一个人举低</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，举手时按</dd>
-            <dt>构图</dt><dd>两人并列居中，头顶留一格</dd>
-            <dt>距离</dt><dd>约 3.5 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="合照">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-09.jpg" alt="搂着抬手" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>合照 · 搂着抬手</b><span class="idx">09</span></div>
-          <div class="steps3">
-            <span data-n="1">一人站里侧，一人贴外侧</span><span data-n="2">手机齐胸，注意别把人拍歪</span><span data-n="3">里侧的人搂肩，外侧的人抬手</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x</dd>
-            <dt>构图</dt><dd>两人占中间六格，天占上三分之一</dd>
-            <dt>距离</dt><dd>约 3.5 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="合照">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-10.jpg" alt="背影举手" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>合照 · 背影举手</b><span class="idx">10</span></div>
-          <div class="steps3">
-            <span data-n="1">两人背对镜头，间隔半步</span><span data-n="2">手机齐腰，退远一点</span><span data-n="3">两只手都举起来，手指张开</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点天空测光压暗一格</dd>
-            <dt>构图</dt><dd>两人居中偏下，草地留底部</dd>
-            <dt>距离</dt><dd>约 4 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="合照">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-11.jpg" alt="叉腰弯腰比耶" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>合照 · 叉腰弯腰比耶</b><span class="idx">11</span></div>
-          <div class="steps3">
-            <span data-n="1">两人往中间靠，肩膀挨着</span><span data-n="2">手机齐腰，正对</span><span data-n="3">一人叉腰，一人弯腰比耶，同时看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍</dd>
-            <dt>构图</dt><dd>两人占中间六格</dd>
-            <dt>距离</dt><dd>约 3.5 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="近景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-12.jpg" alt="手比框框住脸" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>近景 · 手比框框住脸</b><span class="idx">12</span></div>
-          <div class="steps3">
-            <span data-n="1">站到离手机一步，正对</span><span data-n="2">手机举到眼睛高度，别仰拍</span><span data-n="3">双手拇指食指比成方框，框住眼睛，别眨眼</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点脸锁曝光</dd>
-            <dt>构图</dt><dd>脸占上两格，框在眼睛高度</dd>
-            <dt>距离</dt><dd>约 0.8 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-13.jpg" alt="靠墙单脚站" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 靠墙单脚站</b><span class="idx">13</span></div>
-          <div class="steps3">
-            <span data-n="1">找一面干净的墙，侧身站</span><span data-n="2">手机齐腰，退到 3 米</span><span data-n="3">一只脚踩墙，手插兜，下巴微抬</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，阴天开 HDR</dd>
-            <dt>构图</dt><dd>人放右三分线，墙面占三分之二</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-14.jpg" alt="路口停下回头" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 路口停下回头</b><span class="idx">14</span></div>
-          <div class="steps3">
-            <span data-n="1">走到斑马线中间站定</span><span data-n="2">手机齐胸，退到 4 米</span><span data-n="3">背对镜头，数三下再回头，连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，红灯时按</dd>
-            <dt>构图</dt><dd>人居中，马路往远处收</dd>
-            <dt>距离</dt><dd>约 4 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-15.jpg" alt="蹲下托腮" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 蹲下托腮</b><span class="idx">15</span></div>
-          <div class="steps3">
-            <span data-n="1">找一面涂鸦墙，靠着蹲下</span><span data-n="2">手机齐肩，略往下压</span><span data-n="3">一只手托下巴，另一只垂地，看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点脸测光</dd>
-            <dt>构图</dt><dd>人占左下三分之二，墙当背景</dd>
-            <dt>距离</dt><dd>约 2.5 米，机位齐肩略俯</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-16.jpg" alt="正面走近" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 正面走近</b><span class="idx">16</span></div>
-          <div class="steps3">
-            <span data-n="1">站在 2 米外，正对镜头</span><span data-n="2">手机齐胸，边退边拍</span><span data-n="3">往前走，看镜头，走三步连按</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，边走边按</dd>
-            <dt>构图</dt><dd>半身：头在上三分之一</dd>
-            <dt>距离</dt><dd>约 2 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-17.jpg" alt="吃冰淇淋侧脸" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 吃冰淇淋侧脸</b><span class="idx">17</span></div>
-          <div class="steps3">
-            <span data-n="1">侧身站，脸转 45 度</span><span data-n="2">手机齐眼，稍稍靠近</span><span data-n="3">低头咬一口，别抬眼看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，靠自然光</dd>
-            <dt>构图</dt><dd>人占右三分之二，左边留街景</dd>
-            <dt>距离</dt><dd>约 1.5 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-18.jpg" alt="双手举过头顶" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 双手举过头顶</b><span class="idx">18</span></div>
-          <div class="steps3">
-            <span data-n="1">站在巷子中间，正对镜头</span><span data-n="2">手机齐腰，退到 3 米，带一点街道纵深</span><span data-n="3">两只手举过头顶、掌心相对，身体往一侧歪</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，逆光点脸测光</dd>
-            <dt>构图</dt><dd>人居中，街道往远处收</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-19.jpg" alt="坐台阶低头" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 坐台阶低头</b><span class="idx">19</span></div>
-          <div class="steps3">
-            <span data-n="1">坐在台阶上，一条腿伸直</span><span data-n="2">手机举高，几乎垂直往下俯拍</span><span data-n="3">低头看镜头，手撑在身后</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，俯拍时点脸测光</dd>
-            <dt>构图</dt><dd>人躺成对角线，台阶占左下</dd>
-            <dt>距离</dt><dd>约 1.5 米，机位在头顶上方</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-20.jpg" alt="街头正面站" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 街头正面站</b><span class="idx">20</span></div>
-          <div class="steps3">
-            <span data-n="1">站在店门口，脚分开</span><span data-n="2">手机齐腰，退 2.5 米</span><span data-n="3">双手抓包带，肩膀放松，看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，别用人像模式（背景要清楚）</dd>
-            <dt>构图</dt><dd>人居中，招牌压在头顶上方</dd>
-            <dt>距离</dt><dd>约 2.5 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-21.jpg" alt="红墙前走路" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 红墙前走路</b><span class="idx">21</span></div>
-          <div class="steps3">
-            <span data-n="1">沿着红墙走，侧对镜头</span><span data-n="2">手机齐腰，站到 4 米外</span><span data-n="3">迈开步子的那一下按，别停下来摆</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍</dd>
-            <dt>构图</dt><dd>人靠右三分线，墙面占左侧</dd>
-            <dt>距离</dt><dd>约 4 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-22.jpg" alt="坐台阶抱膝" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 坐台阶抱膝</b><span class="idx">22</span></div>
-          <div class="steps3">
-            <span data-n="1">坐在台阶上，膝盖收起来</span><span data-n="2">手机齐胸，退 2 米</span><span data-n="3">两只手抱膝，脸侧过来靠手臂</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，靠自然光</dd>
-            <dt>构图</dt><dd>人占左下，街景占右上</dd>
-            <dt>距离</dt><dd>约 2 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-23.jpg" alt="人物居中" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 人物居中</b><span class="idx">23</span></div>
-          <div class="steps3">
-            <span data-n="1">坐在靠窗位置，人正对镜头</span><span data-n="2">手机齐眼，退到 1.2 米</span><span data-n="3">杯子放桌上，手扶着，看镜头笑</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，别开闪光，靠窗自然光</dd>
-            <dt>构图</dt><dd>人在中间，桌面占下三分之一</dd>
-            <dt>距离</dt><dd>约 1.2 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-24.jpg" alt="杯口挡脸" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 杯口挡脸</b><span class="idx">24</span></div>
-          <div class="steps3">
-            <span data-n="1">坐直，肩膀放松</span><span data-n="2">手机齐眼，略低一点</span><span data-n="3">杯子举到嘴巴前面，露出眼睛</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点杯子测光</dd>
-            <dt>构图</dt><dd>人物在下两格，上方留墙</dd>
-            <dt>距离</dt><dd>约 1 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-25.jpg" alt="双手捧脸" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 双手捧脸</b><span class="idx">25</span></div>
-          <div class="steps3">
-            <span data-n="1">手肘撑在桌上，身体前倾</span><span data-n="2">手机齐眼，别仰拍</span><span data-n="3">两只手掌贴脸颊，手指并拢</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，人像模式虚化背景</dd>
-            <dt>构图</dt><dd>人物在上两格，桌面压底部</dd>
-            <dt>距离</dt><dd>约 1 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-26.jpg" alt="双手圈眼" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 双手圈眼</b><span class="idx">26</span></div>
-          <div class="steps3">
-            <span data-n="1">正对镜头坐好</span><span data-n="2">手机齐眼，退到 0.8 米</span><span data-n="3">拇指食指围成两个圈放在眼睛上，笑</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点脸锁曝光</dd>
-            <dt>构图</dt><dd>人物靠下两格，头顶留空</dd>
-            <dt>距离</dt><dd>约 0.8 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-27.jpg" alt="眼神靠右" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 眼神靠右</b><span class="idx">27</span></div>
-          <div class="steps3">
-            <span data-n="1">脸正对镜头，身体侧一点</span><span data-n="2">手机齐眼，窗光从侧面来</span><span data-n="3">眼珠往右看，不看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，靠窗光别补光</dd>
-            <dt>构图</dt><dd>人占中间，右侧留出窗光</dd>
-            <dt>距离</dt><dd>约 1 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-28.jpg" alt="托腮看镜头" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 托腮看镜头</b><span class="idx">28</span></div>
-          <div class="steps3">
-            <span data-n="1">手肘撑桌，身体微微前倾</span><span data-n="2">手机齐眼，退 1.2 米</span><span data-n="3">掌心托住一侧脸，另一只手放桌上</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，别用广角贴近脸</dd>
-            <dt>构图</dt><dd>半身：脸在上三分之一</dd>
-            <dt>距离</dt><dd>约 1.2 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-29.jpg" alt="低头看手机" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 低头看手机</b><span class="idx">29</span></div>
-          <div class="steps3">
-            <span data-n="1">坐直，手机拿在手里</span><span data-n="2">手机齐胸，退 1.5 米</span><span data-n="3">低头看屏幕，抬头前那一下连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，抓抬头前那一下</dd>
-            <dt>构图</dt><dd>人占右三分之二，桌面进画面</dd>
-            <dt>距离</dt><dd>约 1.5 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-30.jpg" alt="吃一口抬眼看" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 吃一口抬眼看</b><span class="idx">30</span></div>
-          <div class="steps3">
-            <span data-n="1">叉子握好，手肘撑桌</span><span data-n="2">手机齐眼，退 1 米</span><span data-n="3">叉子送到嘴边停住，眼睛抬起来</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，逆光点脸测光</dd>
-            <dt>构图</dt><dd>人居中，餐具进画面下部</dd>
-            <dt>距离</dt><dd>约 1 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-31.jpg" alt="双手端盘站姿" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 双手端盘站姿</b><span class="idx">31</span></div>
-          <div class="steps3">
-            <span data-n="1">站在墙灯旁，侧身 30 度</span><span data-n="2">手机齐腰，退 2 米</span><span data-n="3">盘子端到胸口高度，看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，靠墙灯补光</dd>
-            <dt>构图</dt><dd>全身：脚踩画面下沿</dd>
-            <dt>距离</dt><dd>约 2 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-32.jpg" alt="双手交叠撑下巴" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 双手交叠撑下巴</b><span class="idx">32</span></div>
-          <div class="steps3">
-            <span data-n="1">坐在桌前，手肘撑住</span><span data-n="2">手机齐眼，退 1.2 米</span><span data-n="3">两只手叠起来托下巴，笑</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，人像模式</dd>
-            <dt>构图</dt><dd>半身：眼睛在上三分之一</dd>
-            <dt>距离</dt><dd>约 1.2 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-33.jpg" alt="靠灯托腮" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 靠灯托腮</b><span class="idx">33</span></div>
-          <div class="steps3">
-            <span data-n="1">坐到靠墙的灯下面</span><span data-n="2">手机齐眼，退 1.2 米</span><span data-n="3">一只手托腮，另一只手放桌上，看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，靠灯自然光，别开闪光</dd>
-            <dt>构图</dt><dd>人在右侧三分线，灯在左上</dd>
-            <dt>距离</dt><dd>约 1.2 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-34.jpg" alt="捧杯贴脸" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 捧杯贴脸</b><span class="idx">34</span></div>
-          <div class="steps3">
-            <span data-n="1">坐直，双手捧杯</span><span data-n="2">手机齐眼，退 1 米</span><span data-n="3">杯子举到脸旁边，脸颊贴过去，笑</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，对焦在眼睛</dd>
-            <dt>构图</dt><dd>半身：脸在上三分之一</dd>
-            <dt>距离</dt><dd>约 1 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-35.jpg" alt="低头看杯" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 低头看杯</b><span class="idx">35</span></div>
-          <div class="steps3">
-            <span data-n="1">侧对窗坐，杯放桌上</span><span data-n="2">手机齐胸，从侧后方 45 度拍</span><span data-n="3">低头看杯子，别管镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，逆光点脸压暗一格</dd>
-            <dt>构图</dt><dd>人靠左下，窗光在右上</dd>
-            <dt>距离</dt><dd>约 1.5 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="咖啡店">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-36.jpg" alt="端盘坐姿" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>咖啡店 · 端盘坐姿</b><span class="idx">36</span></div>
-          <div class="steps3">
-            <span data-n="1">坐在窗边，盘子端在手上</span><span data-n="2">手机齐胸，退 1.5 米</span><span data-n="3">盘子端到胸前，另一只手拿叉，低头笑</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，阳光直射时点脸测光</dd>
-            <dt>构图</dt><dd>人占中间，桌上餐具进画面</dd>
-            <dt>距离</dt><dd>约 1.5 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-37.jpg" alt="坐下手托下巴" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 坐下手托下巴</b><span class="idx">37</span></div>
-          <div class="steps3">
-            <span data-n="1">盘腿坐，身体侧 30 度</span><span data-n="2">手机齐胸，退到 3 米</span><span data-n="3">手肘撑膝，手背托下巴，看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点脸测光</dd>
-            <dt>构图</dt><dd>人居中，天占上三分之一</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-38.jpg" alt="侧面拍照" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 侧面拍照</b><span class="idx">38</span></div>
-          <div class="steps3">
-            <span data-n="1">侧身坐，一条腿弯</span><span data-n="2">手机齐胸，退 2.5 米</span><span data-n="3">一只手举手机假装在拍，脸转 3/4</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x</dd>
-            <dt>构图</dt><dd>侧身 3/4 脸，背景留山脊</dd>
-            <dt>距离</dt><dd>约 2.5 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-39.jpg" alt="躺在草坪上" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 躺在草坪上</b><span class="idx">39</span></div>
-          <div class="steps3">
-            <span data-n="1">侧躺在草地上，头朝镜头</span><span data-n="2">手机压到草面高度，几乎贴地</span><span data-n="3">一条腿弯起来，手放头边，别僵</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，低机位，点脸测光</dd>
-            <dt>构图</dt><dd>人躺成对角线，草占下三分之二</dd>
-            <dt>距离</dt><dd>约 3 米，机位贴地</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-40.jpg" alt="背影跑" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 背影跑</b><span class="idx">40</span></div>
-          <div class="steps3">
-            <span data-n="1">背对镜头站好，往前跑</span><span data-n="2">手机齐腰，退到 4 米</span><span data-n="3">跑三步，全程连拍，别回头看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，跑三步按一次</dd>
-            <dt>构图</dt><dd>人居中偏下，天占上三分之二</dd>
-            <dt>距离</dt><dd>约 4 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-41.jpg" alt="双手叉腰" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 双手叉腰</b><span class="idx">41</span></div>
-          <div class="steps3">
-            <span data-n="1">正面站，脚分开与肩同宽</span><span data-n="2">手机齐腰，退 3 米</span><span data-n="3">双手撑腰，手肘往外张，抬头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x</dd>
-            <dt>构图</dt><dd>全身：脚踩下沿，头顶留一格</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-42.jpg" alt="背影张开双手跳" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 背影张开双手跳</b><span class="idx">42</span></div>
-          <div class="steps3">
-            <span data-n="1">背对镜头，先站好</span><span data-n="2">手机齐腰，退 3.5 米</span><span data-n="3">跳起来双手张开，跳到最高点按</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，跳到最高点按</dd>
-            <dt>构图</dt><dd>头顶留一格，脚离地不切</dd>
-            <dt>距离</dt><dd>约 3.5 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-43.jpg" alt="侧面弯腰手举天空" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 侧面弯腰手举天空</b><span class="idx">43</span></div>
-          <div class="steps3">
-            <span data-n="1">侧对镜头站，脚前后分开</span><span data-n="2">手机齐胸，退 3 米</span><span data-n="3">上身往一侧弯，一只手往天上举</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，点天空测光压暗一格</dd>
-            <dt>构图</dt><dd>天空占一半，人靠下三分之二</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-44.jpg" alt="分开腿正面弯腰" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 分开腿正面弯腰</b><span class="idx">44</span></div>
-          <div class="steps3">
-            <span data-n="1">正面站，双脚分开一大步</span><span data-n="2">手机压到膝盖高，退 2.5 米</span><span data-n="3">上身前弯，双手撑膝盖，抬头看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，低机位</dd>
-            <dt>构图</dt><dd>人居中，山脊压在腰线</dd>
-            <dt>距离</dt><dd>约 2.5 米，机位压到膝盖</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="草地">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-45.jpg" alt="张开手侧面弯腰抬腿" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>草地 · 张开手侧面弯腰抬腿</b><span class="idx">45</span></div>
-          <div class="steps3">
-            <span data-n="1">侧身站，重心在一条腿</span><span data-n="2">手机齐腰，退 3 米</span><span data-n="3">一只手张开、一条腿抬起，同时往一侧弯</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍</dd>
-            <dt>构图</dt><dd>全身：抬手那侧留空</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="场景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/card-temple.jpg" alt="古建筑正面全身" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>场景 · 古建筑正面全身</b><span class="idx">46</span></div>
-          <div class="steps3">
-            <span data-n="1">站在建筑中轴线，退到 4 米</span><span data-n="2">手机竖直，齐胸高，别仰拍</span><span data-n="3">等没人走过再按，脚踩地砖线</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，关人像模式，点天空测光压暗两格</dd>
-            <dt>构图</dt><dd>建筑左右顶满，人站正中偏下</dd>
-            <dt>距离</dt><dd>约 4 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="场景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/card-summit.jpg" alt="山顶举手指天" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>场景 · 山顶举手指天</b><span class="idx">47</span></div>
-          <div class="steps3">
-            <span data-n="1">站在山脊线外侧，侧对镜头</span><span data-n="2">手机压到膝盖高，往上仰</span><span data-n="3">一只手举高指天，身体侧弯</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>0.5x 广角，连拍，逆光点脸测光</dd>
-            <dt>构图</dt><dd>地平线压到下 1/4，人靠右三分线</dd>
-            <dt>距离</dt><dd>约 3 米，机位压到膝盖高</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="场景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/card-rock.jpg" alt="石台张臂" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>场景 · 石台张臂</b><span class="idx">48</span></div>
-          <div class="steps3">
-            <span data-n="1">站在石台边上，脚一前一后</span><span data-n="2">手机贴地，镜头往上仰</span><span data-n="3">双手张开、腿分开，形成三角</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>0.5x 广角，逆光点脸锁曝光</dd>
-            <dt>构图</dt><dd>人居中，脚踩下沿，留一条石台</dd>
-            <dt>距离</dt><dd>约 2 米，机位贴地</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="场景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/card-bigchar.jpg" alt="沙滩摆大字" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>场景 · 沙滩摆大字</b><span class="idx">49</span></div>
-          <div class="steps3">
-            <span data-n="1">站到浪线前面，背对海</span><span data-n="2">手机齐腰，退 3 米，竖拍</span><span data-n="3">手脚往四个方向张开，等浪退再按</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，连拍，等浪打上来再按</dd>
-            <dt>构图</dt><dd>人占中间六格，海平线压腰线以下</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="场景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/card-walk.jpg" alt="沿海走" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>场景 · 沿海走</b><span class="idx">50</span></div>
-          <div class="steps3">
-            <span data-n="1">沿着浪线横着走，侧对镜头</span><span data-n="2">手机齐腰，站到 3 米外</span><span data-n="3">迈开步子，手自然摆，别停</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1x，连拍，边走边拍不要停</dd>
-            <dt>构图</dt><dd>人占中间三格，海平线卡腰线</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="近景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-51.jpg" alt="完全侧脸 · 往前送下巴" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>近景 · 完全侧脸 · 往前送下巴</b><span class="idx">51</span></div>
-          <div class="steps3">
-            <span data-n="1">坐低一点或站定，身体跟镜头成 90 度</span><span data-n="2">手机齐眼，离 1 米，2 倍</span><span data-n="3">下巴往前送出去一点，下颌线立刻出来，别缩脖子</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>2× 人像模式，点脸锁曝光</dd>
-            <dt>构图</dt><dd>侧脸轮廓压右三分线，背景留成色块</dd>
-            <dt>距离</dt><dd>0.8–1 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="近景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-52.jpg" alt="微微仰头 · 下巴顶出" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>近景 · 微微仰头 · 下巴顶出</b><span class="idx">52</span></div>
-          <div class="steps3">
-            <span data-n="1">站在栏杆或树下，身体侧 3/4 对光，肩膀垂下来</span><span data-n="2">手机略低于眼睛，2 倍</span><span data-n="3">下巴往上顶出去，能看到一点脖子侧面，别真的抬成望天</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>2×，曝光压 −0.3</dd>
-            <dt>构图</dt><dd>脸在左上，留出下巴到肩的斜线</dd>
-            <dt>距离</dt><dd>约 1 米，机位略低于眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="近景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-53.jpg" alt="低头微侧 · 抱点东西" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>近景 · 低头微侧 · 抱点东西</b><span class="idx">53</span></div>
-          <div class="steps3">
-            <span data-n="1">蹲下或坐低，怀里抱个包/玩偶</span><span data-n="2">手机齐眼，退 1.2 米</span><span data-n="3">头微微低、下巴收，眼睛抬起来看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，点脸测光</dd>
-            <dt>构图</dt><dd>人占中间，头略低于中线上</dd>
-            <dt>距离</dt><dd>1–1.2 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="近景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-54.jpg" alt="2/3 侧脸 · 看镜头微侧" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>近景 · 2/3 侧脸 · 看镜头微侧</b><span class="idx">54</span></div>
-          <div class="steps3">
-            <span data-n="1">站在能当背景的墙或站台前，身体侧 30 度</span><span data-n="2">手机齐眼，退 1.5 米，2 倍</span><span data-n="3">头转回来 2/3 对镜头，微微歪一点，别正对</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>2×，人像模式虚化背景</dd>
-            <dt>构图</dt><dd>脸贴右三分线，左边留空</dd>
-            <dt>距离</dt><dd>1.5 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="近景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-55.jpg" alt="围巾包脸 · 侧光" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>近景 · 围巾包脸 · 侧光</b><span class="idx">55</span></div>
-          <div class="steps3">
-            <span data-n="1">站在斜射的窗光或夕阳下，身体侧对光</span><span data-n="2">手机齐眼，退 1 米</span><span data-n="3">围巾（或衣领）拉到脸颊两侧，把脸圈小，光打在脸的侧边</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，点脸锁曝光，别开闪光</dd>
-            <dt>构图</dt><dd>脸在光里，暗部占右下</dd>
-            <dt>距离</dt><dd>约 1 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="近景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-56.jpg" alt="蹲下回眸 · 抱宠物" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>近景 · 蹲下回眸 · 抱宠物</b><span class="idx">56</span></div>
-          <div class="steps3">
-            <span data-n="1">蹲低，身体侧对镜头，怀里抱只狗或包</span><span data-n="2">手机降到蹲着的人齐眼高度，退 1.5 米</span><span data-n="3">数三下再回头，回头那一下连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，回头时按</dd>
-            <dt>构图</dt><dd>人占左下，宠物进画面下沿</dd>
-            <dt>距离</dt><dd>1.5 米，机位与蹲姿齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="坐姿">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-57.jpg" alt="双手撑椅 · 翘腿" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>坐姿 · 双手撑椅 · 翘腿</b><span class="idx">57</span></div>
-          <div class="steps3">
-            <span data-n="1">坐在台阶或椅子边缘，只坐三分之一</span><span data-n="2">手机齐胸，退 2 米</span><span data-n="3">两只手撑在身体两侧，一条腿翘到另一条上，脚背绷直</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，别俯拍，会显腿短</dd>
-            <dt>构图</dt><dd>全身：脚离画面下沿留一条</dd>
-            <dt>距离</dt><dd>约 2 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="坐姿">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-58.jpg" alt="手挡下巴 · 上身前倾" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>坐姿 · 手挡下巴 · 上身前倾</b><span class="idx">58</span></div>
-          <div class="steps3">
-            <span data-n="1">坐好，上身往前倾一点</span><span data-n="2">手机齐眼，略高于视平线</span><span data-n="3">手背贴下巴，另一只手放腿上，眼睛看镜头</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，人像模式</dd>
-            <dt>构图</dt><dd>脸在上三分之一，腿往右下延伸</dd>
-            <dt>距离</dt><dd>约 1.8 米，机位略高</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="坐姿">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-59.jpg" alt="双手撑住 · 上身微仰" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>坐姿 · 双手撑住 · 上身微仰</b><span class="idx">59</span></div>
-          <div class="steps3">
-            <span data-n="1">坐边缘，上身往后靠 15 度</span><span data-n="2">手机齐腰，退 2 米</span><span data-n="3">两只手撑在身后，上身微仰，一条腿翘起脚尖往下点</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，点脸测光</dd>
-            <dt>构图</dt><dd>人占中间，腿伸向画面右下角</dd>
-            <dt>距离</dt><dd>约 2 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="坐姿">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-60.jpg" alt="手撩头发 · 一条腿屈" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>坐姿 · 手撩头发 · 一条腿屈</b><span class="idx">60</span></div>
-          <div class="steps3">
-            <span data-n="1">坐在台阶上，一条腿屈起来</span><span data-n="2">手机齐胸，退 1.8 米</span><span data-n="3">一只手绕过耳后撩头发，另一只手撑在腿边</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，撩到一半时按</dd>
-            <dt>构图</dt><dd>人占右三分之二，屈起的膝盖当三角</dd>
-            <dt>距离</dt><dd>约 1.8 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="坐姿">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-61.jpg" alt="张开手 · 拍腿伸直" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>坐姿 · 张开手 · 拍腿伸直</b><span class="idx">61</span></div>
-          <div class="steps3">
-            <span data-n="1">坐低一点，两条腿往前伸直</span><span data-n="2">手机压到腰部以下，稍微仰拍</span><span data-n="3">两只手往两侧张开，掌心朝上，头歪向一边</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，低机位拉长腿</dd>
-            <dt>构图</dt><dd>腿占下半张，头顶留一格</dd>
-            <dt>距离</dt><dd>约 2.2 米，机位压到腰下</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="坐姿">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-62.jpg" alt="转头看镜头 · 翘腿坐" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>坐姿 · 转头看镜头 · 翘腿坐</b><span class="idx">62</span></div>
-          <div class="steps3">
-            <span data-n="1">侧着坐，双腿翘起来</span><span data-n="2">手机齐胸，正侧方 45 度</span><span data-n="3">先看前方，数三下再转头看镜头，转的时候连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，转头时按</dd>
-            <dt>构图</dt><dd>人靠左三分线，右侧留空</dd>
-            <dt>距离</dt><dd>约 2 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="坐姿">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-63.jpg" alt="抬头看 · 上身微左倾" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>坐姿 · 抬头看 · 上身微左倾</b><span class="idx">63</span></div>
-          <div class="steps3">
-            <span data-n="1">坐端正，肩膀往下沉</span><span data-n="2">手机齐眼，退 1.8 米</span><span data-n="3">头抬起来看镜头上方一点，上身往左歪，手搭腿上</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，点脸锁曝光</dd>
-            <dt>构图</dt><dd>脸居中偏上，膝盖朝右下</dd>
-            <dt>距离</dt><dd>约 1.8 米，机位齐眼</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="坐姿">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-64.jpg" alt="上身微低 · 抬头看" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>坐姿 · 上身微低 · 抬头看</b><span class="idx">64</span></div>
-          <div class="steps3">
-            <span data-n="1">坐边缘，上身往前压低</span><span data-n="2">手机略微俯拍，退 1.6 米</span><span data-n="3">上身低下去，只把头抬起来看镜头，下巴别收</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，俯拍时点脸测光</dd>
-            <dt>构图</dt><dd>头在下两格，视线正对镜头</dd>
-            <dt>距离</dt><dd>约 1.6 米，机位略高</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-65.jpg" alt="靠墙微斜 · 双手垂" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 靠墙微斜 · 双手垂</b><span class="idx">65</span></div>
-          <div class="steps3">
-            <span data-n="1">背靠干净的墙，身体离墙一拳</span><span data-n="2">手机齐腰，退 2.5 米</span><span data-n="3">上身往墙那边斜一点，两只手自然垂着，脚一前一后</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，别开人像（要留墙面纹理）</dd>
-            <dt>构图</dt><dd>人靠右三分线，墙面占左侧三分之二</dd>
-            <dt>距离</dt><dd>约 2.5 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-66.jpg" alt="稍稍顶胯 · 单手撑腰" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 稍稍顶胯 · 单手撑腰</b><span class="idx">66</span></div>
-          <div class="steps3">
-            <span data-n="1">侧身站在店门口，脚分开</span><span data-n="2">手机齐腰，退 3 米</span><span data-n="3">胯往一侧顶出去一点，一只手撑腰，另一只手拎包</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，逆光时点脸压暗</dd>
-            <dt>构图</dt><dd>人居中，招牌压头顶上方</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-67.jpg" alt="双腿交叉 · 靠着墙" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 双腿交叉 · 靠着墙</b><span class="idx">67</span></div>
-          <div class="steps3">
-            <span data-n="1">侧对镜头，一条腿绕到另一条前面</span><span data-n="2">手机齐胸，退 2.5 米</span><span data-n="3">双腿交叉站，上半身靠墙，头往墙那边歪</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，靠墙时注意别拍到电箱</dd>
-            <dt>构图</dt><dd>人占右三分之二，砖墙留纹理</dd>
-            <dt>距离</dt><dd>约 2.5 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="街拍">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-68.jpg" alt="双手提包 · 歪头笑" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>街拍 · 双手提包 · 歪头笑</b><span class="idx">68</span></div>
-          <div class="steps3">
-            <span data-n="1">站在街中间，脚一前一后</span><span data-n="2">手机齐腰，退 3 米，背景带一点街道纵深</span><span data-n="3">两只手把包提到身前，头往一侧歪，笑</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，连拍抓笑开那一下</dd>
-            <dt>构图</dt><dd>人居中偏右，马路往远处收</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-69.jpg" alt="白衬衫张臂 · 站沙滩" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 白衬衫张臂 · 站沙滩</b><span class="idx">69</span></div>
-          <div class="steps3">
-            <span data-n="1">站在浪线前，背对海，脚分开与肩同宽</span><span data-n="2">手机齐腰，退 3 米</span><span data-n="3">两只手往两侧张开，掌心朝上，等浪退下去再按</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>1×，点脸锁曝光；海面亮会压暗脸</dd>
-            <dt>构图</dt><dd>人占中间三格，海平线压在腰线以下</dd>
-            <dt>距离</dt><dd>约 3 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-70.jpg" alt="木栈道张臂 · 侧身" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 木栈道张臂 · 侧身</b><span class="idx">70</span></div>
-          <div class="steps3">
-            <span data-n="1">站在栈道边，侧对镜头，一条腿迈出去</span><span data-n="2">手机齐胸，退 2.5 米</span><span data-n="3">两只手张开，脸上带笑，风吹头发时连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，风来时按</dd>
-            <dt>构图</dt><dd>人对角线站位，栈道往画面深处延伸</dd>
-            <dt>距离</dt><dd>约 2.5 米，机位齐胸</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="海边">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-71.jpg" alt="草帽长裙 · 提篮回身" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>海边 · 草帽长裙 · 提篮回身</b><span class="idx">71</span></div>
-          <div class="steps3">
-            <span data-n="1">提个篮子站在礁石边，身体侧 45 度</span><span data-n="2">手机齐腰，退 3.5 米</span><span data-n="3">帽子压低，转身时把篮子甩到身后，连拍</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>连拍，转身时按</dd>
-            <dt>构图</dt><dd>人靠右三分线，海占左侧</dd>
-            <dt>距离</dt><dd>约 3.5 米，机位齐腰</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="场景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-72.jpg" alt="高塔 · 人小塔大" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>场景 · 高塔 · 人小塔大</b><span class="idx">72</span></div>
-          <div class="steps3">
-            <span data-n="1">站在塔正下方的马路对面，人往画面边上靠</span><span data-n="2">手机压到胸口以下，往上仰 45 度</span><span data-n="3">人站在画面一侧只占一条，塔从头顶往上顶满</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>0.5× 广角，仰拍，点天空测光压暗两格</dd>
-            <dt>构图</dt><dd>塔占画面中轴，人靠左三分线</dd>
-            <dt>距离</dt><dd>约 3 米，机位压到胸口以下</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="场景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/x-73.jpg" alt="塔下一半 · 手扶帽抬头" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>场景 · 塔下一半 · 手扶帽抬头</b><span class="idx">73</span></div>
-          <div class="steps3">
-            <span data-n="1">站在塔脚，身体侧对塔</span><span data-n="2">手机几乎垂直往上仰</span><span data-n="3">一只手扶帽檐，头抬起来看塔顶，别笑僵</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>0.5× 广角，逆光点脸</dd>
-            <dt>构图</dt><dd>塔占上半张，人压右下</dd>
-            <dt>距离</dt><dd>约 1.5 米，机位几乎贴地仰拍</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="场景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/card-snow.jpg" alt="雪山人像 · 人在右下四格" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>场景 · 雪山人像 · 人在右下四格</b><span class="idx">74</span></div>
-          <div class="steps3">
-            <span data-n="1">站在经幡或栏杆前，人离镜头约 5 米，正对镜头、重心压在一条腿上</span><span data-n="2">手机举到胸口高度，跟雪山平行；切 4 倍变焦；把人塞进右下角那四格</span><span data-n="3">让人抬手打招呼、下巴微抬，上半片全留给雪山，再按</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>4× 长焦（第一机位）／2×（站 2 米内的中景）／0.6× 拍大全景</dd>
-            <dt>构图</dt><dd>人放右下四格；中景把头压在十字线交点上；坐着拍把人压三分线</dd>
-            <dt>距离</dt><dd>远景 5 米；中景 2 米；坐姿蹲下平视</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-    <div class="page" data-cat="近景">
-      <div class="book">
-        <div class="frame">
-          <div class="pic">
-            <img src="img/card-profile.jpg" alt="侧脸 · 下巴抬 45 度" loading="lazy" decoding="async">
-            <div class="gl v" style="left:33.333%"></div><div class="gl v" style="left:66.666%"></div>
-            <div class="gl h" style="top:33.333%"></div><div class="gl h" style="top:66.666%"></div>
-          </div>
-        </div>
-        <div class="cap">
-          <div class="row"><b>近景 · 侧脸 · 下巴抬 45 度</b><span class="idx">75</span></div>
-          <div class="steps3">
-            <span data-n="1">身体别动，只把头转过来，整个人扭过去会显得背厚</span><span data-n="2">手机跟眼睛同高、离 1 米左右，切 2 倍，别用 1 倍怼脸</span><span data-n="3">下巴抬 45 度、头顶往镜头方向倒，眼珠往上瞟，下颌线收紧再按</span>
-          </div>
-          <dl class="spec">
-            <dt>参数</dt><dd>2× 人像模式，脸占画面上 2/3，曝光压 −0.3 更显皮肤</dd>
-            <dt>构图</dt><dd>侧脸轮廓放右三分线，后脑留空，背景虚化成绿色块</dd>
-            <dt>距离</dt><dd>0.8–1 米，机位与眼睛齐平</dd>
-          </dl>
-        </div>
-      </div>
-    </div></div>
-    <div class="pager"><b id="pos">1</b><span>/ <b id="tot">75</b></span></div>
-    <div class="hint" id="hint">左右滑动翻页</div>
-  </div>
-
-  <div id="overview">
-    <h2 class="sect">分类 <em>先挑场景，再看画册</em></h2>
-    <div class="ov"><button data-cat="海边"><span class="thumbs"><img src="img/t-01.jpg" loading="lazy" alt=""><img src="img/t-02.jpg" loading="lazy" alt=""><img src="img/t-03.jpg" loading="lazy" alt=""></span><span class="meta"><b>海边</b><span><i>9</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="合照"><span class="thumbs"><img src="img/t-07.jpg" loading="lazy" alt=""><img src="img/t-08.jpg" loading="lazy" alt=""><img src="img/t-09.jpg" loading="lazy" alt=""></span><span class="meta"><b>合照</b><span><i>5</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="近景"><span class="thumbs"><img src="img/t-12.jpg" loading="lazy" alt=""><img src="img/t-51.jpg" loading="lazy" alt=""><img src="img/t-52.jpg" loading="lazy" alt=""></span><span class="meta"><b>近景</b><span><i>8</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="街拍"><span class="thumbs"><img src="img/t-13.jpg" loading="lazy" alt=""><img src="img/t-14.jpg" loading="lazy" alt=""><img src="img/t-15.jpg" loading="lazy" alt=""></span><span class="meta"><b>街拍</b><span><i>14</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="咖啡店"><span class="thumbs"><img src="img/t-23.jpg" loading="lazy" alt=""><img src="img/t-24.jpg" loading="lazy" alt=""><img src="img/t-25.jpg" loading="lazy" alt=""></span><span class="meta"><b>咖啡店</b><span><i>14</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="草地"><span class="thumbs"><img src="img/t-37.jpg" loading="lazy" alt=""><img src="img/t-38.jpg" loading="lazy" alt=""><img src="img/t-39.jpg" loading="lazy" alt=""></span><span class="meta"><b>草地</b><span><i>9</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="场景"><span class="thumbs"><img src="img/card-temple.jpg" loading="lazy" alt=""><img src="img/card-summit.jpg" loading="lazy" alt=""><img src="img/card-rock.jpg" loading="lazy" alt=""></span><span class="meta"><b>场景</b><span><i>8</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button><button data-cat="坐姿"><span class="thumbs"><img src="img/t-57.jpg" loading="lazy" alt=""><img src="img/t-58.jpg" loading="lazy" alt=""><img src="img/t-59.jpg" loading="lazy" alt=""></span><span class="meta"><b>坐姿</b><span><i>8</i> 张 · 点开看这个分类</span></span><span class="go">›</span></button></div>
-  </div>
-
-  <div id="toc">
-    <button class="back" id="back">‹ 返回全部分类</button>
-    <div class="grp" data-cat="海边" hidden><h2 class="sect">海边 <em>9 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="1" data-cat="海边"><img src="img/t-01.jpg" loading="lazy" alt="双手托脸笑"><span>双手托脸笑</span></button><button data-i="2" data-cat="海边"><img src="img/t-02.jpg" loading="lazy" alt="双手举高仰头"><span>双手举高仰头</span></button><button data-i="3" data-cat="海边"><img src="img/t-03.jpg" loading="lazy" alt="蹲着挥手"><span>蹲着挥手</span></button><button data-i="4" data-cat="海边"><img src="img/t-04.jpg" loading="lazy" alt="单手举高回头"><span>单手举高回头</span></button><button data-i="5" data-cat="海边"><img src="img/t-05.jpg" loading="lazy" alt="侧坐举手"><span>侧坐举手</span></button><button data-i="6" data-cat="海边"><img src="img/t-06.jpg" loading="lazy" alt="单脚翘起张臂"><span>单脚翘起张臂</span></button><button data-i="69" data-cat="海边"><img src="img/t-69.jpg" loading="lazy" alt="白衬衫张臂 · 站沙滩"><span>白衬衫张臂 · 站沙滩</span></button><button data-i="70" data-cat="海边"><img src="img/t-70.jpg" loading="lazy" alt="木栈道张臂 · 侧身"><span>木栈道张臂 · 侧身</span></button><button data-i="71" data-cat="海边"><img src="img/t-71.jpg" loading="lazy" alt="草帽长裙 · 提篮回身"><span>草帽长裙 · 提篮回身</span></button></div></div><div class="grp" data-cat="合照" hidden><h2 class="sect">合照 <em>5 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="7" data-cat="合照"><img src="img/t-07.jpg" loading="lazy" alt="牵手抬腿走"><span>牵手抬腿走</span></button><button data-i="8" data-cat="合照"><img src="img/t-08.jpg" loading="lazy" alt="一起举手招呼"><span>一起举手招呼</span></button><button data-i="9" data-cat="合照"><img src="img/t-09.jpg" loading="lazy" alt="搂着抬手"><span>搂着抬手</span></button><button data-i="10" data-cat="合照"><img src="img/t-10.jpg" loading="lazy" alt="背影举手"><span>背影举手</span></button><button data-i="11" data-cat="合照"><img src="img/t-11.jpg" loading="lazy" alt="叉腰弯腰比耶"><span>叉腰弯腰比耶</span></button></div></div><div class="grp" data-cat="近景" hidden><h2 class="sect">近景 <em>8 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="12" data-cat="近景"><img src="img/t-12.jpg" loading="lazy" alt="手比框框住脸"><span>手比框框住脸</span></button><button data-i="51" data-cat="近景"><img src="img/t-51.jpg" loading="lazy" alt="完全侧脸 · 往前送下巴"><span>完全侧脸 · 往前送下巴</span></button><button data-i="52" data-cat="近景"><img src="img/t-52.jpg" loading="lazy" alt="微微仰头 · 下巴顶出"><span>微微仰头 · 下巴顶出</span></button><button data-i="53" data-cat="近景"><img src="img/t-53.jpg" loading="lazy" alt="低头微侧 · 抱点东西"><span>低头微侧 · 抱点东西</span></button><button data-i="54" data-cat="近景"><img src="img/t-54.jpg" loading="lazy" alt="2/3 侧脸 · 看镜头微侧"><span>2/3 侧脸 · 看镜头微侧</span></button><button data-i="55" data-cat="近景"><img src="img/t-55.jpg" loading="lazy" alt="围巾包脸 · 侧光"><span>围巾包脸 · 侧光</span></button><button data-i="56" data-cat="近景"><img src="img/t-56.jpg" loading="lazy" alt="蹲下回眸 · 抱宠物"><span>蹲下回眸 · 抱宠物</span></button><button data-i="75" data-cat="近景"><img src="img/card-profile.jpg" loading="lazy" alt="侧脸 · 下巴抬 45 度"><span>侧脸 · 下巴抬 45 度</span></button></div></div><div class="grp" data-cat="街拍" hidden><h2 class="sect">街拍 <em>14 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="13" data-cat="街拍"><img src="img/t-13.jpg" loading="lazy" alt="靠墙单脚站"><span>靠墙单脚站</span></button><button data-i="14" data-cat="街拍"><img src="img/t-14.jpg" loading="lazy" alt="路口停下回头"><span>路口停下回头</span></button><button data-i="15" data-cat="街拍"><img src="img/t-15.jpg" loading="lazy" alt="蹲下托腮"><span>蹲下托腮</span></button><button data-i="16" data-cat="街拍"><img src="img/t-16.jpg" loading="lazy" alt="正面走近"><span>正面走近</span></button><button data-i="17" data-cat="街拍"><img src="img/t-17.jpg" loading="lazy" alt="吃冰淇淋侧脸"><span>吃冰淇淋侧脸</span></button><button data-i="18" data-cat="街拍"><img src="img/t-18.jpg" loading="lazy" alt="双手举过头顶"><span>双手举过头顶</span></button><button data-i="19" data-cat="街拍"><img src="img/t-19.jpg" loading="lazy" alt="坐台阶低头"><span>坐台阶低头</span></button><button data-i="20" data-cat="街拍"><img src="img/t-20.jpg" loading="lazy" alt="街头正面站"><span>街头正面站</span></button><button data-i="21" data-cat="街拍"><img src="img/t-21.jpg" loading="lazy" alt="红墙前走路"><span>红墙前走路</span></button><button data-i="22" data-cat="街拍"><img src="img/t-22.jpg" loading="lazy" alt="坐台阶抱膝"><span>坐台阶抱膝</span></button><button data-i="65" data-cat="街拍"><img src="img/t-65.jpg" loading="lazy" alt="靠墙微斜 · 双手垂"><span>靠墙微斜 · 双手垂</span></button><button data-i="66" data-cat="街拍"><img src="img/t-66.jpg" loading="lazy" alt="稍稍顶胯 · 单手撑腰"><span>稍稍顶胯 · 单手撑腰</span></button><button data-i="67" data-cat="街拍"><img src="img/t-67.jpg" loading="lazy" alt="双腿交叉 · 靠着墙"><span>双腿交叉 · 靠着墙</span></button><button data-i="68" data-cat="街拍"><img src="img/t-68.jpg" loading="lazy" alt="双手提包 · 歪头笑"><span>双手提包 · 歪头笑</span></button></div></div><div class="grp" data-cat="咖啡店" hidden><h2 class="sect">咖啡店 <em>14 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="23" data-cat="咖啡店"><img src="img/t-23.jpg" loading="lazy" alt="人物居中"><span>人物居中</span></button><button data-i="24" data-cat="咖啡店"><img src="img/t-24.jpg" loading="lazy" alt="杯口挡脸"><span>杯口挡脸</span></button><button data-i="25" data-cat="咖啡店"><img src="img/t-25.jpg" loading="lazy" alt="双手捧脸"><span>双手捧脸</span></button><button data-i="26" data-cat="咖啡店"><img src="img/t-26.jpg" loading="lazy" alt="双手圈眼"><span>双手圈眼</span></button><button data-i="27" data-cat="咖啡店"><img src="img/t-27.jpg" loading="lazy" alt="眼神靠右"><span>眼神靠右</span></button><button data-i="28" data-cat="咖啡店"><img src="img/t-28.jpg" loading="lazy" alt="托腮看镜头"><span>托腮看镜头</span></button><button data-i="29" data-cat="咖啡店"><img src="img/t-29.jpg" loading="lazy" alt="低头看手机"><span>低头看手机</span></button><button data-i="30" data-cat="咖啡店"><img src="img/t-30.jpg" loading="lazy" alt="吃一口抬眼看"><span>吃一口抬眼看</span></button><button data-i="31" data-cat="咖啡店"><img src="img/t-31.jpg" loading="lazy" alt="双手端盘站姿"><span>双手端盘站姿</span></button><button data-i="32" data-cat="咖啡店"><img src="img/t-32.jpg" loading="lazy" alt="双手交叠撑下巴"><span>双手交叠撑下巴</span></button><button data-i="33" data-cat="咖啡店"><img src="img/t-33.jpg" loading="lazy" alt="靠灯托腮"><span>靠灯托腮</span></button><button data-i="34" data-cat="咖啡店"><img src="img/t-34.jpg" loading="lazy" alt="捧杯贴脸"><span>捧杯贴脸</span></button><button data-i="35" data-cat="咖啡店"><img src="img/t-35.jpg" loading="lazy" alt="低头看杯"><span>低头看杯</span></button><button data-i="36" data-cat="咖啡店"><img src="img/t-36.jpg" loading="lazy" alt="端盘坐姿"><span>端盘坐姿</span></button></div></div><div class="grp" data-cat="草地" hidden><h2 class="sect">草地 <em>9 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="37" data-cat="草地"><img src="img/t-37.jpg" loading="lazy" alt="坐下手托下巴"><span>坐下手托下巴</span></button><button data-i="38" data-cat="草地"><img src="img/t-38.jpg" loading="lazy" alt="侧面拍照"><span>侧面拍照</span></button><button data-i="39" data-cat="草地"><img src="img/t-39.jpg" loading="lazy" alt="躺在草坪上"><span>躺在草坪上</span></button><button data-i="40" data-cat="草地"><img src="img/t-40.jpg" loading="lazy" alt="背影跑"><span>背影跑</span></button><button data-i="41" data-cat="草地"><img src="img/t-41.jpg" loading="lazy" alt="双手叉腰"><span>双手叉腰</span></button><button data-i="42" data-cat="草地"><img src="img/t-42.jpg" loading="lazy" alt="背影张开双手跳"><span>背影张开双手跳</span></button><button data-i="43" data-cat="草地"><img src="img/t-43.jpg" loading="lazy" alt="侧面弯腰手举天空"><span>侧面弯腰手举天空</span></button><button data-i="44" data-cat="草地"><img src="img/t-44.jpg" loading="lazy" alt="分开腿正面弯腰"><span>分开腿正面弯腰</span></button><button data-i="45" data-cat="草地"><img src="img/t-45.jpg" loading="lazy" alt="张开手侧面弯腰抬腿"><span>张开手侧面弯腰抬腿</span></button></div></div><div class="grp" data-cat="场景" hidden><h2 class="sect">场景 <em>8 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="46" data-cat="场景"><img src="img/card-temple.jpg" loading="lazy" alt="古建筑正面全身"><span>古建筑正面全身</span></button><button data-i="47" data-cat="场景"><img src="img/card-summit.jpg" loading="lazy" alt="山顶举手指天"><span>山顶举手指天</span></button><button data-i="48" data-cat="场景"><img src="img/card-rock.jpg" loading="lazy" alt="石台张臂"><span>石台张臂</span></button><button data-i="49" data-cat="场景"><img src="img/card-bigchar.jpg" loading="lazy" alt="沙滩摆大字"><span>沙滩摆大字</span></button><button data-i="50" data-cat="场景"><img src="img/card-walk.jpg" loading="lazy" alt="沿海走"><span>沿海走</span></button><button data-i="72" data-cat="场景"><img src="img/t-72.jpg" loading="lazy" alt="高塔 · 人小塔大"><span>高塔 · 人小塔大</span></button><button data-i="73" data-cat="场景"><img src="img/t-73.jpg" loading="lazy" alt="塔下一半 · 手扶帽抬头"><span>塔下一半 · 手扶帽抬头</span></button><button data-i="74" data-cat="场景"><img src="img/card-snow.jpg" loading="lazy" alt="雪山人像 · 人在右下四格"><span>雪山人像 · 人在右下四格</span></button></div></div><div class="grp" data-cat="坐姿" hidden><h2 class="sect">坐姿 <em>8 张</em></h2><div class="cnt">点缩略图，直接跳到那张</div><div class="grid"><button data-i="57" data-cat="坐姿"><img src="img/t-57.jpg" loading="lazy" alt="双手撑椅 · 翘腿"><span>双手撑椅 · 翘腿</span></button><button data-i="58" data-cat="坐姿"><img src="img/t-58.jpg" loading="lazy" alt="手挡下巴 · 上身前倾"><span>手挡下巴 · 上身前倾</span></button><button data-i="59" data-cat="坐姿"><img src="img/t-59.jpg" loading="lazy" alt="双手撑住 · 上身微仰"><span>双手撑住 · 上身微仰</span></button><button data-i="60" data-cat="坐姿"><img src="img/t-60.jpg" loading="lazy" alt="手撩头发 · 一条腿屈"><span>手撩头发 · 一条腿屈</span></button><button data-i="61" data-cat="坐姿"><img src="img/t-61.jpg" loading="lazy" alt="张开手 · 拍腿伸直"><span>张开手 · 拍腿伸直</span></button><button data-i="62" data-cat="坐姿"><img src="img/t-62.jpg" loading="lazy" alt="转头看镜头 · 翘腿坐"><span>转头看镜头 · 翘腿坐</span></button><button data-i="63" data-cat="坐姿"><img src="img/t-63.jpg" loading="lazy" alt="抬头看 · 上身微左倾"><span>抬头看 · 上身微左倾</span></button><button data-i="64" data-cat="坐姿"><img src="img/t-64.jpg" loading="lazy" alt="上身微低 · 抬头看"><span>上身微低 · 抬头看</span></button></div></div>
-  </div>
-
-  <h2 class="sect">参数配方 <em>开拍前设这 10 项</em></h2>
-  <div class="card">
-    <ol class="steps">
-      <li>先把网格线打开<i>iPhone：设置 › 相机 › 网格；华为/荣耀：相机右上角设置 › 参考线 › 九宫格；小米/OPPO/vivo：相机设置里找"构图线"。拍完线不会留在照片上。</i></li>
-      <li>人像模式 + <span class="num">2x</span>，全身退到 <span class="num">2.5–3x</span><i>1x 怼脸会把人拍宽；<span class="num">0.5x</span> 只用来拍天拍地，拍人边角会塌。</i></li>
-      <li>长按屏幕锁 AE/AF，出小太阳<i>逆光往上滑提亮脸，顺光往下滑压暗保云；不锁的话人一动曝光就跳。</i></li>
-      <li>虚化强度停在 <span class="num">f/2.8–4.0</span><i>小于 2.8 头发和眼镜边会被糊穿；大于 4.0 背景没差别，白开人像模式。</i></li>
-      <li>曝光补偿当开关用：逆光 <span class="num">+0.7</span>、雪地/白墙 <span class="num">−0.7</span>、室内灯 <span class="num">−0.3</span><i>白墙最容易骗测光，脸会拍成灰的。</i></li>
-      <li>走、跳、回头、风吹 —— 一律连拍<i>iPhone 长按快门往左滑，安卓长按快门；单张永远差半帧。</i></li>
-      <li>专业模式只记四个数<i>ISO <span class="num">100–400</span>（夜景别超 800）；快门 <span class="num">1/1000</span> 定格跑跳、<span class="num">1/2–1s</span> 拍流水（要稳）；白平衡 <span class="num">5000–5200K</span> 最中性。</i></li>
-      <li>关闪光、关美颜、关自动 HDR<i>闪光把脸打死白；美颜磨掉下颌线；HDR 合成时有人走动会出重影。</i></li>
-      <li>直出 <span class="num">4:5</span> 或 <span class="num">9:16</span>，别用 1:1<i>方图裁掉头和脚，回头想发朋友圈还得再裁一次。</i></li>
-      <li>手机怎么拿：双手、手肘夹紧肋侧，按音量键当快门<i>顺手擦一下镜头，70% 的"糊片"是指纹不是手抖。</i></li>
-    </ol>
-  </div>
-
-  <h2 class="sect">构图五条 <em>每张卡都遵守</em></h2>
-  <div class="card">
-    <ul class="plain">
-      <li>头顶留白约 1/3，脚底留一小条地，别切脚。</li>
-      <li>地平线压在腰线以下；压不下去就让天或海占满上半张。</li>
-      <li>人别站正中，靠左右三分线，给视线方向留空。</li>
-      <li>想显腿长就蹲下来拍，镜头压到胸口以下。</li>
-      <li>背景只留一条水平线，船、路人、遮阳伞一进来画面就脏。</li>
-    </ul>
-  </div>
-
-  <h2 class="sect">说明</h2>
-  <div class="card">
-    <ul class="plain">
-      <li>照片来自小红书公开的图文教程（按「拍照姿势 / 构图 / 参数 / 场景」等关键词搜的）。</li>
-      <li>九宫格教程图已拆成单张，图上的字是原作者标的。</li>
-      <li>距离和倍数是按画面透视反推的参考值，不是作者给的数据；实拍前后挪半步更靠谱。</li>
-      <li>部分图保留了原作者的 ✓/✗ 小圈对比（错的那张是缩小的），照好的那张拍。</li>
-      <li>重复的（同一姿势换封面）已合并。</li>
-    </ul>
-  </div>
-
-  <footer>无追踪、无外部请求 · 只用于自己对着拍</footer>
+  <main>
+    <section id="bookView">
+      <article class="book" id="book"></article>
+      <div class="controls">
+        <button id="prev" type="button" aria-label="上一张">‹</button>
+        <div class="pager"><b id="cur">1</b> / <span id="total">84</span></div>
+        <button id="next" type="button" aria-label="下一张">›</button>
+      </div>
+      <div class="hint">左右滑动翻页 · 点图片看目录</div>
+    </section>
+    <section id="gridView" hidden></section>
+  </main>
+  <div class="foot">已离线保存 · 新内容会自动更新</div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
-(function(){
-  var deck=document.getElementById('deck'), tabs=document.getElementById('tabs');
-  var pos=document.getElementById('pos'), tot=document.getElementById('tot');
-  var nCat=document.getElementById('nCat'), hint=document.getElementById('hint');
-  var overview=document.getElementById('overview'), toc=document.getElementById('toc');
-  var back=document.getElementById('back');
-  var pages=[].slice.call(deck.children);
-  var grps=[].slice.call(document.querySelectorAll('.grp'));
-  var cur='全部';
+const APP_VERSION = "2026.12.22-f2da96";
+const CARDS = [{"img": "img/x-01.jpg", "thumb": "img/t-01.jpg", "cat": "海边", "title": "双手托脸笑", "s": ["站到离手机 2 米，正对海", "手机举到眼睛高度，竖握", "双手贴脸颊，笑开的那一下连按 3 张"], "p": "1x，点脸锁曝光", "c": "人占中间三格，海平线压肩线", "d": "约 2 米，机位齐眼"}, {"img": "img/x-02.jpg", "thumb": "img/t-02.jpg", "cat": "海边", "title": "双手举高仰头", "s": ["先站直，脚与肩同宽", "手机降到腰高，镜头往上仰一点", "两只手伸直举过头，脸朝天，连拍"], "p": "连拍，举手那一下按", "c": "人居中，头顶留一格", "d": "约 3 米，机位齐腰微仰"}, {"img": "img/x-03.jpg", "thumb": "img/t-03.jpg", "cat": "海边", "title": "蹲着挥手", "s": ["蹲下来，膝盖并拢朝侧 45 度", "手机退到胸口高度，略往下压", "一只手往镜头挥，等浪退再按"], "p": "1x，人像模式", "c": "人占右侧三格，左侧留海", "d": "约 2.5 米，机位齐胸"}, {"img": "img/x-04.jpg", "thumb": "img/t-04.jpg", "cat": "海边", "title": "单手举高回头", "s": ["背对海站，身体侧 30 度", "手机齐腰，竖拍", "一只手举高，脸转回镜头，风吹时连按"], "p": "连拍，吹风时连按", "c": "人占中间，手别出框", "d": "约 3 米，机位齐腰"}, {"img": "img/x-05.jpg", "thumb": "img/t-05.jpg", "cat": "海边", "title": "侧坐举手", "s": ["坐在沙滩上，一条腿伸直", "手机齐胸，略往下俯拍", "一只手撑地，另一只手举高，看海别看镜头"], "p": "1x，点浪花测光", "c": "人占左下，右上留海面", "d": "约 3 米，机位齐胸略俯"}, {"img": "img/x-06.jpg", "thumb": "img/t-06.jpg", "cat": "海边", "title": "单脚翘起张臂", "s": ["侧对海站，重心放一只脚", "手机齐腰，退到能装下整条腿", "一条腿往后翘，双手张开，连拍"], "p": "连拍，翘腿那一下按", "c": "人居中，脚踩画面下沿", "d": "约 3.5 米，机位齐腰"}, {"img": "img/x-69.jpg", "thumb": "img/t-69.jpg", "cat": "海边", "title": "白衬衫张臂 · 站沙滩", "s": ["站在浪线前，背对海，脚分开与肩同宽", "手机齐腰，退 3 米", "两只手往两侧张开，掌心朝上，等浪退下去再按"], "p": "1×，点脸锁曝光；海面亮会压暗脸", "c": "人占中间三格，海平线压在腰线以下", "d": "约 3 米，机位齐腰"}, {"img": "img/x-70.jpg", "thumb": "img/t-70.jpg", "cat": "海边", "title": "木栈道张臂 · 侧身", "s": ["站在栈道边，侧对镜头，一条腿迈出去", "手机齐胸，退 2.5 米", "两只手张开，脸上带笑，风吹头发时连拍"], "p": "连拍，风来时按", "c": "人对角线站位，栈道往画面深处延伸", "d": "约 2.5 米，机位齐胸"}, {"img": "img/x-71.jpg", "thumb": "img/t-71.jpg", "cat": "海边", "title": "草帽长裙 · 提篮回身", "s": ["提个篮子站在礁石边，身体侧 45 度", "手机齐腰，退 3.5 米", "帽子压低，转身时把篮子甩到身后，连拍"], "p": "连拍，转身时按", "c": "人靠右三分线，海占左侧", "d": "约 3.5 米，机位齐腰"}, {"img": "img/x-07.jpg", "thumb": "img/t-07.jpg", "cat": "合照", "title": "牵手抬腿走", "s": ["两人一前一后，靠内侧的手牵着", "手机退到 3.5 米，齐腰高", "一起往前走，外侧那条腿抬起来，连拍"], "p": "连拍，走三步按一次", "c": "两人占中间六格，脚踩下沿", "d": "约 3.5 米，机位齐腰"}, {"img": "img/x-08.jpg", "thumb": "img/t-08.jpg", "cat": "合照", "title": "一起举手招呼", "s": ["两人并肩站，中间留一条缝", "手机齐腰，别用广角贴近", "同时举手，一个人举高一个人举低"], "p": "连拍，举手时按", "c": "两人并列居中，头顶留一格", "d": "约 3.5 米，机位齐腰"}, {"img": "img/x-09.jpg", "thumb": "img/t-09.jpg", "cat": "合照", "title": "搂着抬手", "s": ["一人站里侧，一人贴外侧", "手机齐胸，注意别把人拍歪", "里侧的人搂肩，外侧的人抬手"], "p": "1x", "c": "两人占中间六格，天占上三分之一", "d": "约 3.5 米，机位齐胸"}, {"img": "img/x-10.jpg", "thumb": "img/t-10.jpg", "cat": "合照", "title": "背影举手", "s": ["两人背对镜头，间隔半步", "手机齐腰，退远一点", "两只手都举起来，手指张开"], "p": "1x，点天空测光压暗一格", "c": "两人居中偏下，草地留底部", "d": "约 4 米，机位齐腰"}, {"img": "img/x-11.jpg", "thumb": "img/t-11.jpg", "cat": "合照", "title": "叉腰弯腰比耶", "s": ["两人往中间靠，肩膀挨着", "手机齐腰，正对", "一人叉腰，一人弯腰比耶，同时看镜头"], "p": "连拍", "c": "两人占中间六格", "d": "约 3.5 米，机位齐腰"}, {"img": "img/x-12.jpg", "thumb": "img/t-12.jpg", "cat": "近景", "title": "手比框框住脸", "s": ["站到离手机一步，正对", "手机举到眼睛高度，别仰拍", "双手拇指食指比成方框，框住眼睛，别眨眼"], "p": "1x，点脸锁曝光", "c": "脸占上两格，框在眼睛高度", "d": "约 0.8 米，机位齐眼"}, {"img": "img/x-51.jpg", "thumb": "img/t-51.jpg", "cat": "近景", "title": "完全侧脸 · 往前送下巴", "s": ["坐低一点或站定，身体跟镜头成 90 度", "手机齐眼，离 1 米，2 倍", "下巴往前送出去一点，下颌线立刻出来，别缩脖子"], "p": "2× 人像模式，点脸锁曝光", "c": "侧脸轮廓压右三分线，背景留成色块", "d": "0.8–1 米，机位齐眼"}, {"img": "img/x-52.jpg", "thumb": "img/t-52.jpg", "cat": "近景", "title": "微微仰头 · 下巴顶出", "s": ["站在栏杆或树下，身体侧 3/4 对光，肩膀垂下来", "手机略低于眼睛，2 倍", "下巴往上顶出去，能看到一点脖子侧面，别真的抬成望天"], "p": "2×，曝光压 −0.3", "c": "脸在左上，留出下巴到肩的斜线", "d": "约 1 米，机位略低于眼"}, {"img": "img/x-53.jpg", "thumb": "img/t-53.jpg", "cat": "近景", "title": "低头微侧 · 抱点东西", "s": ["蹲下或坐低，怀里抱个包/玩偶", "手机齐眼，退 1.2 米", "头微微低、下巴收，眼睛抬起来看镜头"], "p": "1×，点脸测光", "c": "人占中间，头略低于中线上", "d": "1–1.2 米，机位齐眼"}, {"img": "img/x-54.jpg", "thumb": "img/t-54.jpg", "cat": "近景", "title": "2/3 侧脸 · 看镜头微侧", "s": ["站在能当背景的墙或站台前，身体侧 30 度", "手机齐眼，退 1.5 米，2 倍", "头转回来 2/3 对镜头，微微歪一点，别正对"], "p": "2×，人像模式虚化背景", "c": "脸贴右三分线，左边留空", "d": "1.5 米，机位齐眼"}, {"img": "img/x-55.jpg", "thumb": "img/t-55.jpg", "cat": "近景", "title": "围巾包脸 · 侧光", "s": ["站在斜射的窗光或夕阳下，身体侧对光", "手机齐眼，退 1 米", "围巾（或衣领）拉到脸颊两侧，把脸圈小，光打在脸的侧边"], "p": "1×，点脸锁曝光，别开闪光", "c": "脸在光里，暗部占右下", "d": "约 1 米，机位齐眼"}, {"img": "img/x-56.jpg", "thumb": "img/t-56.jpg", "cat": "近景", "title": "蹲下回眸 · 抱宠物", "s": ["蹲低，身体侧对镜头，怀里抱只狗或包", "手机降到蹲着的人齐眼高度，退 1.5 米", "数三下再回头，回头那一下连拍"], "p": "连拍，回头时按", "c": "人占左下，宠物进画面下沿", "d": "1.5 米，机位与蹲姿齐眼"}, {"img": "img/card-profile.jpg", "thumb": "img/card-profile.jpg", "cat": "近景", "title": "侧脸 · 下巴抬 45 度", "s": ["身体别动，只把头转过来，整个人扭过去会显得背厚", "手机跟眼睛同高、离 1 米左右，切 2 倍，别用 1 倍怼脸", "下巴抬 45 度、头顶往镜头方向倒，眼珠往上瞟，下颌线收紧再按"], "p": "2× 人像模式，脸占画面上 2/3，曝光压 −0.3 更显皮肤", "c": "侧脸轮廓放右三分线，后脑留空，背景虚化成绿色块", "d": "0.8–1 米，机位与眼睛齐平"}, {"img": "img/x-13.jpg", "thumb": "img/t-13.jpg", "cat": "街拍", "title": "靠墙单脚站", "s": ["找一面干净的墙，侧身站", "手机齐腰，退到 3 米", "一只脚踩墙，手插兜，下巴微抬"], "p": "1x，阴天开 HDR", "c": "人放右三分线，墙面占三分之二", "d": "约 3 米，机位齐腰"}, {"img": "img/x-14.jpg", "thumb": "img/t-14.jpg", "cat": "街拍", "title": "路口停下回头", "s": ["走到斑马线中间站定", "手机齐胸，退到 4 米", "背对镜头，数三下再回头，连拍"], "p": "连拍，红灯时按", "c": "人居中，马路往远处收", "d": "约 4 米，机位齐胸"}, {"img": "img/x-15.jpg", "thumb": "img/t-15.jpg", "cat": "街拍", "title": "蹲下托腮", "s": ["找一面涂鸦墙，靠着蹲下", "手机齐肩，略往下压", "一只手托下巴，另一只垂地，看镜头"], "p": "1x，点脸测光", "c": "人占左下三分之二，墙当背景", "d": "约 2.5 米，机位齐肩略俯"}, {"img": "img/x-16.jpg", "thumb": "img/t-16.jpg", "cat": "街拍", "title": "正面走近", "s": ["站在 2 米外，正对镜头", "手机齐胸，边退边拍", "往前走，看镜头，走三步连按"], "p": "连拍，边走边按", "c": "半身：头在上三分之一", "d": "约 2 米，机位齐胸"}, {"img": "img/x-17.jpg", "thumb": "img/t-17.jpg", "cat": "街拍", "title": "吃冰淇淋侧脸", "s": ["侧身站，脸转 45 度", "手机齐眼，稍稍靠近", "低头咬一口，别抬眼看镜头"], "p": "1x，靠自然光", "c": "人占右三分之二，左边留街景", "d": "约 1.5 米，机位齐眼"}, {"img": "img/x-18.jpg", "thumb": "img/t-18.jpg", "cat": "街拍", "title": "双手举过头顶", "s": ["站在巷子中间，正对镜头", "手机齐腰，退到 3 米，带一点街道纵深", "两只手举过头顶、掌心相对，身体往一侧歪"], "p": "1x，逆光点脸测光", "c": "人居中，街道往远处收", "d": "约 3 米，机位齐腰"}, {"img": "img/x-19.jpg", "thumb": "img/t-19.jpg", "cat": "街拍", "title": "坐台阶低头", "s": ["坐在台阶上，一条腿伸直", "手机举高，几乎垂直往下俯拍", "低头看镜头，手撑在身后"], "p": "1x，俯拍时点脸测光", "c": "人躺成对角线，台阶占左下", "d": "约 1.5 米，机位在头顶上方"}, {"img": "img/x-20.jpg", "thumb": "img/t-20.jpg", "cat": "街拍", "title": "街头正面站", "s": ["站在店门口，脚分开", "手机齐腰，退 2.5 米", "双手抓包带，肩膀放松，看镜头"], "p": "1x，别用人像模式（背景要清楚）", "c": "人居中，招牌压在头顶上方", "d": "约 2.5 米，机位齐腰"}, {"img": "img/x-21.jpg", "thumb": "img/t-21.jpg", "cat": "街拍", "title": "红墙前走路", "s": ["沿着红墙走，侧对镜头", "手机齐腰，站到 4 米外", "迈开步子的那一下按，别停下来摆"], "p": "连拍", "c": "人靠右三分线，墙面占左侧", "d": "约 4 米，机位齐腰"}, {"img": "img/x-22.jpg", "thumb": "img/t-22.jpg", "cat": "街拍", "title": "坐台阶抱膝", "s": ["坐在台阶上，膝盖收起来", "手机齐胸，退 2 米", "两只手抱膝，脸侧过来靠手臂"], "p": "1x，靠自然光", "c": "人占左下，街景占右上", "d": "约 2 米，机位齐胸"}, {"img": "img/x-65.jpg", "thumb": "img/t-65.jpg", "cat": "街拍", "title": "靠墙微斜 · 双手垂", "s": ["背靠干净的墙，身体离墙一拳", "手机齐腰，退 2.5 米", "上身往墙那边斜一点，两只手自然垂着，脚一前一后"], "p": "1×，别开人像（要留墙面纹理）", "c": "人靠右三分线，墙面占左侧三分之二", "d": "约 2.5 米，机位齐腰"}, {"img": "img/x-66.jpg", "thumb": "img/t-66.jpg", "cat": "街拍", "title": "稍稍顶胯 · 单手撑腰", "s": ["侧身站在店门口，脚分开", "手机齐腰，退 3 米", "胯往一侧顶出去一点，一只手撑腰，另一只手拎包"], "p": "1×，逆光时点脸压暗", "c": "人居中，招牌压头顶上方", "d": "约 3 米，机位齐腰"}, {"img": "img/x-67.jpg", "thumb": "img/t-67.jpg", "cat": "街拍", "title": "双腿交叉 · 靠着墙", "s": ["侧对镜头，一条腿绕到另一条前面", "手机齐胸，退 2.5 米", "双腿交叉站，上半身靠墙，头往墙那边歪"], "p": "1×，靠墙时注意别拍到电箱", "c": "人占右三分之二，砖墙留纹理", "d": "约 2.5 米，机位齐胸"}, {"img": "img/x-68.jpg", "thumb": "img/t-68.jpg", "cat": "街拍", "title": "双手提包 · 歪头笑", "s": ["站在街中间，脚一前一后", "手机齐腰，退 3 米，背景带一点街道纵深", "两只手把包提到身前，头往一侧歪，笑"], "p": "1×，连拍抓笑开那一下", "c": "人居中偏右，马路往远处收", "d": "约 3 米，机位齐腰"}, {"img": "img/x-23.jpg", "thumb": "img/t-23.jpg", "cat": "咖啡店", "title": "人物居中", "s": ["坐在靠窗位置，人正对镜头", "手机齐眼，退到 1.2 米", "杯子放桌上，手扶着，看镜头笑"], "p": "1x，别开闪光，靠窗自然光", "c": "人在中间，桌面占下三分之一", "d": "约 1.2 米，机位齐眼"}, {"img": "img/x-24.jpg", "thumb": "img/t-24.jpg", "cat": "咖啡店", "title": "杯口挡脸", "s": ["坐直，肩膀放松", "手机齐眼，略低一点", "杯子举到嘴巴前面，露出眼睛"], "p": "1x，点杯子测光", "c": "人物在下两格，上方留墙", "d": "约 1 米，机位齐眼"}, {"img": "img/x-25.jpg", "thumb": "img/t-25.jpg", "cat": "咖啡店", "title": "双手捧脸", "s": ["手肘撑在桌上，身体前倾", "手机齐眼，别仰拍", "两只手掌贴脸颊，手指并拢"], "p": "1x，人像模式虚化背景", "c": "人物在上两格，桌面压底部", "d": "约 1 米，机位齐眼"}, {"img": "img/x-26.jpg", "thumb": "img/t-26.jpg", "cat": "咖啡店", "title": "双手圈眼", "s": ["正对镜头坐好", "手机齐眼，退到 0.8 米", "拇指食指围成两个圈放在眼睛上，笑"], "p": "1x，点脸锁曝光", "c": "人物靠下两格，头顶留空", "d": "约 0.8 米，机位齐眼"}, {"img": "img/x-27.jpg", "thumb": "img/t-27.jpg", "cat": "咖啡店", "title": "眼神靠右", "s": ["脸正对镜头，身体侧一点", "手机齐眼，窗光从侧面来", "眼珠往右看，不看镜头"], "p": "1x，靠窗光别补光", "c": "人占中间，右侧留出窗光", "d": "约 1 米，机位齐眼"}, {"img": "img/x-28.jpg", "thumb": "img/t-28.jpg", "cat": "咖啡店", "title": "托腮看镜头", "s": ["手肘撑桌，身体微微前倾", "手机齐眼，退 1.2 米", "掌心托住一侧脸，另一只手放桌上"], "p": "1x，别用广角贴近脸", "c": "半身：脸在上三分之一", "d": "约 1.2 米，机位齐眼"}, {"img": "img/x-29.jpg", "thumb": "img/t-29.jpg", "cat": "咖啡店", "title": "低头看手机", "s": ["坐直，手机拿在手里", "手机齐胸，退 1.5 米", "低头看屏幕，抬头前那一下连拍"], "p": "连拍，抓抬头前那一下", "c": "人占右三分之二，桌面进画面", "d": "约 1.5 米，机位齐胸"}, {"img": "img/x-30.jpg", "thumb": "img/t-30.jpg", "cat": "咖啡店", "title": "吃一口抬眼看", "s": ["叉子握好，手肘撑桌", "手机齐眼，退 1 米", "叉子送到嘴边停住，眼睛抬起来"], "p": "1x，逆光点脸测光", "c": "人居中，餐具进画面下部", "d": "约 1 米，机位齐眼"}, {"img": "img/x-31.jpg", "thumb": "img/t-31.jpg", "cat": "咖啡店", "title": "双手端盘站姿", "s": ["站在墙灯旁，侧身 30 度", "手机齐腰，退 2 米", "盘子端到胸口高度，看镜头"], "p": "1x，靠墙灯补光", "c": "全身：脚踩画面下沿", "d": "约 2 米，机位齐腰"}, {"img": "img/x-32.jpg", "thumb": "img/t-32.jpg", "cat": "咖啡店", "title": "双手交叠撑下巴", "s": ["坐在桌前，手肘撑住", "手机齐眼，退 1.2 米", "两只手叠起来托下巴，笑"], "p": "1x，人像模式", "c": "半身：眼睛在上三分之一", "d": "约 1.2 米，机位齐眼"}, {"img": "img/x-33.jpg", "thumb": "img/t-33.jpg", "cat": "咖啡店", "title": "靠灯托腮", "s": ["坐到靠墙的灯下面", "手机齐眼，退 1.2 米", "一只手托腮，另一只手放桌上，看镜头"], "p": "1x，靠灯自然光，别开闪光", "c": "人在右侧三分线，灯在左上", "d": "约 1.2 米，机位齐眼"}, {"img": "img/x-34.jpg", "thumb": "img/t-34.jpg", "cat": "咖啡店", "title": "捧杯贴脸", "s": ["坐直，双手捧杯", "手机齐眼，退 1 米", "杯子举到脸旁边，脸颊贴过去，笑"], "p": "1x，对焦在眼睛", "c": "半身：脸在上三分之一", "d": "约 1 米，机位齐眼"}, {"img": "img/x-35.jpg", "thumb": "img/t-35.jpg", "cat": "咖啡店", "title": "低头看杯", "s": ["侧对窗坐，杯放桌上", "手机齐胸，从侧后方 45 度拍", "低头看杯子，别管镜头"], "p": "1x，逆光点脸压暗一格", "c": "人靠左下，窗光在右上", "d": "约 1.5 米，机位齐胸"}, {"img": "img/x-36.jpg", "thumb": "img/t-36.jpg", "cat": "咖啡店", "title": "端盘坐姿", "s": ["坐在窗边，盘子端在手上", "手机齐胸，退 1.5 米", "盘子端到胸前，另一只手拿叉，低头笑"], "p": "1x，阳光直射时点脸测光", "c": "人占中间，桌上餐具进画面", "d": "约 1.5 米，机位齐胸"}, {"img": "img/x-81.jpg", "thumb": "img/t-81.jpg", "cat": "咖啡店", "title": "端碗递镜头 · 0.7×", "s": ["别把碗端在胸前，会把脸挡住", "把碗端起来往镜头前递，让碗占画面下半", "打开 0.7×，镜头贴近食物，脸留在碗后面"], "p": "0.7× 超广角，贴近食物", "c": "碗占下半屏，脸在上半屏右侧", "d": "手臂伸向镜头，约 30 厘米"}, {"img": "img/x-82.jpg", "thumb": "img/t-82.jpg", "cat": "咖啡店", "title": "叉蛋糕错位 · 假装喂镜头", "s": ["不要自己低头吃蛋糕，会没有互动感", "叉起一小块蛋糕，递向镜头前", "摄影师在对面用错位拍：蛋糕放左下，脸放右上，张嘴笑"], "p": "1×，人像模式", "c": "蛋糕/叉子放左下，脸放右上三分线", "d": "餐桌对面，约 1 米"}, {"img": "img/x-83.jpg", "thumb": "img/t-83.jpg", "cat": "咖啡店", "title": "0.5× 贴近食物 · 刀叉入镜", "s": ["别正坐举着刀叉拍全身", "手机切 0.5× 超广角，镜头降到桌面、贴近菜", "叉子从画面边缘伸进去，人在后面做吃的样子"], "p": "0.5× 超广角，镜头离菜 10–15 厘米", "c": "食物占前景 2/3，人放后景上半", "d": "镜头贴近桌面，离菜 10–15 厘米"}, {"img": "img/x-84.jpg", "thumb": "img/t-84.jpg", "cat": "咖啡店", "title": "干杯 + 托腮 · 双人互动", "s": ["自己拿饮料拍会像摆拍，缺少互动感", "让对面朋友/摄影师举杯跟你碰，杯子放左侧前景", "另一只手托腮，笑着看镜头或看杯子"], "p": "1×，人像模式，靠店里的暖光", "c": "杯子放左侧前景，人放右侧三分线", "d": "餐桌对面，约 1 米"}, {"img": "img/x-37.jpg", "thumb": "img/t-37.jpg", "cat": "草地", "title": "坐下手托下巴", "s": ["盘腿坐，身体侧 30 度", "手机齐胸，退到 3 米", "手肘撑膝，手背托下巴，看镜头"], "p": "1x，点脸测光", "c": "人居中，天占上三分之一", "d": "约 3 米，机位齐胸"}, {"img": "img/x-38.jpg", "thumb": "img/t-38.jpg", "cat": "草地", "title": "侧面拍照", "s": ["侧身坐，一条腿弯", "手机齐胸，退 2.5 米", "一只手举手机假装在拍，脸转 3/4"], "p": "1x", "c": "侧身 3/4 脸，背景留山脊", "d": "约 2.5 米，机位齐胸"}, {"img": "img/x-39.jpg", "thumb": "img/t-39.jpg", "cat": "草地", "title": "躺在草坪上", "s": ["侧躺在草地上，头朝镜头", "手机压到草面高度，几乎贴地", "一条腿弯起来，手放头边，别僵"], "p": "1x，低机位，点脸测光", "c": "人躺成对角线，草占下三分之二", "d": "约 3 米，机位贴地"}, {"img": "img/x-40.jpg", "thumb": "img/t-40.jpg", "cat": "草地", "title": "背影跑", "s": ["背对镜头站好，往前跑", "手机齐腰，退到 4 米", "跑三步，全程连拍，别回头看镜头"], "p": "连拍，跑三步按一次", "c": "人居中偏下，天占上三分之二", "d": "约 4 米，机位齐腰"}, {"img": "img/x-41.jpg", "thumb": "img/t-41.jpg", "cat": "草地", "title": "双手叉腰", "s": ["正面站，脚分开与肩同宽", "手机齐腰，退 3 米", "双手撑腰，手肘往外张，抬头"], "p": "1x", "c": "全身：脚踩下沿，头顶留一格", "d": "约 3 米，机位齐腰"}, {"img": "img/x-42.jpg", "thumb": "img/t-42.jpg", "cat": "草地", "title": "背影张开双手跳", "s": ["背对镜头，先站好", "手机齐腰，退 3.5 米", "跳起来双手张开，跳到最高点按"], "p": "连拍，跳到最高点按", "c": "头顶留一格，脚离地不切", "d": "约 3.5 米，机位齐腰"}, {"img": "img/x-43.jpg", "thumb": "img/t-43.jpg", "cat": "草地", "title": "侧面弯腰手举天空", "s": ["侧对镜头站，脚前后分开", "手机齐胸，退 3 米", "上身往一侧弯，一只手往天上举"], "p": "1x，点天空测光压暗一格", "c": "天空占一半，人靠下三分之二", "d": "约 3 米，机位齐胸"}, {"img": "img/x-44.jpg", "thumb": "img/t-44.jpg", "cat": "草地", "title": "分开腿正面弯腰", "s": ["正面站，双脚分开一大步", "手机压到膝盖高，退 2.5 米", "上身前弯，双手撑膝盖，抬头看镜头"], "p": "1x，低机位", "c": "人居中，山脊压在腰线", "d": "约 2.5 米，机位压到膝盖"}, {"img": "img/x-45.jpg", "thumb": "img/t-45.jpg", "cat": "草地", "title": "张开手侧面弯腰抬腿", "s": ["侧身站，重心在一条腿", "手机齐腰，退 3 米", "一只手张开、一条腿抬起，同时往一侧弯"], "p": "连拍", "c": "全身：抬手那侧留空", "d": "约 3 米，机位齐腰"}, {"img": "img/card-temple.jpg", "thumb": "img/card-temple.jpg", "cat": "场景", "title": "古建筑正面全身", "s": ["站在建筑中轴线，退到 4 米", "手机竖直，齐胸高，别仰拍", "等没人走过再按，脚踩地砖线"], "p": "1x，关人像模式，点天空测光压暗两格", "c": "建筑左右顶满，人站正中偏下", "d": "约 4 米，机位齐胸"}, {"img": "img/card-summit.jpg", "thumb": "img/card-summit.jpg", "cat": "场景", "title": "山顶举手指天", "s": ["站在山脊线外侧，侧对镜头", "手机压到膝盖高，往上仰", "一只手举高指天，身体侧弯"], "p": "0.5x 广角，连拍，逆光点脸测光", "c": "地平线压到下 1/4，人靠右三分线", "d": "约 3 米，机位压到膝盖高"}, {"img": "img/card-rock.jpg", "thumb": "img/card-rock.jpg", "cat": "场景", "title": "石台张臂", "s": ["站在石台边上，脚一前一后", "手机贴地，镜头往上仰", "双手张开、腿分开，形成三角"], "p": "0.5x 广角，逆光点脸锁曝光", "c": "人居中，脚踩下沿，留一条石台", "d": "约 2 米，机位贴地"}, {"img": "img/card-bigchar.jpg", "thumb": "img/card-bigchar.jpg", "cat": "场景", "title": "沙滩摆大字", "s": ["站到浪线前面，背对海", "手机齐腰，退 3 米，竖拍", "手脚往四个方向张开，等浪退再按"], "p": "1x，连拍，等浪打上来再按", "c": "人占中间六格，海平线压腰线以下", "d": "约 3 米，机位齐腰"}, {"img": "img/card-walk.jpg", "thumb": "img/card-walk.jpg", "cat": "场景", "title": "沿海走", "s": ["沿着浪线横着走，侧对镜头", "手机齐腰，站到 3 米外", "迈开步子，手自然摆，别停"], "p": "1x，连拍，边走边拍不要停", "c": "人占中间三格，海平线卡腰线", "d": "约 3 米，机位齐腰"}, {"img": "img/x-72.jpg", "thumb": "img/t-72.jpg", "cat": "场景", "title": "高塔 · 人小塔大", "s": ["站在塔正下方的马路对面，人往画面边上靠", "手机压到胸口以下，往上仰 45 度", "人站在画面一侧只占一条，塔从头顶往上顶满"], "p": "0.5× 广角，仰拍，点天空测光压暗两格", "c": "塔占画面中轴，人靠左三分线", "d": "约 3 米，机位压到胸口以下"}, {"img": "img/x-73.jpg", "thumb": "img/t-73.jpg", "cat": "场景", "title": "塔下一半 · 手扶帽抬头", "s": ["站在塔脚，身体侧对塔", "手机几乎垂直往上仰", "一只手扶帽檐，头抬起来看塔顶，别笑僵"], "p": "0.5× 广角，逆光点脸", "c": "塔占上半张，人压右下", "d": "约 1.5 米，机位几乎贴地仰拍"}, {"img": "img/card-snow.jpg", "thumb": "img/card-snow.jpg", "cat": "场景", "title": "雪山人像 · 人在右下四格", "s": ["站在经幡或栏杆前，人离镜头约 5 米，正对镜头、重心压在一条腿上", "手机举到胸口高度，跟雪山平行；切 4 倍变焦；把人塞进右下角那四格", "让人抬手打招呼、下巴微抬，上半片全留给雪山，再按"], "p": "4× 长焦（第一机位）／2×（站 2 米内的中景）／0.6× 拍大全景", "c": "人放右下四格；中景把头压在十字线交点上；坐着拍把人压三分线", "d": "远景 5 米；中景 2 米；坐姿蹲下平视"}, {"img": "img/x-76.jpg", "thumb": "img/t-76.jpg", "cat": "圣诞树", "title": "大圣诞树 · 远退三步留树尖", "s": ["先离人群远一点：人离树约 2 步，摄影师再退约 12 步", "摄影师蹲下，手机放大 3×，打开闪光灯、曝光压到 −0.7", "手机上端往自己这边扣，让树尖落在线上方、树身落在右边竖线"], "p": "3×，开闪光灯，曝光 −0.7", "c": "树尖在线上方，树身压右侧竖线；人放中间偏右", "d": "人离树 2 步；摄影师再退 12 步，蹲拍"}, {"img": "img/x-77.jpg", "thumb": "img/t-77.jpg", "cat": "圣诞树", "title": "小圣诞树 · 蹲下平行拍", "s": ["站到两棵小圣诞树中间，人贴近其中一棵，让前后都有树", "摄影师蹲下，手机和树排平行；放大 2.5–2.8×，开闪光灯", "借树上的暖灯补面光，把眼睛放在右上交叉点，下巴微抬看镜头"], "p": "2.5–2.8×，开闪光灯，曝光 −0.7", "c": "眼睛放右上交叉点；前树占左，后树包住人", "d": "人离树半步；摄影师蹲下，和树排平行"}, {"img": "img/x-78.jpg", "thumb": "img/t-78.jpg", "cat": "圣诞树", "title": "藏进树里 · 前树遮肩", "s": ["站在两棵雪松之间，身体靠近前面那棵", "让前面的枝叶遮掉半边肩膀，脸从树缝里露出来", "摄影师蹲下，开 2–3× 和闪光灯，把后面杂乱人群压掉"], "p": "2–3×，开闪光灯", "c": "前树遮左肩，脸留在右侧空白格", "d": "约 1 米，蹲拍"}, {"img": "img/x-79.jpg", "thumb": "img/t-79.jpg", "cat": "圣诞树", "title": "男友不入镜 · 树间伸手互动", "s": ["两个人站到两棵圣诞树中间，中间留两手臂的距离", "拍的人站高一点往下拍，能避开后面的人", "女生伸手去碰树：手放在九宫格最下一格，眼睛放在中间横线，笑开再按"], "p": "高机位俯拍，约 2×，开闪光灯", "c": "手在最下一格，眼睛在中间横线；两棵树从两边夹住画面", "d": "两树之间两臂宽；摄影师站高往下拍"}, {"img": "img/x-80.jpg", "thumb": "img/t-80.jpg", "cat": "圣诞树", "title": "牵手男友视角 · 手放最下格", "s": ["女生坐在圣诞树前，一只手伸向镜头", "拍的人站在正前方，牵住她的手，手放在九宫格最下一格", "女生的眼睛放在中间横线，笑着看镜头，树和灯光留在后景"], "p": "1×，人像模式，开闪光灯", "c": "手在最下格，眼睛在中间横线；人放右上三分线", "d": "约 1 米，坐姿平拍"}, {"img": "img/x-57.jpg", "thumb": "img/t-57.jpg", "cat": "坐姿", "title": "双手撑椅 · 翘腿", "s": ["坐在台阶或椅子边缘，只坐三分之一", "手机齐胸，退 2 米", "两只手撑在身体两侧，一条腿翘到另一条上，脚背绷直"], "p": "1×，别俯拍，会显腿短", "c": "全身：脚离画面下沿留一条", "d": "约 2 米，机位齐胸"}, {"img": "img/x-58.jpg", "thumb": "img/t-58.jpg", "cat": "坐姿", "title": "手挡下巴 · 上身前倾", "s": ["坐好，上身往前倾一点", "手机齐眼，略高于视平线", "手背贴下巴，另一只手放腿上，眼睛看镜头"], "p": "1×，人像模式", "c": "脸在上三分之一，腿往右下延伸", "d": "约 1.8 米，机位略高"}, {"img": "img/x-59.jpg", "thumb": "img/t-59.jpg", "cat": "坐姿", "title": "双手撑住 · 上身微仰", "s": ["坐边缘，上身往后靠 15 度", "手机齐腰，退 2 米", "两只手撑在身后，上身微仰，一条腿翘起脚尖往下点"], "p": "1×，点脸测光", "c": "人占中间，腿伸向画面右下角", "d": "约 2 米，机位齐腰"}, {"img": "img/x-60.jpg", "thumb": "img/t-60.jpg", "cat": "坐姿", "title": "手撩头发 · 一条腿屈", "s": ["坐在台阶上，一条腿屈起来", "手机齐胸，退 1.8 米", "一只手绕过耳后撩头发，另一只手撑在腿边"], "p": "连拍，撩到一半时按", "c": "人占右三分之二，屈起的膝盖当三角", "d": "约 1.8 米，机位齐胸"}, {"img": "img/x-61.jpg", "thumb": "img/t-61.jpg", "cat": "坐姿", "title": "张开手 · 拍腿伸直", "s": ["坐低一点，两条腿往前伸直", "手机压到腰部以下，稍微仰拍", "两只手往两侧张开，掌心朝上，头歪向一边"], "p": "1×，低机位拉长腿", "c": "腿占下半张，头顶留一格", "d": "约 2.2 米，机位压到腰下"}, {"img": "img/x-62.jpg", "thumb": "img/t-62.jpg", "cat": "坐姿", "title": "转头看镜头 · 翘腿坐", "s": ["侧着坐，双腿翘起来", "手机齐胸，正侧方 45 度", "先看前方，数三下再转头看镜头，转的时候连拍"], "p": "连拍，转头时按", "c": "人靠左三分线，右侧留空", "d": "约 2 米，机位齐胸"}, {"img": "img/x-63.jpg", "thumb": "img/t-63.jpg", "cat": "坐姿", "title": "抬头看 · 上身微左倾", "s": ["坐端正，肩膀往下沉", "手机齐眼，退 1.8 米", "头抬起来看镜头上方一点，上身往左歪，手搭腿上"], "p": "1×，点脸锁曝光", "c": "脸居中偏上，膝盖朝右下", "d": "约 1.8 米，机位齐眼"}, {"img": "img/x-64.jpg", "thumb": "img/t-64.jpg", "cat": "坐姿", "title": "上身微低 · 抬头看", "s": ["坐边缘，上身往前压低", "手机略微俯拍，退 1.6 米", "上身低下去，只把头抬起来看镜头，下巴别收"], "p": "1×，俯拍时点脸测光", "c": "头在下两格，视线正对镜头", "d": "约 1.6 米，机位略高"}];
+const state = {cat:"全部", view:"book", idx:0, filtered:CARDS.slice(), dir:0};
 
-  function vis(){ return pages.filter(function(p){ return !p.hidden; }); }
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const cats = ["全部"];
+CARDS.forEach(c => { if(!cats.includes(c.cat)) cats.push(c.cat); });
 
-  function markThumb(i){
-    [].forEach.call(document.querySelectorAll('.grid button'),function(b){
-      b.classList.toggle('on', b.dataset.i===String(i+1));
-    });
+function buildTabs(){
+  const box = $("#tabs");
+  box.innerHTML = cats.map(cat => {
+    const n = cat === "全部" ? CARDS.length : CARDS.filter(c => c.cat === cat).length;
+    return `<button type="button" data-cat="${esc(cat)}" class="${cat===state.cat?"on":""}">${esc(cat)} ${n}</button>`;
+  }).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => {
+    state.cat = b.dataset.cat;
+    state.filtered = state.cat === "全部" ? CARDS.slice() : CARDS.filter(c => c.cat === state.cat);
+    state.idx = 0;
+    buildTabs();
+    renderCard();
+    if(state.view === "grid") renderGroups();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+}
+
+let toastTimer;
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("on"), 1800);
+}
+
+function preload(i){
+  const list = state.filtered;
+  if(!list.length) return;
+  const c = list[(i + list.length) % list.length];
+  const im = new Image(); im.src = c.img;
+}
+
+function renderCard(){
+  const list = state.filtered;
+  if(!list.length) return;
+  state.idx = Math.max(0, Math.min(state.idx, list.length - 1));
+  const c = list[state.idx];
+  const book = $("#book");
+  book.innerHTML = `
+    <div class="frame" id="frame">
+      <img id="cardImg" src="${esc(c.img)}" alt="${esc(c.title)}" data-thumb="${esc(c.thumb)}" decoding="async">
+      <div class="gridlines"></div>
+      <span class="cat">${esc(c.cat)}</span>
+    </div>
+    <div class="cap">
+      <div class="row"><b>${esc(c.title)}</b><span class="idx">${String(state.idx+1).padStart(2,"0")} / ${list.length}</span></div>
+      <div class="steps">${c.s.map((x,i)=>`<span><i>${i+1}</i>${esc(x)}</span>`).join("")}</div>
+      <dl class="spec">
+        <dt>参数</dt><dd>${esc(c.p)}</dd>
+        <dt>构图</dt><dd>${esc(c.c)}</dd>
+        <dt>站位</dt><dd>${esc(c.d)}</dd>
+      </dl>
+    </div>`;
+  const img = $("#cardImg");
+  img.addEventListener("error", () => {
+    if(!img.dataset.fb){ img.dataset.fb = "1"; img.src = img.dataset.thumb; }
+  }, {once:true});
+  $("#frame").onclick = () => switchView("grid");
+  $("#cur").textContent = state.idx + 1;
+  $("#total").textContent = list.length;
+  book.style.opacity = "0";
+  book.style.transform = "translateX(" + (state.dir === -1 ? "-10px" : state.dir === 1 ? "10px" : "0") + ")";
+  requestAnimationFrame(() => {
+    book.style.transition = "opacity .16s ease, transform .16s ease";
+    book.style.opacity = "1"; book.style.transform = "none";
+  });
+  setTimeout(() => { preload(state.idx + 1); preload(state.idx - 1); }, 260);
+}
+
+function go(delta){
+  const n = state.filtered.length;
+  if(n <= 1) return;
+  state.idx = (state.idx + delta + n) % n;
+  state.dir = delta;
+  renderCard();
+  state.dir = 0;
+}
+
+function renderGroups(){
+  const box = $("#gridView");
+  const list = state.filtered;
+  const groups = [];
+  list.forEach(c => {
+    let g = groups.find(x => x.cat === c.cat);
+    if(!g){ g = {cat:c.cat, items:[]}; groups.push(g); }
+    g.items.push(c);
+  });
+  box.innerHTML = groups.map(g => `
+    <div class="group">
+      <h2>${esc(g.cat)} <em>${g.items.length} 张</em></h2>
+      <div class="grid">${g.items.map(c => `
+        <button class="item" type="button" data-img="${esc(c.img)}">
+          <img src="${esc(c.thumb)}" alt="${esc(c.title)}" loading="lazy" decoding="async">
+          <span>${esc(c.title)}</span>
+        </button>`).join("")}</div>
+    </div>`).join("");
+  box.querySelectorAll(".item").forEach(b => b.onclick = () => {
+    const i = state.filtered.findIndex(c => c.img === b.dataset.img);
+    if(i >= 0) state.idx = i;
+    state.view = "book";
+    $("#bookView").hidden = false;
+    $("#gridView").hidden = true;
+    $("#tabBook").classList.add("on"); $("#tabGrid").classList.remove("on");
+    renderCard();
+    window.scrollTo(0, 0);
+  });
+}
+
+function switchView(view){
+  state.view = view;
+  const isBook = view === "book";
+  $("#bookView").hidden = !isBook;
+  $("#gridView").hidden = isBook;
+  $("#tabBook").classList.toggle("on", isBook);
+  $("#tabGrid").classList.toggle("on", !isBook);
+  if(isBook) renderCard(); else renderGroups();
+  window.scrollTo(0, 0);
+}
+
+$("#tabBook").onclick = () => switchView("book");
+$("#tabGrid").onclick = () => switchView("grid");
+$("#prev").onclick = () => go(-1);
+$("#next").onclick = () => go(1);
+document.addEventListener("keydown", e => {
+  if(state.view !== "book") return;
+  if(e.key === "ArrowLeft") go(-1);
+  if(e.key === "ArrowRight") go(1);
+});
+
+// 滑动手势
+let sx = 0, sy = 0, tracking = false;
+const book = $("#book");
+book.addEventListener("touchstart", e => {
+  if(e.touches.length !== 1) return;
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+}, {passive:true});
+book.addEventListener("touchend", e => {
+  if(!tracking) return; tracking = false;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - sx, dy = t.clientY - sy;
+  if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) go(dx < 0 ? 1 : -1);
+}, {passive:true});
+
+buildTabs();
+renderCard();
+
+// ---------- Service Worker：离线 + 自动更新 ----------
+if("serviceWorker" in navigator){
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if(reloading) return;
+    reloading = true;
+    if(hadController){ location.reload(); }
+    else { warmCache(); }
+  });
+  function warmCache(){
+    if(!navigator.serviceWorker.controller) return;
+    const conn = navigator.connection || {};
+    if(conn.saveData || /2g/.test(conn.effectiveType || "")) return;
+    const urls = CARDS.map(c => new URL(c.img, location.href).href);
+    navigator.serviceWorker.controller.postMessage({type:"WARM", urls});
   }
-
-  function apply(cat){
-    cur=cat;
-    var all=(cat==='全部');
-    pages.forEach(function(p){ p.hidden=!all && p.dataset.cat!==cat; });
-    [].forEach.call(tabs.children,function(b){ b.classList.toggle('on', b.dataset.cat===cat); });
-    overview.hidden=!all;
-    grps.forEach(function(g){ g.hidden=(g.dataset.cat!==cat); });
-    toc.hidden=all;
-    var n=vis().length;
-    tot.textContent=n; nCat.textContent=n;
-    hint.textContent=all?'左右滑动翻页 · 一共 '+n+' 张':'只有「'+cat+'」的 '+n+' 张 · 左右滑动';
-    deck.scrollLeft=0; pos.textContent=n?1:0; markThumb(0);
-  }
-
-  tabs.addEventListener('click',function(e){
-    var b=e.target.closest('button'); if(!b) return;
-    apply(b.dataset.cat);
-    window.scrollTo({top:0,behavior:'smooth'});
-  });
-  back.addEventListener('click',function(){ apply('全部'); });
-
-  [].forEach.call(document.querySelectorAll('.ov button'),function(b){
-    b.addEventListener('click',function(){
-      apply(b.dataset.cat);
-      window.scrollTo({top:0,behavior:'smooth'});
-    });
-  });
-
-  var t;
-  deck.addEventListener('scroll',function(){
-    clearTimeout(t);
-    t=setTimeout(function(){
-      var w=deck.clientWidth||1;
-      var v=vis();
-      var i=Math.max(0,Math.min(v.length-1,Math.round(deck.scrollLeft/w)));
-      pos.textContent=i+1;
-      var idx=v[i]?pages.indexOf(v[i])+1:0;
-      markThumb(idx-1);
-    },80);
-  },{passive:true});
-
-  [].forEach.call(document.querySelectorAll('.grid button'),function(b){
-    b.addEventListener('click',function(){
-      var cat=b.dataset.cat, n=parseInt(b.dataset.i,10)-1;
-      if(cat!==cur) apply(cat);
-      var v=vis(), idx=v.indexOf(pages[n]);
-      deck.scrollLeft=Math.max(0,idx)*deck.clientWidth;
-      pos.textContent=idx+1;
-      markThumb(n);
-      window.scrollTo({top:0,behavior:'smooth'});
-    });
-  });
-
-  apply('全部');
-})();
+  navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(reg => {
+    warmCache();
+    let last = 0;
+    const check = () => {
+      const now = Date.now();
+      if(document.visibilityState === "visible" && now - last > 1800000){
+        last = now;
+        reg.update().catch(()=>{});
+      }
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>
