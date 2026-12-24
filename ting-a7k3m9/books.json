@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 17:42",
+ "updated": "2026-12-24 17:47",
  "items": [
   {
    "id": "hlm-1",
@@ -24,6 +24,28 @@
     {
      "src": "audio/novel-hlm-001-3.mp3",
      "min": "10 分钟"
+    }
+   ]
+  },
+  {
+   "id": "sanguo-1",
+   "kind": "novel",
+   "book": "sanguo",
+   "bookName": "三国演义",
+   "author": "罗贯中",
+   "chapter": 1,
+   "title": "三国演义 · 第一回　宴桃园豪杰三结义　斩黄巾英雄首立功",
+   "sub": "罗贯中 · 云健",
+   "voice": "云健",
+   "min": "23 分钟",
+   "segs": [
+    {
+     "src": "audio/novel-sanguo-001-1.mp3",
+     "min": "12 分钟"
+    },
+    {
+     "src": "audio/novel-sanguo-001-2.mp3",
+     "min": "11 分钟"
     }
    ]
   }
