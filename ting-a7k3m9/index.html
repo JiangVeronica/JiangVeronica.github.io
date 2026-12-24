@@ -245,16 +245,32 @@ a{color:#8fa79a}
 
   /* ===================== 素材清单 ===================== */
   var LIB = [
-    {id:'002', kind:'book', title:'下西洋 · 第一回（男声）', sub:'明 · 永乐三年', min:'31 分钟',
-     src:'audio/002-下西洋-第一回-云健.mp3'},
-    {id:'001', kind:'book', title:'汴河上的夜船（男声）', sub:'宋 · 漕运', min:'11 分钟',
-     src:'audio/001-汴河上的夜船-云健.mp3'},
-    {id:'001f', kind:'book', title:'汴河上的夜船（女声）', sub:'宋 · 漕运 · 晓晓', min:'10 分钟',
-     src:'audio/001-汴河上的夜船-晓晓.mp3'},
-    {id:'004', kind:'book', title:'下西洋 · 第二回（男声）', sub:'明 · 永乐三年', min:'12 分钟',
-     src:'audio/004-下西洋-第二回-云健.mp3'},
-    {id:'004f', kind:'book', title:'下西洋 · 第二回（女声）', sub:'明 · 永乐三年 · 晓晓', min:'11 分钟',
-     src:'audio/004-下西洋-第二回-晓晓.mp3'},
+    {id:'p01', kind:'poem', title:'静夜思', sub:'唐 · 李白', min:'1 分钟',
+     src:'audio/poem-01-静夜思-云健.mp3'},
+    {id:'p02', kind:'poem', title:'春晓', sub:'唐 · 孟浩然', min:'1 分钟',
+     src:'audio/poem-02-春晓-云健.mp3'},
+    {id:'p03', kind:'poem', title:'登鹳雀楼', sub:'唐 · 王之涣', min:'1 分钟',
+     src:'audio/poem-03-登鹳雀楼-云健.mp3'},
+    {id:'p04', kind:'poem', title:'江雪', sub:'唐 · 柳宗元', min:'1 分钟',
+     src:'audio/poem-04-江雪-云健.mp3'},
+    {id:'p05', kind:'poem', title:'山居秋暝', sub:'唐 · 王维', min:'1 分钟',
+     src:'audio/poem-05-山居秋暝-云健.mp3'},
+    {id:'p06', kind:'poem', title:'枫桥夜泊', sub:'唐 · 张继', min:'1 分钟',
+     src:'audio/poem-06-枫桥夜泊-云健.mp3'},
+    {id:'p07', kind:'poem', title:'水调歌头·明月几时有', sub:'宋 · 苏轼', min:'1 分钟',
+     src:'audio/poem-07-水调歌头-云健.mp3'},
+    {id:'p08', kind:'poem', title:'如梦令·常记溪亭日暮', sub:'宋 · 李清照', min:'1 分钟',
+     src:'audio/poem-08-如梦令-云健.mp3'},
+    {id:'p09', kind:'poem', title:'饮酒·其五', sub:'东晋 · 陶渊明', min:'1 分钟',
+     src:'audio/poem-09-饮酒其五-云健.mp3'},
+    {id:'p10', kind:'poem', title:'题西林壁', sub:'宋 · 苏轼', min:'1 分钟',
+     src:'audio/poem-10-题西林壁-云健.mp3'},
+    {id:'p11', kind:'poem', title:'岳阳楼记', sub:'宋 · 范仲淹', min:'2 分钟',
+     src:'audio/poem-11-岳阳楼记-云健.mp3'},
+    {id:'p12', kind:'poem', title:'滕王阁序', sub:'唐 · 王勃', min:'5 分钟',
+     src:'audio/poem-12-滕王阁序-云健.mp3'},
+    {id:'p13', kind:'poem', title:'梦游天姥吟留别', sub:'唐 · 李白', min:'2 分钟',
+     src:'audio/poem-13-梦游天姥吟留别-云健.mp3'},
 
     {id:'003', kind:'guide', title:'呼吸与身体', sub:'跟着走，不用记', min:'5 分钟',
      src:'audio/003-呼吸引导-云健.mp3', then:'n-rain'},
@@ -279,6 +295,8 @@ a{color:#8fa79a}
   }
 
   var GROUPS = [
+    {kind:'poem',  name:'古诗词'},
+    {kind:'novel', name:'四大名著'},
     {kind:'book',  name:'有声书'},
     {kind:'guide', name:'引导'},
     {kind:'noise', name:'背景音'}
@@ -289,7 +307,7 @@ a{color:#8fa79a}
   var $ = function(id){ return document.getElementById(id); };
   var audio = $('audio'), amb = $('amb'), play = $('play'), veil = $('veil'), card = $('card');
   var hud = $('hud'), bar = $('bar').firstElementChild;
-  var cur = null, curSrc = '', hudTimer = null, cardTimer = null, settleTimer = null, srcTimer = null;
+  var cur = null, curSeg = 0, curSrc = '', hudTimer = null, cardTimer = null, settleTimer = null, srcTimer = null;
   var AMBV = 1;                    // 背景音文件本身就是"垫底"音量，不用再衰减
                                    // （iPhone/iPad 上 JS 改不了音量，所以压音量必须做进文件里）
   var ambId = '';
@@ -370,10 +388,14 @@ a{color:#8fa79a}
     var it = byId(b.dataset.id);
     if(!it) return;
     if(it.kind === 'noise'){ toggleAmb(it); return; }
-    begin(it, resumePoint(it), false);
+    begin(it, resumePoint(it), false, resumeSeg(it));
   });
 
   render();
+
+  /* 四大名著清单是主机动态生成的，打开页面拉一次，之后每分钟看一眼有没有下一回 */
+  setTimeout(function(){ refreshNovels(); postNovelDone(); }, 400);
+  setInterval(function(){ refreshNovels(); }, 60000);
 
   /* ---------- 声音叠底 ---------- */
   function showHud(){
@@ -430,6 +452,11 @@ a{color:#8fa79a}
     if(L && L.id === it.id && !L.done && L.t > 15) return L.t;
     return 0;
   }
+  function resumeSeg(it){
+    var L = store.last;
+    if(L && L.id === it.id && !L.done && L.seg) return L.seg | 0;
+    return 0;
+  }
 
   /* ---------- 下一段有声书 ---------- */
   function nextBook(){
@@ -441,13 +468,34 @@ a{color:#8fa79a}
       var i = books.indexOf(cur);
       return books[(i + 1) % books.length];
     }
-    return books[0];
+    if(books.length) return books[0];
+    return nextPoem();   // 自己写的有声书删掉后，没书就接古诗词
+  }
+
+  /* ---------- 下一首古诗（循环） ---------- */
+  function nextPoem(){
+    var ps = LIB.filter(function(x){ return x.kind === 'poem'; });
+    if(!ps.length) return null;
+    if(cur && cur.kind === 'poem'){
+      var i = ps.indexOf(cur);
+      if(i < 0) i = ps.indexOf(byId(cur.id));
+      return ps[(i + 1) % ps.length];
+    }
+    return ps[0];
   }
 
   /* ---------- 播放 ---------- */
-  function begin(it, from, quick){
+  function begin(it, from, quick, segIdx){
+    if(!it) return;
     cur = it;
-    store.last = {id:it.id, t:from || 0, done:false, at:Date.now()};
+    var segs = it.segs || null;
+    var seg = 0;
+    if(segs && segs.length){
+      seg = Math.min(Math.max(0, segIdx | 0), segs.length - 1);
+    }
+    curSeg = seg;
+    var playSrc = segs ? segs[seg].src : it.src;
+    store.last = {id:it.id, t:from || 0, done:false, at:Date.now(), seg:seg};
     store.played = store.played || {};
     store.played[it.id] = true;
     save();
@@ -455,13 +503,15 @@ a{color:#8fa79a}
     play.classList.add('on');
     veil.classList.remove('settle');
     $('card-t').textContent = it.title;
-    $('card-s').textContent = (from > 15) ? ('接着上次 · ' + fmtTime(from)) : (it.sub || '');
+    var sub = it.sub || '';
+    if(segs && segs.length > 1) sub += ' · 第 ' + (seg + 1) + '/' + segs.length + ' 段';
+    $('card-s').textContent = (from > 15) ? ('接着上次 · ' + fmtTime(from)) : sub;
     card.classList.add('on');
     clearTimeout(cardTimer);
     cardTimer = setTimeout(function(){ card.classList.remove('on'); }, 3600);
 
-    audio.loop = !!it.loop;
-    var url = srcOf(it.src);
+    audio.loop = !!it.loop && !segs;
+    var url = srcOf(playSrc);
     var same = (url === curSrc);
     if(!same){ curSrc = url; audio.src = url; audio.load(); }
 
@@ -487,7 +537,7 @@ a{color:#8fa79a}
         useCDN = false;
         var at = from || 0;
         curSrc = '';
-        begin(it, at, quick);
+        begin(it, at, quick, seg);
       }
     }, 20000);
 
@@ -536,7 +586,7 @@ a{color:#8fa79a}
       useCDN = false;
       var at = audio.currentTime || 0;
       curSrc = '';
-      begin(cur, at, true);
+      begin(cur, at, true, curSeg);
     }
   });
 
@@ -552,25 +602,94 @@ a{color:#8fa79a}
     }
     // 每 5 秒记一次位置；关页面、刷新、关机都不会丢
     if(Math.floor(audio.currentTime) % 5 === 0){
-      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now()};
+      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now(), seg:curSeg};
       save();
     }
   });
 
   window.addEventListener('pagehide', function(){
-    if(cur && audio.currentTime > 15 && !cur.loop){
-      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now()};
+    if(cur && audio.currentTime > 15 && !cur.loop && !(cur.segs && cur.segs.length)){
+      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now(), seg:curSeg};
+      save();
+    } else if(cur && cur.segs && cur.segs.length && audio.currentTime > 5){
+      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now(), seg:curSeg};
       save();
     }
   });
 
   function stillOn(){ return !!(sleepAt && !fadeStart); }   // 定时还没到（或 90 分保险还在）
 
+  /* ---------- 四大名著：当前章清单 + 听完上报 ---------- */
+  /* 网页放的是根目录 books.json（主机只放当前这一回）。
+     听完回末最后一段，往 ntfy 喊一声；主机收到就删掉这一回、生成下一回。 */
+  var NOVEL_DONE_URL = 'https://ntfy.sh/jtdz-novel-a7k3m9xq8v2';
+  var novelPosted = '';
+  function novelDoneSet(){
+    try{ return JSON.parse(localStorage.getItem('jtdz.ndone') || '{}') || {}; }catch(e){ return {}; }
+  }
+  function postNovelDone(){
+    try{
+      var ids = Object.keys(novelDoneSet()).sort();
+      if(!ids.length) return;
+      var key = ids.join(',');
+      if(key === novelPosted) return;
+      novelPosted = key;
+      fetch(NOVEL_DONE_URL, {method:'POST', mode:'no-cors', body: 'jtdz noveldone ' + key}).catch(function(){});
+    }catch(e){}
+  }
+  function markNovelDone(id){
+    try{
+      var d = novelDoneSet();
+      d[id] = Date.now();
+      localStorage.setItem('jtdz.ndone', JSON.stringify(d));
+    }catch(e){}
+    postNovelDone();
+  }
+  function refreshNovels(){
+    return fetch('books.json?_=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(!d || !d.items) return null;
+        var done = novelDoneSet();
+        var items = d.items.filter(function(x){ return !done[x.id]; });
+        LIB = LIB.filter(function(x){ return x.kind !== 'novel'; }).concat(items);
+        render();
+        return items;
+      })
+      .catch(function(){ return null; });
+  }
+  function novelChapterEnded(it){
+    markNovelDone(it.id);
+    LIB = LIB.filter(function(x){ return x.id !== it.id; });
+    render();
+    refreshNovels().then(function(items){
+      var next = items && items.filter(function(x){ return x.book === it.book; })[0];
+      if(next){ begin(next, 0, true); return; }
+      // 主机可能要几分钟才能做好下一回；定时还开着就先接下一首古诗，别让声音突然断掉
+      if(stillOn()){
+        var p = nextPoem();
+        if(p) begin(p, 0, true);
+      } else {
+        $('btn-pause').textContent = '继续';
+        updateHudNote(true);
+      }
+    });
+  }
+
   audio.addEventListener('ended', function(){
     if(!cur || cur.loop) return;
-    store.last = {id:cur.id, t:0, done:true, at:Date.now()};
+    store.last = {id:cur.id, t:0, done:true, at:Date.now(), seg:curSeg};
     save();
     if(cur.then){ var nx = byId(cur.then); if(nx) return begin(nx, 0, true); }
+    if(cur.kind === 'poem'){
+      var p = nextPoem();
+      if(p) return begin(p, 0, true);
+      return;
+    }
+    if(cur.kind === 'novel'){
+      if(cur.segs && curSeg < cur.segs.length - 1) return begin(cur, 0, true, curSeg + 1);
+      return novelChapterEnded(cur);
+    }
     if(cur.kind === 'book') return begin(nextBook(), 0, true);
     if(cur.kind === 'mine'){
       markMineDone(cur.id.replace('mine-', ''));
@@ -737,11 +856,14 @@ a{color:#8fa79a}
       var m = nextMine(); if(m) return playMine(m);
     }
     var i = LIB.indexOf(cur);
-    begin(LIB[(i + 1) % LIB.length], 0, true);
+    var seq = LIB.filter(function(x){ return x.kind !== 'noise'; });
+    var at = cur ? seq.indexOf(byId(cur.id) || cur) : -1;
+    if(at < 0) at = -1;
+    begin(seq[(at + 1) % seq.length], 0, true);
   };
   $('btn-out').onclick = function(){
     if(cur && audio.currentTime > 15 && !cur.loop){
-      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now()};
+      store.last = {id:cur.id, t:audio.currentTime, done:false, at:Date.now(), seg:curSeg};
       save();
     }
     audio.pause(); audio.loop = false;
