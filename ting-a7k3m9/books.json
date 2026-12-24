@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 17:47",
+ "updated": "2026-12-24 17:52",
  "items": [
   {
    "id": "hlm-1",
@@ -46,6 +46,28 @@
     {
      "src": "audio/novel-sanguo-001-2.mp3",
      "min": "11 分钟"
+    }
+   ]
+  },
+  {
+   "id": "shz-1",
+   "kind": "novel",
+   "book": "shz",
+   "bookName": "水浒传",
+   "author": "施耐庵",
+   "chapter": 1,
+   "title": "水浒传 · 楔子  张天师祈禳瘟疫 洪太尉误走妖魔",
+   "sub": "施耐庵 · 云健",
+   "voice": "云健",
+   "min": "25 分钟",
+   "segs": [
+    {
+     "src": "audio/novel-shz-001-1.mp3",
+     "min": "12 分钟"
+    },
+    {
+     "src": "audio/novel-shz-001-2.mp3",
+     "min": "13 分钟"
     }
    ]
   }
