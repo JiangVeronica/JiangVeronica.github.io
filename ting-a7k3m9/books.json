@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 17:52",
+ "updated": "2026-12-24 17:59",
  "items": [
   {
    "id": "hlm-1",
@@ -68,6 +68,32 @@
     {
      "src": "audio/novel-shz-001-2.mp3",
      "min": "13 分钟"
+    }
+   ]
+  },
+  {
+   "id": "xiyou-1",
+   "kind": "novel",
+   "book": "xiyou",
+   "bookName": "西游记",
+   "author": "吴承恩",
+   "chapter": 1,
+   "title": "西游记 · 第一回·灵根育孕源流出  心性修持大道生",
+   "sub": "吴承恩 · 云健",
+   "voice": "云健",
+   "min": "32 分钟",
+   "segs": [
+    {
+     "src": "audio/novel-xiyou-001-1.mp3",
+     "min": "13 分钟"
+    },
+    {
+     "src": "audio/novel-xiyou-001-2.mp3",
+     "min": "12 分钟"
+    },
+    {
+     "src": "audio/novel-xiyou-001-3.mp3",
+     "min": "7 分钟"
     }
    ]
   }
