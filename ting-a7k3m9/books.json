@@ -1,4 +1,31 @@
 {
- "updated": "2026-12-24 17:32",
- "items": []
+ "updated": "2026-12-24 17:42",
+ "items": [
+  {
+   "id": "hlm-1",
+   "kind": "novel",
+   "book": "hlm",
+   "bookName": "红楼梦",
+   "author": "曹雪芹",
+   "chapter": 1,
+   "title": "红楼梦 · 第一回 甄士隐梦幻识通灵　贾雨村风尘怀闺秀",
+   "sub": "曹雪芹 · 晓晓",
+   "voice": "晓晓",
+   "min": "33 分钟",
+   "segs": [
+    {
+     "src": "audio/novel-hlm-001-1.mp3",
+     "min": "11 分钟"
+    },
+    {
+     "src": "audio/novel-hlm-001-2.mp3",
+     "min": "11 分钟"
+    },
+    {
+     "src": "audio/novel-hlm-001-3.mp3",
+     "min": "10 分钟"
+    }
+   ]
+  }
+ ]
 }
