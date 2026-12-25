@@ -227,6 +227,9 @@ button{cursor:pointer;border:none;background:none;padding:0}
 .stock-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef3ee}
 .stock-row:last-child{border-bottom:0}
 .stock-row .stock-main{flex:1;min-width:0}
+.expire-line{font-size:10.5px;margin-top:5px;padding:3px 7px;border-radius:7px;background:#f4f7f3;color:#5f6f63;display:inline-block}
+.expire-line.soon{background:#fff4df;color:#a66a12}
+.expire-line.expired{background:#fdeceb;color:#b23b32}
 .stock-row .stock-name{font-size:12.5px;font-weight:650;color:#26342a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stock-row .stock-meta{font-size:10.5px;color:#8a968c;margin-top:2px}
 .check-line{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;background:#f7faf7;border:1px solid #e2ece5;border-radius:10px;font-size:12.5px;color:#435147;cursor:pointer}
@@ -364,10 +367,11 @@ button{cursor:pointer;border:none;background:none;padding:0}
       <div class="field"><label>购买日期 *</label><input id="iBuyDate" type="date"></div>
     </div>
     <div class="form-row">
-      <div class="field"><label>状态</label><select id="iStatus"><option value="active">使用中（在手边）</option><option value="family">家人使用（不在手边）</option><option value="retired">已退役</option><option value="sold">已卖出</option><option value="gifted">已送出（送人）</option></select></div>
+      <div class="field"><label>状态</label><select id="iStatus"><option value="active">使用中（在手边）</option><option value="family">家人使用（不在手边）</option><option value="retired">已退役（坏了/不能用了）</option><option value="sold">已卖出</option><option value="gifted">已送出（送人）</option></select></div>
       <div class="field"><label>目标日均 ¥/天（可选）</label><input id="iTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="如 10"></div>
     </div>
     <div class="form-row">
+      <div class="field"><label>到期日期（可选）</label><input id="iExpireDate" type="date"></div>
       <div class="field"><label class="check-line"><input type="checkbox" id="iConsumable">消耗品 · 记录剩余库存</label></div>
     </div>
     <div class="form-row hidden" id="rowStock">
@@ -508,6 +512,7 @@ function normalizeItem(x){
     targetDaily:(Number(x.targetDaily)>0?Number(x.targetDaily):0),
     source:x.source||'', orderNo:x.orderNo||'', pinned:!!x.pinned,
     consumable:!!x.consumable, unit:unit, qtyTotal:qtyTotal, qtyLeft:qtyLeft,
+    expireDate:(x.expireDate&&/^\d{4}-\d{2}-\d{2}$/.test(x.expireDate)?x.expireDate:''),
     createdAt:x.createdAt||Date.now(), updatedAt:Date.now()
   };
   if(st==='family'){
@@ -654,7 +659,17 @@ function renderHome(){
       goal='<div class="goal-wrap"><div class="goal-bar"><i style="width:'+ti.pct+'%"></i></div><div class="goal-text '+(ti.done?'done':'')+'"><span>目标 ¥'+ti.target+'/天</span><span>'+(ti.done?'已达标':'还差 '+fmtInt(ti.remaining)+' 天')+'</span></div></div>';
     }
     var soldNote=it.status==='sold'&&Number(it.soldPrice)>0?' · 卖价 '+fmtMoney(it.soldPrice,0):'';
-    var familyNote=it.status==='family'?'<div class="goal-text" style="margin-top:4px">不在手边 · 继续计入日均'+(it.familyDate?'（'+it.familyDate+' 起在家人处）':'（在家人处）')+'</div>':'';
+    var statusNote='';
+    if(it.status==='family')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.familyDate?it.familyDate+' 起在家人处 · ':'')+'不在手边 · 继续计入日均</div>';
+    else if(it.status==='sold'&&it.endDate)statusNote='<div class="goal-text" style="margin-top:4px">'+it.endDate+' 卖出'+soldNote+'</div>';
+    else if(it.status==='gifted')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.endDate?it.endDate+' 送出':'已送出')+'</div>';
+    else if(it.status==='retired')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.endDate?it.endDate+' 停用/损坏':'已退役')+'</div>';
+    var expireHtml='';
+    if(it.expireDate){
+      var de=Math.round((parseDate(it.expireDate)-parseDate(todayStr()))/86400000);
+      var etxt=de<0?'已过期 '+fmtInt(Math.abs(de))+' 天':(de===0?'今天到期':'还剩 '+fmtInt(de)+' 天');
+      expireHtml='<div class="expire-line '+(de<0?'expired':(de<=30?'soon':''))+'">到期 '+it.expireDate+' · '+etxt+'</div>';
+    }
     var stockHtml='';
     if(it.consumable){
       var left=Number(it.qtyLeft)||0,total=Number(it.qtyTotal)||1,unit=it.unit||'份',sp=stockPct(it);
@@ -668,7 +683,7 @@ function renderHome(){
       '<div class="item-main"><div class="item-name">'+esc(it.name)+'</div><div class="item-cat">'+esc(it.category||'其他')+'</div></div></div>'+
       '<div class="item-daily">'+fmtMoney(d)+'<small> /天</small></div>'+
       '<div class="item-foot"><span>已用 '+fmtInt(days)+' 天</span><span class="status-badge '+it.status+'">'+STATUS_LABEL[it.status]+'</span></div>'+
-      (soldNote?'<div class="goal-text" style="margin-top:4px">'+soldNote+'</div>':'')+familyNote+goal+stockHtml+'</div>';
+      statusNote+expireHtml+goal+stockHtml+'</div>';
   }).join('');
 }
 
@@ -866,7 +881,7 @@ function toggleEndRow(){
   var st=$('iStatus').value;
   $('rowEnd').classList.toggle('hidden',st==='active');
   $('rowSold').classList.toggle('hidden',st!=='sold');
-  $('endLabel').textContent=st==='sold'?'卖出日期':(st==='gifted'?'送出日期':(st==='family'?'交给家人日期（可选）':'退役日期'));
+  $('endLabel').textContent=st==='sold'?'卖出日期':(st==='gifted'?'送出日期':(st==='family'?'交给家人日期（可选）':'停用/损坏日期'));
   if(st!=='active'&&st!=='family'&&!$('iEndDate').value)$('iEndDate').value=todayStr();
 }
 function updateItemLive(){
@@ -895,6 +910,7 @@ function openItemSheet(id,prefill){
   $('iBuyDate').value=it?it.buyDate:(p.buyDate||todayStr());
   $('iBuyDate').max=todayStr();
   $('iStatus').value=it?it.status:'active';
+  $('iExpireDate').value=it?(it.expireDate||''):(p.expireDate||'');
   $('iTarget').value=it&&it.targetDaily?it.targetDaily:(p.targetDaily||'');
   $('iConsumable').checked=!!(it?it.consumable:p.consumable);
   $('iQtyTotal').value=it?it.qtyTotal:(p.qtyTotal||1);
@@ -941,6 +957,7 @@ function saveItemForm(ev){
     targetDaily:parseFloat($('iTarget').value)>0?parseFloat($('iTarget').value):0,
     source:$('iSource').value.trim(),orderNo:$('iOrderNo').value.trim(),
     consumable:cons,unit:unit,qtyTotal:qtyTotal,qtyLeft:cons?qtyLeft:qtyTotal,
+    expireDate:$('iExpireDate').value||'',
     pinned:old?old.pinned:false,createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()
   };
   if(st==='family'){
@@ -1085,11 +1102,11 @@ function exportJson(){
   download('日计库-备份-'+todayStr()+'.json',JSON.stringify(S,null,2),'application/json;charset=utf-8');
 }
 function exportCsv(){
-  var head=['id','名称','分类','买入价','购买日期','状态','结束日期','卖出价','目标日均','已用天数','日均成本','图标','备注','来源','订单号','消耗品','单位','总数量','剩余数量','家人使用日期'];
+  var head=['id','名称','分类','买入价','购买日期','状态','结束日期','卖出价','目标日均','已用天数','日均成本','图标','备注','来源','订单号','消耗品','单位','总数量','剩余数量','家人使用日期','到期日期'];
   function cell(v){v=v==null?'':String(v);return '"'+v.replace(/"/g,'""')+'"';}
   var lines=[head.map(cell).join(',')];
   S.items.forEach(function(i){
-    lines.push([i.id,i.name,i.category,i.price,i.buyDate,STATUS_LABEL[i.status],i.endDate||'',i.soldPrice||'',i.targetDaily||'',itemDays(i),itemDaily(i).toFixed(2),i.emoji||'',i.note||'',i.source||'',i.orderNo||'',i.consumable?'是':'否',i.unit||'',i.qtyTotal||'',i.qtyLeft,i.familyDate||''].map(cell).join(','));
+    lines.push([i.id,i.name,i.category,i.price,i.buyDate,STATUS_LABEL[i.status],i.endDate||'',i.soldPrice||'',i.targetDaily||'',itemDays(i),itemDaily(i).toFixed(2),i.emoji||'',i.note||'',i.source||'',i.orderNo||'',i.consumable?'是':'否',i.unit||'',i.qtyTotal||'',i.qtyLeft,i.familyDate||'',i.expireDate||''].map(cell).join(','));
   });
   download('日计库-'+todayStr()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
 }
@@ -1164,6 +1181,7 @@ function mapOrderItem(o){
     orderNo:String(firstKey(o,['orderNo','order_no','orderid','订单号','订单编号','订单ID'])).trim(),
     soldPrice:parseMoney(firstKey(o,['soldPrice','卖价','卖出价'])),
     familyDate:String(firstKey(o,['familyDate','家人使用日期','交给家人日期','家人日期'])).trim(),
+    expireDate:String(firstKey(o,['expireDate','到期日期','有效期','有效期至','expire','expiry'])).trim(),
     consumable:cons,unit:unit,qtyTotal:qtyTotal,qtyLeft:(qtyLeftRaw!==''&&qtyLeftRaw!=null)?qtyLeftRaw:qtyTotal};
   return normalizeItem(item);
 }
@@ -1180,8 +1198,10 @@ function importItemsArray(arr,replace){
   mapped.forEach(function(it){
     var k=itemKey(it), ex=keys[k];
     if(ex){
-      if(it.category&&it.category!=='其他'&&(!ex.category||ex.category==='其他')){ex.category=it.category;updated++;ex.updatedAt=Date.now();}
-      else skipped++;
+      var changed=false;
+      if(it.category&&it.category!=='其他'&&(!ex.category||ex.category==='其他')){ex.category=it.category;updated++;changed=true;ex.updatedAt=Date.now();}
+      if(it.expireDate&&!ex.expireDate){ex.expireDate=it.expireDate;ex.updatedAt=Date.now();}
+      if(!changed)skipped++;
       if(it.category&&S.categories.indexOf(it.category)<0)S.categories.push(it.category);
       return;
     }
