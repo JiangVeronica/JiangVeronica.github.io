@@ -243,7 +243,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
       <div class="save-tag" id="saveTag">已存本机</div>
     </div>
     <div class="summary-card">
-      <div class="sum-label">资产 <span class="tip">按使用中物品买入价</span></div>
+      <div class="sum-label" id="sumLabel">资产 <span class="tip">按使用中物品买入价</span></div>
       <div class="sum-big" id="sumAsset">¥0.00</div>
       <div class="sum-row">
         <div><div class="sum-k">总日均</div><div class="sum-v green" id="sumDaily">¥0.00</div></div>
@@ -464,7 +464,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
 (function(){
 'use strict';
 var LS_KEY='richang_item_book_v1';
-var DEFAULT_CATS=['电子数码','居家生活','服装箱包','学习','出行','其他'];
+var DEFAULT_CATS=['食品保健','服装箱包','美妆个护','居家生活','兴趣收藏','电子数码','虚拟服务','医疗健康','出行旅行','运动户外','学习办公','母婴宠物','其他'];
 var EMOJIS=['💻','📱','📷','🎧','⌚','🎮','🎸','📚','👕','👟','👜','🛋️','🪑','🏠','✈️','🚲','🧘','🔧','🎁','📦'];
 var STATUS_LABEL={active:'使用中',family:'家人使用',retired:'已退役',sold:'已卖出',gifted:'已送出'};
 var activeTab='home', homeStatus='all', homeCat='all', homeSort='daily_desc', searchText='';
@@ -559,11 +559,13 @@ var toastTimer=null;
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1900);}
 
 function activeItems(){return S.items.filter(function(i){return i.status==='active'||i.status==='family';});}
-function totals(){
-  var act=activeItems();
+function totals(cat){
+  var inCat=function(i){return !cat||cat==='all'||i.category===cat;};
+  var act=activeItems().filter(inCat);
   var asset=0,daily=0;
   act.forEach(function(i){asset+=Number(i.price)||0;daily+=itemDaily(i);});
-  return {asset:asset,daily:daily,active:act.length,home:S.items.filter(function(i){return i.status==='active';}).length,family:S.items.filter(function(i){return i.status==='family';}).length,retired:S.items.filter(function(i){return i.status==='retired';}).length,sold:S.items.filter(function(i){return i.status==='sold';}).length,gifted:S.items.filter(function(i){return i.status==='gifted';}).length,total:S.items.length};
+  var cnt=function(st){return S.items.filter(function(i){return inCat(i)&&i.status===st;}).length;};
+  return {asset:asset,daily:daily,active:act.length,home:cnt('active'),family:cnt('family'),retired:cnt('retired'),sold:cnt('sold'),gifted:cnt('gifted'),total:S.items.filter(inCat).length};
 }
 function targetInfo(it){
   var target=Number(it.targetDaily)||0;
@@ -598,13 +600,14 @@ function useOneItem(id){
 
 /* ---------- 渲染 ---------- */
 function allCategories(){
-  var arr=S.categories.slice();
+  var arr=DEFAULT_CATS.slice();
   S.items.forEach(function(i){if(i.category&&arr.indexOf(i.category)<0)arr.push(i.category);});
   S.wishlist.forEach(function(w){if(w.category&&arr.indexOf(w.category)<0)arr.push(w.category);});
   return arr;
 }
 function renderHome(){
-  var t=totals();
+  var t=totals(homeCat);
+  $('sumLabel').innerHTML=homeCat==='all'?'资产 <span class="tip">按使用中物品买入价</span>':'资产 <span class="tip">'+esc(homeCat)+'小计 · 按使用中物品买入价</span>';
   $('sumAsset').textContent=fmtMoney(t.asset);
   $('sumDaily').textContent=fmtMoney(t.daily);
   $('sumCount').textContent=t.active+' 件';
@@ -1172,15 +1175,20 @@ function importItemsArray(arr,replace){
   var mapped=(arr||[]).map(mapOrderItem).filter(Boolean);
   if(!mapped.length){toast('没有识别到有效物品（至少要有名称和价格）');return;}
   if(replace){S.items=[];}
-  var keys={};S.items.forEach(function(i){keys[itemKey(i)]=true;});
-  var added=0,skipped=0;
+  var keys={};S.items.forEach(function(i){keys[itemKey(i)]=i;});
+  var added=0,skipped=0,updated=0;
   mapped.forEach(function(it){
-    var k=itemKey(it);
-    if(keys[k]){skipped++;return;}
-    keys[k]=true;S.items.push(it);added++;
+    var k=itemKey(it), ex=keys[k];
+    if(ex){
+      if(it.category&&it.category!=='其他'&&(!ex.category||ex.category==='其他')){ex.category=it.category;updated++;ex.updatedAt=Date.now();}
+      else skipped++;
+      if(it.category&&S.categories.indexOf(it.category)<0)S.categories.push(it.category);
+      return;
+    }
+    keys[k]=it;S.items.push(it);added++;
     if(it.category&&S.categories.indexOf(it.category)<0)S.categories.push(it.category);
   });
-  save();renderAll();toast('导入完成：新增 '+added+' 件'+(skipped?'，跳过重复 '+skipped+' 件':''));
+  save();renderAll();toast('导入完成：新增 '+added+' 件'+(updated?'，补全分类 '+updated+' 件':'')+(skipped?'，跳过重复 '+skipped+' 件':''));
 }
 function importJsonFile(file){
   if(!file)return;
