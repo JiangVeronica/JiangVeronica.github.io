@@ -1272,11 +1272,24 @@ function dedupeKeys(i){
   if(src&&i.name&&i.buyDate)keys.push('n:'+src+'|'+String(i.name).trim().toLowerCase()+'|'+Number(i.price||0).toFixed(2)+'|'+i.buyDate);
   return keys;
 }
+function isOldYahooEstimate(i){
+  return i&&i.source==='雅虎邮箱'&&i.note&&i.note.indexOf('多商品订单按商品项数平均分摊整单实付')>=0;
+}
+function isNewYahooEstimate(i){
+  return i&&i.source==='雅虎邮箱'&&i.note&&i.note.indexOf('本单共')>=0&&i.note.indexOf('整单总价准确')>=0;
+}
+function updateYahooEstimate(ex,it){
+  if(isOldYahooEstimate(ex)&&isNewYahooEstimate(it)){
+    ex.price=it.price;ex.note=it.note;ex.updatedAt=Date.now();return true;
+  }
+  return false;
+}
 function mergeDuplicateInto(keep,dup){
   // 保留最早录入那条的状态、库存、到期日、备注等；如果它还是旧分类/没有二级，则用新导入的补齐
   if(!keep.subcategory&&dup.subcategory){keep.category=dup.category||keep.category;keep.subcategory=dup.subcategory;}
   else if((!keep.category||keep.category==='其他')&&dup.category&&dup.category!=='其他'){keep.category=dup.category;if(dup.subcategory)keep.subcategory=dup.subcategory;}
   ['expireDate','photo','source','orderNo','note','emoji'].forEach(function(f){if(!keep[f]&&dup[f])keep[f]=dup[f];});
+  updateYahooEstimate(keep,dup);
   keep.updatedAt=Date.now();
 }
 function duplicateGroups(){
@@ -1324,11 +1337,7 @@ function importItemsArray(arr,replace){
       }
       if(it.expireDate&&!ex.expireDate){ex.expireDate=it.expireDate;ex.updatedAt=Date.now();}
       // 兼容旧导入：把旧版雅虎“多商品平均分摊”的估算价格和备注更新为修正版本，保留用户自己改过的状态/库存/其他字段
-      var oldYahooEst=(ex.source==='雅虎邮箱')&&ex.note&&ex.note.indexOf('多商品订单按商品项数平均分摊整单实付')>=0;
-      var newYahooEst=it.source==='雅虎邮箱'&&it.note&&it.note.indexOf('本单共')>=0&&it.note.indexOf('整单总价准确')>=0;
-      if(oldYahooEst&&newYahooEst){
-        ex.price=it.price;ex.note=it.note;ex.updatedAt=Date.now();fixed++;changed=true;
-      }
+      if(updateYahooEstimate(ex,it)){fixed++;changed=true;}
       if(!changed)skipped++;
       if(it.category&&S.categories.indexOf(it.category)<0)S.categories.push(it.category);
       return;
@@ -1363,7 +1372,7 @@ function importJsonFile(file){
       var idSet={},keyMap={};
       S.items.forEach(function(i){idSet[i.id]=true;var k=itemKey(i);if(k)keyMap[k]=i;});
       S.wishlist.forEach(function(w){idSet[w.id]=true;});
-      var ai=0,aw=0,dupUpdated=0,dupSkipped=0;
+      var ai=0,aw=0,dupUpdated=0,dupSkipped=0,dupFixed=0;
       incoming.items.forEach(function(i){
         if(idSet[i.id]){dupSkipped++;return;}
         var k=itemKey(i),ex=k?keyMap[k]:null;
@@ -1372,6 +1381,7 @@ function importJsonFile(file){
           else if((!ex.category||ex.category==='其他')&&i.category&&i.category!=='其他'){ex.category=i.category;if(i.subcategory)ex.subcategory=i.subcategory;dupUpdated++;ex.updatedAt=Date.now();}
           if(i.expireDate&&!ex.expireDate)ex.expireDate=i.expireDate;
           if(i.photo&&!ex.photo)ex.photo=i.photo;
+          if(updateYahooEstimate(ex,i))dupFixed++;
           dupSkipped++;return;
         }
         S.items.push(i);idSet[i.id]=true;if(k)keyMap[k]=i;ai++;
@@ -1381,6 +1391,7 @@ function importJsonFile(file){
       save();renderAll();
       var msg=['物品 +'+ai+'，心愿 +'+aw];
       if(dupUpdated)msg.push('补全分类 '+dupUpdated+' 件');
+      if(dupFixed)msg.push('更新雅虎估算 '+dupFixed+' 件');
       if(dupSkipped)msg.push('跳过已有 '+dupSkipped+' 件');
       toast('合并完成：'+msg.join('，'));
     }catch(err){toast('读取失败：不是有效的 JSON');}
