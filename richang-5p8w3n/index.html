@@ -67,8 +67,10 @@ button{cursor:pointer;border:none;background:none;padding:0}
 .item-card{background:#fff;border-radius:16px;padding:12px 13px;box-shadow:0 1px 5px rgba(25,50,30,.035);position:relative;cursor:pointer;transition:transform .12s ease;border:1px solid rgba(234,239,234,.8);min-width:0}
 .item-card:active{transform:scale(.98)}
 .item-card.retired{opacity:.68}
+.item-card.usedup{opacity:.68}
 .item-card.sold{opacity:.82}
 .item-card.gifted{opacity:.72}
+.item-card.forother{opacity:.76}
 .item-card.family{opacity:.86}
 .item-top{display:flex;gap:11px;align-items:flex-start;min-width:0}
 .thumb{width:44px;height:44px;border-radius:12px;background:#f1f5f1;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex:0 0 44px}
@@ -82,8 +84,10 @@ button{cursor:pointer;border:none;background:none;padding:0}
 .status-badge{font-size:10px;border-radius:999px;padding:2px 6px;background:#f2f5f2;color:#718073;white-space:nowrap}
 .status-badge.active{background:var(--green-soft);color:var(--green-dark)}
 .status-badge.retired{background:#f1f1f1;color:#888}
+.status-badge.usedup{background:#eef3ee;color:#5f6f63}
 .status-badge.sold{background:#fff2e3;color:#b06d17}
 .status-badge.gifted{background:#eaf1fb;color:#42679b}
+.status-badge.forother{background:#fff0f4;color:#a34a67}
 .status-badge.family{background:#f3eefb;color:#7a5aa6}
 .pin-mark{position:absolute;top:9px;right:9px;font-size:11px;opacity:.65}
 .goal-wrap{margin-top:7px}
@@ -223,7 +227,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
 .stock-bar{height:4px;border-radius:2px;background:#eef3ee;overflow:hidden;margin:4px 0 0}
 .stock-bar i{display:block;height:100%;background:#2f8f63;border-radius:2px}
 .stock-bar.low i{background:#e09a3a}
-.stock-use{font-size:10.5px;padding:3px 9px;border-radius:999px;background:#e9f6ee;color:#1f7a4c;border:1px solid #d3ead9;white-space:nowrap;cursor:pointer}
+.stock-use{font-size:11.5px;padding:5px 12px;border-radius:999px;background:#e9f6ee;color:#1f7a4c;border:1px solid #cfe7d6;white-space:nowrap;cursor:pointer;font-weight:600}
 .stock-use:disabled{opacity:.45}
 .stock-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;background:#fff3e0;color:#b26a14}
 .stock-badge.out{background:#f3f5f3;color:#89958b}
@@ -237,6 +241,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
 .stock-row .stock-meta{font-size:10.5px;color:#8a968c;margin-top:2px}
 .check-line{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;background:#f7faf7;border:1px solid #e2ece5;border-radius:10px;font-size:12.5px;color:#435147;cursor:pointer}
 .check-line input{width:16px;height:16px;accent-color:#2f8f63;margin:0}
+.stock-tip{font-size:10.5px;color:#8a968c;line-height:1.5;margin:-3px 0 10px}
 </style>
 </head>
 <body>
@@ -375,18 +380,18 @@ button{cursor:pointer;border:none;background:none;padding:0}
       <div class="field"><label>购买日期 *</label><input id="iBuyDate" type="date"></div>
     </div>
     <div class="form-row">
-      <div class="field"><label>状态</label><select id="iStatus"><option value="active">使用中（在手边）</option><option value="family">家人使用（不在手边）</option><option value="retired">已退役（坏了/不能用了）</option><option value="sold">已卖出</option><option value="gifted">已送出（送人）</option></select></div>
+      <div class="field"><label>状态</label><select id="iStatus"><option value="active">使用中（在手边）</option><option value="family">家人使用（不在手边）</option><option value="usedup">用完了</option><option value="forother">给别人买的</option><option value="retired">已退役（坏了/不能用了）</option><option value="sold">已卖出</option><option value="gifted">已送出（送人）</option></select></div>
       <div class="field"><label>目标日均 ¥/天（可选）</label><input id="iTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="如 10"></div>
     </div>
     <div class="form-row">
       <div class="field"><label>到期日期（可选）</label><input id="iExpireDate" type="date"></div>
-      <div class="field"><label class="check-line"><input type="checkbox" id="iConsumable">消耗品 · 记录剩余库存</label></div>
+      <div class="field"><label class="check-line"><input type="checkbox" id="iConsumable">消耗品 · 点按钮扣库存</label></div>
     </div>
     <div class="form-row hidden" id="rowStock">
-      <div class="field"><label>总数量</label><input id="iQtyTotal" type="number" inputmode="numeric" min="1" step="1" placeholder="1"></div>
-      <div class="field"><label>剩余数量</label><input id="iQtyLeft" type="number" inputmode="numeric" min="0" step="1" placeholder="默认等于总数"></div>
+      <div class="field"><label>总数量（初始库存）</label><input id="iQtyTotal" type="number" inputmode="numeric" min="1" step="1" placeholder="1"></div>
       <div class="field" style="flex:.65"><label>单位</label><input id="iUnit" maxlength="6" placeholder="包/瓶/支"></div>
     </div>
+    <div class="stock-tip hidden" id="stockTip">保存后在物品卡上点「用掉 1」扣库存，扣到 0 自动变成「用完了」。</div>
     <div class="form-row hidden" id="rowEnd">
       <div class="field"><label id="endLabel">结束日期</label><input id="iEndDate" type="date"></div>
       <div class="field hidden" id="rowSold"><label>卖出价 ¥（可选）</label><input id="iSoldPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="实际卖了多少钱"></div>
@@ -499,7 +504,7 @@ var DEFAULT_CAT_TREE={
 var DEFAULT_CATS=Object.keys(DEFAULT_CAT_TREE);
 var LEGACY_CATS=['电子数码'];
 var EMOJIS=['💻','📱','📷','🎧','⌚','🎮','🎸','📚','👕','👟','👜','🛋️','🪑','🏠','✈️','🚲','🧘','🔧','🎁','📦'];
-var STATUS_LABEL={active:'使用中',family:'家人使用',retired:'已退役',sold:'已卖出',gifted:'已送出'};
+var STATUS_LABEL={active:'使用中',family:'家人使用',usedup:'用完了',forother:'给别人买的',retired:'已退役',sold:'已卖出',gifted:'已送出'};
 var activeTab='home', homeStatus='all', homeCat='all', homeSub='all', homeSort='daily_desc', searchText='';
 var editingId=null, editingWishId=null;
 var pendingPhoto=null, pendingWishPhoto=null;
@@ -524,7 +529,7 @@ function defaultState(){return {version:1,items:[],wishlist:[],categories:DEFAUL
 function normalizeItem(x){
   if(!x||!x.name)return null;
   var price=Number(x.price); if(!isFinite(price)||price<0)price=0;
-  var st=(x.status==='family'||x.status==='retired'||x.status==='sold'||x.status==='gifted')?x.status:'active';
+  var st=(x.status==='family'||x.status==='usedup'||x.status==='forother'||x.status==='retired'||x.status==='sold'||x.status==='gifted')?x.status:'active';
   var buy=x.buyDate&&/^\d{4}-\d{2}-\d{2}$/.test(x.buyDate)?x.buyDate:todayStr();
   if(buy>todayStr())buy=todayStr();
   var qtyTotal=Math.floor(Number(x.qtyTotal)||1);
@@ -548,7 +553,7 @@ function normalizeItem(x){
     var fdate=x.familyDate||x.endDate||'';
     if(fdate&&/^\d{4}-\d{2}-\d{2}$/.test(fdate))it.familyDate=fdate;
   }
-  if(st!=='active'&&st!=='family'){
+  if(st!=='active'&&st!=='family'&&st!=='forother'){
     var end=x.endDate&&/^\d{4}-\d{2}-\d{2}$/.test(x.endDate)?x.endDate:todayStr();
     it.endDate=end;
   }
@@ -599,7 +604,7 @@ function totals(cat,sub){
   var asset=0,daily=0;
   act.forEach(function(i){asset+=Number(i.price)||0;daily+=itemDaily(i);});
   var cnt=function(st){return S.items.filter(function(i){return inCat(i)&&i.status===st;}).length;};
-  return {asset:asset,daily:daily,active:act.length,home:cnt('active'),family:cnt('family'),retired:cnt('retired'),sold:cnt('sold'),gifted:cnt('gifted'),total:S.items.filter(inCat).length};
+  return {asset:asset,daily:daily,active:act.length,home:cnt('active'),family:cnt('family'),usedup:cnt('usedup'),forother:cnt('forother'),retired:cnt('retired'),sold:cnt('sold'),gifted:cnt('gifted'),total:S.items.filter(inCat).length};
 }
 function targetInfo(it){
   var target=Number(it.targetDaily)||0;
@@ -625,11 +630,11 @@ function useOneItem(id){
   var left=Number(it.qtyLeft)||0;
   if(left<=0){toast('「'+it.name+'」已经用完了');return;}
   it.qtyLeft=Math.max(0,left-1);it.updatedAt=Date.now();
-  if(it.qtyLeft===0&&confirm('「'+it.name+'」还剩 0 '+it.unit+'，要标记为已退役吗？')){
-    it.status='retired';it.endDate=todayStr();
+  if(it.qtyLeft===0){
+    it.status='usedup';it.endDate=todayStr();
   }
   save();renderAll();
-  toast('「'+it.name+'」还剩 '+it.qtyLeft+' '+it.unit);
+  toast(it.qtyLeft===0?'「'+it.name+'」用完了，已标记为用完了':'「'+it.name+'」还剩 '+it.qtyLeft+' '+it.unit);
 }
 
 /* ---------- 渲染 ---------- */
@@ -667,7 +672,7 @@ function renderHome(){
     if(homeSub!=='all'&&(i.subcategory||'')!==homeSub)return false;
     return true;
   }).length;
-  var tabs=[['all','全部',t.total],['active','在手',t.home],['family','家人使用',t.family],['consumable','消耗品',consCount],['retired','已退役',t.retired],['sold','已卖出',t.sold],['gifted','已送出',t.gifted]];
+  var tabs=[['all','全部',t.total],['active','在手',t.home],['family','家人使用',t.family],['consumable','消耗品',consCount],['usedup','用完了',t.usedup],['forother','给别人买的',t.forother],['retired','已退役',t.retired],['sold','已卖出',t.sold],['gifted','已送出',t.gifted]];
   $('statusTabs').innerHTML=tabs.map(function(x){return '<button class="s-tab '+(homeStatus===x[0]?'active':'')+'" data-status="'+x[0]+'">'+x[1]+'<span class="cnt">'+x[2]+'</span></button>';}).join('');
   var cats=allCategories();
   if(homeCat!=='all'&&cats.indexOf(homeCat)<0){homeCat='all';homeSub='all';}
@@ -722,6 +727,8 @@ function renderHome(){
     else if(it.status==='sold'&&it.endDate)statusNote='<div class="goal-text" style="margin-top:4px">'+it.endDate+' 卖出'+soldNote+'</div>';
     else if(it.status==='gifted')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.endDate?it.endDate+' 送出':'已送出')+'</div>';
     else if(it.status==='retired')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.endDate?it.endDate+' 停用/损坏':'已退役')+'</div>';
+    else if(it.status==='usedup')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.endDate?it.endDate+' 用完':'已用完')+'</div>';
+    else if(it.status==='forother')statusNote='<div class="goal-text" style="margin-top:4px">给别人买的 · 不计入自己的资产/日均</div>';
     var expireHtml='';
     if(it.expireDate){
       var de=Math.round((parseDate(it.expireDate)-parseDate(todayStr()))/86400000);
@@ -808,6 +815,8 @@ function renderStats(){
     '<div class="stat-box"><div class="k">历史购入总额</div><div class="v">'+fmtMoney(totalBought)+'</div><div class="s">共 '+t.total+' 件，含退役/卖出/送出</div></div>'+
     '<div class="stat-box"><div class="k">已退役</div><div class="v">'+t.retired+' 件</div><div class="s">不计入当前资产/总日均</div></div>'+
     '<div class="stat-box"><div class="k">已送出（送人）</div><div class="v">'+t.gifted+' 件</div><div class="s">不再属于自己，不计入资产/总日均</div></div>'+
+    '<div class="stat-box"><div class="k">用完了</div><div class="v">'+t.usedup+' 件</div><div class="s">消耗品用完自动标记，不计入资产/总日均</div></div>'+
+    '<div class="stat-box"><div class="k">给别人买的</div><div class="v">'+t.forother+' 件</div><div class="s">不是自己使用，不计入资产/总日均</div></div>'+
     '<div class="stat-box"><div class="k">家人使用</div><div class="v">'+t.family+' 件</div><div class="s">不在手边，继续计入资产/总日均</div></div>'+
   '</div>';
 
@@ -815,7 +824,7 @@ function renderStats(){
   var consVal=consList.reduce(function(s,i){return s+stockValue(i);},0);
   html+='<div class="section-title">消耗品库存 <small>'+consList.length+' 种 · 库存价值约 '+fmtMoney(consVal)+'</small></div><div class="panel">';
   if(!consList.length){
-    html+='<div style="font-size:12px;color:var(--sub);line-height:1.6">还没有消耗品。编辑物品时勾选「消耗品」并填总数量，这里就会显示还剩多少。</div>';
+    html+='<div style="font-size:12px;color:var(--sub);line-height:1.6">还没有消耗品。编辑物品时勾选「消耗品」并填初始总数量，之后在物品卡上点「用掉 1」扣库存。</div>';
   }else{
     consList.forEach(function(i){
       var left=Number(i.qtyLeft)||0,total=Number(i.qtyTotal)||1,unit=i.unit||'份',pct=stockPct(i);
@@ -934,20 +943,19 @@ function syncCatField(cat){
 function toggleStockRow(){
   var on=$('iConsumable').checked;
   $('rowStock').classList.toggle('hidden',!on);
+  $('stockTip').classList.toggle('hidden',!on);
   if(on){
     var tot=Math.floor(Number($('iQtyTotal').value)||1);
     if(tot<1){tot=1;$('iQtyTotal').value=1;}
-    if($('iQtyLeft').value==='')$('iQtyLeft').value=tot;
     if(!$('iUnit').value.trim())$('iUnit').value='份';
-    $('iQtyTotal').dataset.prev=String(tot);
   }
 }
 function toggleEndRow(){
   var st=$('iStatus').value;
-  $('rowEnd').classList.toggle('hidden',st==='active');
+  $('rowEnd').classList.toggle('hidden',st==='active'||st==='forother');
   $('rowSold').classList.toggle('hidden',st!=='sold');
-  $('endLabel').textContent=st==='sold'?'卖出日期':(st==='gifted'?'送出日期':(st==='family'?'交给家人日期（可选）':'停用/损坏日期'));
-  if(st!=='active'&&st!=='family'&&!$('iEndDate').value)$('iEndDate').value=todayStr();
+  $('endLabel').textContent=st==='sold'?'卖出日期':(st==='gifted'?'送出日期':(st==='family'?'交给家人日期（可选）':(st==='usedup'?'用完日期':'停用/损坏日期')));
+  if(st!=='active'&&st!=='family'&&st!=='forother'&&!$('iEndDate').value)$('iEndDate').value=todayStr();
 }
 function updateItemLive(){
   var price=parseFloat($('iPrice').value),buy=$('iBuyDate').value,st=$('iStatus').value,end=$('iEndDate').value,sold=parseFloat($('iSoldPrice').value),target=parseFloat($('iTarget').value);
@@ -981,8 +989,7 @@ function openItemSheet(id,prefill){
   $('iExpireDate').value=it?(it.expireDate||''):(p.expireDate||'');
   $('iTarget').value=it&&it.targetDaily?it.targetDaily:(p.targetDaily||'');
   $('iConsumable').checked=!!(it?it.consumable:p.consumable);
-  $('iQtyTotal').value=it?it.qtyTotal:(p.qtyTotal||1);
-  $('iQtyLeft').value=it?it.qtyLeft:(p.qtyTotal||1);
+  $('iQtyTotal').value=it?(it.qtyTotal||1):(p.qtyTotal||1);
   $('iUnit').value=it?(it.unit||'份'):(p.unit||'份');
   toggleStockRow();
   $('iEndDate').value=it?(it.status==='family'?(it.familyDate||''):(it.endDate||'')):(p.familyDate||p.endDate||'');
@@ -1018,8 +1025,12 @@ function saveItemForm(ev){
   var cons=$('iConsumable').checked;
   var qtyTotal=cons?Math.floor(Number($('iQtyTotal').value)||1):(old?old.qtyTotal:1);
   if(cons&&(!isFinite(qtyTotal)||qtyTotal<1)){toast('消耗品总数量至少填 1');$('iQtyTotal').focus();return;}
-  var qtyLeft=cons?Math.floor(Number($('iQtyLeft').value)):qtyTotal;
-  if(cons&&(!isFinite(qtyLeft)||qtyLeft<0||qtyLeft>qtyTotal)){toast('剩余数量要在 0 到总数量之间');$('iQtyLeft').focus();return;}
+  var qtyLeft=qtyTotal;
+  if(cons&&old&&old.consumable){
+    var oldLeft=Math.max(0,Number(old.qtyLeft)||0),oldTotal=Number(old.qtyTotal)||oldLeft;
+    qtyLeft=Math.max(0,Math.min(qtyTotal,oldLeft+Math.max(0,qtyTotal-oldTotal)));
+  }
+  if(cons&&st==='usedup')qtyLeft=0;
   var unit=cons?($('iUnit').value.trim().slice(0,6)||'份'):(old&&old.unit?old.unit:'份');
   var obj={
     id:editingId||uid(),name:name,category:cat,subcategory:sub,price:price,buyDate:buy,status:st,
@@ -1035,7 +1046,7 @@ function saveItemForm(ev){
     if(fdate&&fdate>todayStr())fdate=todayStr();
     if(fdate)obj.familyDate=fdate;
   }
-  if(st!=='active'&&st!=='family'){
+  if(st!=='active'&&st!=='family'&&st!=='forother'){
     obj.endDate=$('iEndDate').value||todayStr();
     if(obj.endDate>todayStr())obj.endDate=todayStr();
   }
@@ -1242,7 +1253,13 @@ function mapOrderItem(o){
   var cat=String(firstKey(o,['category','分类','一级分类','类别','类型'])).trim()||'其他';
   var sub=String(firstKey(o,['subcategory','二级分类','子分类','小类'])).trim();
   var stRaw=String(firstKey(o,['status','状态'])).trim();
-  var st='active';if(stRaw==='已退役'||stRaw==='retired')st='retired';if(stRaw==='已卖出'||stRaw==='sold')st='sold';if(stRaw==='已送出'||stRaw==='送人'||stRaw==='送掉了'||stRaw==='gifted'||stRaw==='given')st='gifted';if(stRaw==='家人使用'||stRaw==='在家人处'||stRaw==='给家人'||stRaw==='爸妈使用'||stRaw==='family')st='family';
+  var st='active';
+  if(stRaw==='已退役'||stRaw==='retired')st='retired';
+  if(stRaw==='已卖出'||stRaw==='sold')st='sold';
+  if(stRaw==='已送出'||stRaw==='送人'||stRaw==='送掉了'||stRaw==='gifted'||stRaw==='given')st='gifted';
+  if(stRaw==='家人使用'||stRaw==='在家人处'||stRaw==='给家人'||stRaw==='爸妈使用'||stRaw==='family')st='family';
+  if(stRaw==='用完了'||stRaw==='已用完'||stRaw==='usedup'||stRaw==='used_up')st='usedup';
+  if(stRaw==='给别人买的'||stRaw==='给别人买'||stRaw==='forother'||stRaw==='for_other')st='forother';
   var photoRaw=String(firstKey(o,['photo','图片','主图','图片链接','image','img','pic'])).trim();
   if(photoRaw.indexOf('data:image/')!==0)photoRaw='';
   var qtyTotal=Math.floor(Number(firstKey(o,['qtyTotal','总数量','数量','quantity','qty']))||1);if(!(qtyTotal>0))qtyTotal=1;
@@ -1497,17 +1514,8 @@ function bindEvents(){
     if(this.checked){
       var t=Math.floor(Number($('iQtyTotal').value)||1);
       if(t<1){t=1;$('iQtyTotal').value=1;}
-      if($('iQtyLeft').value==='')$('iQtyLeft').value=t;
     }
     toggleStockRow();
-  });
-  $('iQtyTotal').addEventListener('focus',function(){this.dataset.prev=this.value;});
-  $('iQtyTotal').addEventListener('input',function(){
-    var prev=Number(this.dataset.prev),now=Math.floor(Number(this.value)||0);
-    var left=$('iQtyLeft').value;
-    if(now<1)return;
-    if(left===''||(!isNaN(prev)&&Number(left)===prev))$('iQtyLeft').value=now;
-    else if(Number(left)>now)$('iQtyLeft').value=now;
   });
   ['iPrice','iBuyDate','iEndDate','iSoldPrice','iTarget'].forEach(function(id){$(id).addEventListener('input',updateItemLive);$(id).addEventListener('change',updateItemLive);});
   $('itemForm').addEventListener('submit',saveItemForm);
