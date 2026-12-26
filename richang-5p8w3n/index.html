@@ -53,6 +53,9 @@ button{cursor:pointer;border:none;background:none;padding:0}
 .cat-chips::-webkit-scrollbar{display:none}
 .chip{padding:6px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;color:#5d685f;white-space:nowrap;flex:0 0 auto}
 .chip.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(34,166,75,.2)}
+.cat-chips.sub-chips{padding-top:0;margin-top:-4px}
+.sub-chips .chip{font-size:11px;padding:5px 11px;background:#f8fbf9}
+.sub-chips .chip.active{background:var(--green);border-color:var(--green);color:#fff}
 
 .toolbar{display:flex;gap:8px;margin:2px 0 10px}
 .search-box{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 10px;height:38px}
@@ -258,6 +261,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
     <button class="sim-banner" id="btnSimHome">🧮 买前算一算 <span>输入价格和预计使用时间，先看每天多少钱</span><em>›</em></button>
     <div class="status-tabs" id="statusTabs"></div>
     <div class="cat-chips" id="catChips"></div>
+    <div class="cat-chips sub-chips hidden" id="subCatChips"></div>
     <div class="toolbar">
       <div class="search-box"><span>🔍</span><input id="searchInput" placeholder="搜索物品名称" autocomplete="off"></div>
       <select id="sortSelect" class="sort-select">
@@ -311,7 +315,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
     <div class="section-title">订单 / 批量导入 <small>为以后自动导入订单留好接口</small></div>
     <div class="mine-list">
       <button class="mine-row" id="btnImportOrder"><span class="ico">🧾</span><div class="txt"><div class="t">导入订单 CSV / JSON</div><div class="d">支持淘宝订单助手导出的 JSON，自动按订单号去重</div></div><span class="arr">›</span></button>
-      <button class="mine-row" id="btnCsvTemplate"><span class="ico">📑</span><div class="txt"><div class="t">下载 CSV 模板</div><div class="d">列：名称、价格、购买日期、分类、备注、来源、订单号</div></div><span class="arr">›</span></button>
+      <button class="mine-row" id="btnCsvTemplate"><span class="ico">📑</span><div class="txt"><div class="t">下载 CSV 模板</div><div class="d">列：名称、价格、购买日期、一级分类、二级分类、备注、来源、订单号</div></div><span class="arr">›</span></button>
     </div>
     <div class="note-box">以后你把淘宝 / 京东 / 拼多多 / 邮件的订单历史发给我，我可以直接整理成这个导入格式；导入时会按「订单号」或「名称 + 价格 + 日期」自动跳过重复项。</div>
 
@@ -360,7 +364,10 @@ button{cursor:pointer;border:none;background:none;padding:0}
     <input type="hidden" id="itemWishId">
     <div class="form-row">
       <div class="field" style="flex:1.25"><label>名称 *</label><input id="iName" maxlength="40" placeholder="如 MacBook Pro" autocomplete="off"></div>
-      <div class="field" style="flex:.75"><label>分类</label><select id="iCat"></select></div>
+      <div class="field" style="flex:.75"><label>一级分类</label><select id="iCat"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>二级分类</label><select id="iSub"></select></div>
     </div>
     <div class="form-row">
       <div class="field"><label>买入价 ¥ *</label><input id="iPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>
@@ -416,7 +423,10 @@ button{cursor:pointer;border:none;background:none;padding:0}
     <input type="hidden" id="wishId">
     <div class="form-row">
       <div class="field" style="flex:1.25"><label>想买什么 *</label><input id="wName" maxlength="40" placeholder="如 索尼 A7C2" autocomplete="off"></div>
-      <div class="field" style="flex:.75"><label>分类</label><select id="wCat"></select></div>
+      <div class="field" style="flex:.75"><label>一级分类</label><select id="wCat"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>二级分类</label><select id="wSub"></select></div>
     </div>
     <div class="form-row">
       <div class="field"><label>价格 ¥</label><input id="wPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>
@@ -468,10 +478,28 @@ button{cursor:pointer;border:none;background:none;padding:0}
 (function(){
 'use strict';
 var LS_KEY='richang_item_book_v1';
-var DEFAULT_CATS=['食品保健','服装箱包','美妆个护','居家生活','兴趣收藏','电子数码','虚拟服务','医疗健康','出行旅行','运动户外','学习办公','母婴宠物','其他'];
+var DEFAULT_CAT_TREE={
+  '食品保健':['保健食品','零食饮品','粮油调味','生鲜速食','其他食品'],
+  '服装箱包':['衣服','鞋','包','配饰'],
+  '美妆个护':['护肤','彩妆','洗护'],
+  '电子产品':['手机平板','电脑办公','影音游戏','智能穿戴','摄影摄像','其他电子'],
+  '电子产品周边':['手机配件','电脑配件','充电存储','其他配件'],
+  '家用电器':['厨房电器','生活电器','清洁电器'],
+  '居家生活':['厨房用品','清洁日用','家纺布艺','收纳家具','装饰摆设','其他居家'],
+  '兴趣收藏':['手办模型','动漫周边','收藏纪念','其他收藏'],
+  '虚拟服务':['充值缴费','会员订阅','影视票务','优惠券权益','生活服务','其他虚拟'],
+  '医疗健康':['药品','医疗器械','防护耗材','按摩保健'],
+  '出行旅行':['机票交通','住宿','旅行用品','门票签证','其他出行'],
+  '运动户外':['运动服饰','运动护具','健身器材','户外装备','其他运动'],
+  '学习办公':['书籍','文具','办公用品'],
+  '母婴宠物':['母婴用品','宠物用品'],
+  '其他':['未分类']
+};
+var DEFAULT_CATS=Object.keys(DEFAULT_CAT_TREE);
+var LEGACY_CATS=['电子数码'];
 var EMOJIS=['💻','📱','📷','🎧','⌚','🎮','🎸','📚','👕','👟','👜','🛋️','🪑','🏠','✈️','🚲','🧘','🔧','🎁','📦'];
 var STATUS_LABEL={active:'使用中',family:'家人使用',retired:'已退役',sold:'已卖出',gifted:'已送出'};
-var activeTab='home', homeStatus='all', homeCat='all', homeSort='daily_desc', searchText='';
+var activeTab='home', homeStatus='all', homeCat='all', homeSub='all', homeSort='daily_desc', searchText='';
 var editingId=null, editingWishId=null;
 var pendingPhoto=null, pendingWishPhoto=null;
 var storageOk=true;
@@ -506,7 +534,7 @@ function normalizeItem(x){
   qtyLeft=Math.max(0,Math.min(qtyTotal,qtyLeft));
   var unit=String(x.unit||'份').trim().slice(0,6)||'份';
   var it={
-    id:x.id||uid(), name:String(x.name).slice(0,80), category:x.category||'其他',
+    id:x.id||uid(), name:String(x.name).slice(0,80), category:x.category||'其他', subcategory:String(x.subcategory||'').trim().slice(0,20),
     price:price, buyDate:buy, status:st,
     emoji:x.emoji||'📦', photo:x.photo||'', note:x.note||'',
     targetDaily:(Number(x.targetDaily)>0?Number(x.targetDaily):0),
@@ -533,7 +561,7 @@ function normalizeWish(x){
   if(!x||!x.name)return null;
   var price=Number(x.price); if(!isFinite(price)||price<0)price=0;
   return {
-    id:x.id||uid(), name:String(x.name).slice(0,80), category:x.category||'其他',
+    id:x.id||uid(), name:String(x.name).slice(0,80), category:x.category||'其他', subcategory:String(x.subcategory||'').trim().slice(0,20),
     price:price, addedDate:(x.addedDate&&/^\d{4}-\d{2}-\d{2}$/.test(x.addedDate)?x.addedDate:todayStr()),
     expectedMonths:Math.max(0,Number(x.expectedMonths)||0), targetDaily:(Number(x.targetDaily)>0?Number(x.targetDaily):0),
     emoji:x.emoji||'🛍️', photo:x.photo||'', note:x.note||'', source:x.source||'',
@@ -546,9 +574,9 @@ function normalizeState(raw){
   var items=(obj.items||[]).map(normalizeItem).filter(Boolean);
   var wish=(obj.wishlist||[]).map(normalizeWish).filter(Boolean);
   var cats=DEFAULT_CATS.slice();
-  (Array.isArray(obj.categories)?obj.categories:[]).forEach(function(c){if(c&&cats.indexOf(c)<0)cats.push(String(c));});
-  items.forEach(function(it){if(it.category&&cats.indexOf(it.category)<0)cats.push(it.category);});
-  wish.forEach(function(w){if(w.category&&cats.indexOf(w.category)<0)cats.push(w.category);});
+  (Array.isArray(obj.categories)?obj.categories:[]).forEach(function(c){if(c&&LEGACY_CATS.indexOf(c)<0&&cats.indexOf(c)<0)cats.push(String(c));});
+  items.forEach(function(it){if(it.category&&LEGACY_CATS.indexOf(it.category)<0&&cats.indexOf(it.category)<0)cats.push(it.category);});
+  wish.forEach(function(w){if(w.category&&LEGACY_CATS.indexOf(w.category)<0&&cats.indexOf(w.category)<0)cats.push(w.category);});
   return {version:1,items:items,wishlist:wish,categories:cats};
 }
 var S=defaultState();
@@ -564,8 +592,8 @@ var toastTimer=null;
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1900);}
 
 function activeItems(){return S.items.filter(function(i){return i.status==='active'||i.status==='family';});}
-function totals(cat){
-  var inCat=function(i){return !cat||cat==='all'||i.category===cat;};
+function totals(cat,sub){
+  var inCat=function(i){return (!cat||cat==='all'||i.category===cat)&&(!sub||sub==='all'||i.subcategory===sub);};
   var act=activeItems().filter(inCat);
   var asset=0,daily=0;
   act.forEach(function(i){asset+=Number(i.price)||0;daily+=itemDaily(i);});
@@ -606,30 +634,58 @@ function useOneItem(id){
 /* ---------- 渲染 ---------- */
 function allCategories(){
   var arr=DEFAULT_CATS.slice();
-  (S.categories||[]).forEach(function(c){if(c&&arr.indexOf(c)<0)arr.push(String(c));});
+  (S.categories||[]).forEach(function(c){if(c&&LEGACY_CATS.indexOf(c)<0&&arr.indexOf(c)<0)arr.push(String(c));});
   S.items.forEach(function(i){if(i.category&&arr.indexOf(i.category)<0)arr.push(i.category);});
   S.wishlist.forEach(function(w){if(w.category&&arr.indexOf(w.category)<0)arr.push(w.category);});
   return arr;
 }
+function allSubcategories(cat){
+  var arr=(DEFAULT_CAT_TREE[cat]||[]).slice();
+  if(!arr.length){
+    S.items.concat(S.wishlist).forEach(function(x){if(x.category===cat&&x.subcategory&&arr.indexOf(x.subcategory)<0)arr.push(x.subcategory);});
+  }
+  if(!arr.length)arr=['未分类'];
+  return arr;
+}
+function catLabel(x){
+  var c=(x&&x.category)||'其他', s=x&&x.subcategory;
+  return s?(c+' · '+s):c;
+}
 function renderHome(){
-  var t=totals(homeCat);
-  $('sumLabel').innerHTML=homeCat==='all'?'资产 <span class="tip">按使用中物品买入价</span>':'资产 <span class="tip">'+esc(homeCat)+'小计 · 按使用中物品买入价</span>';
+  var t=totals(homeCat,homeSub);
+  var scope=homeCat==='all'?'':(homeSub==='all'?(homeCat+'小计'):(homeCat+' · '+homeSub+' 小计'));
+  $('sumLabel').innerHTML=homeCat==='all'?'资产 <span class="tip">按使用中物品买入价</span>':'资产 <span class="tip">'+esc(scope)+' · 按使用中物品买入价</span>';
   $('sumAsset').textContent=fmtMoney(t.asset);
   $('sumDaily').textContent=fmtMoney(t.daily);
   $('sumCount').textContent=t.active+' 件';
   $('sumRetired').textContent=t.retired+' 件';
   $('sumSold').textContent=t.sold+' 件';
-  var consCount=activeItems().filter(function(i){return i.consumable;}).length;
+  var consCount=S.items.filter(function(i){
+    if(!(i.consumable&&(i.status==='active'||i.status==='family')))return false;
+    if(homeCat!=='all'&&i.category!==homeCat)return false;
+    if(homeSub!=='all'&&(i.subcategory||'')!==homeSub)return false;
+    return true;
+  }).length;
   var tabs=[['all','全部',t.total],['active','在手',t.home],['family','家人使用',t.family],['consumable','消耗品',consCount],['retired','已退役',t.retired],['sold','已卖出',t.sold],['gifted','已送出',t.gifted]];
   $('statusTabs').innerHTML=tabs.map(function(x){return '<button class="s-tab '+(homeStatus===x[0]?'active':'')+'" data-status="'+x[0]+'">'+x[1]+'<span class="cnt">'+x[2]+'</span></button>';}).join('');
   var cats=allCategories();
-  if(homeCat!=='all'&&cats.indexOf(homeCat)<0)homeCat='all';
+  if(homeCat!=='all'&&cats.indexOf(homeCat)<0){homeCat='all';homeSub='all';}
   $('catChips').innerHTML='<button class="chip '+(homeCat==='all'?'active':'')+'" data-cat="all">全部</button>'+cats.map(function(c){return '<button class="chip '+(homeCat===c?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';}).join('');
+  var subWrap=$('subCatChips');
+  if(homeCat==='all'){
+    subWrap.classList.add('hidden');subWrap.innerHTML='';
+  }else{
+    var subs=allSubcategories(homeCat);
+    if(homeSub!=='all'&&subs.indexOf(homeSub)<0)homeSub='all';
+    subWrap.classList.remove('hidden');
+    subWrap.innerHTML='<button class="chip '+(homeSub==='all'?'active':'')+'" data-sub="all">全部二级</button>'+subs.map(function(s){return '<button class="chip '+(homeSub===s?'active':'')+'" data-sub="'+esc(s)+'">'+esc(s)+'</button>';}).join('');
+  }
   $('sortSelect').value=homeSort;
   var list=S.items.filter(function(i){
     if(homeStatus==='consumable'){if(!(i.consumable&&(i.status==='active'||i.status==='family')))return false;}
     else if(homeStatus!=='all'&&i.status!==homeStatus)return false;
     if(homeCat!=='all'&&i.category!==homeCat)return false;
+    if(homeSub!=='all'&&(i.subcategory||'')!==homeSub)return false;
     if(searchText&&i.name.toLowerCase().indexOf(searchText)<0)return false;
     return true;
   });
@@ -681,7 +737,7 @@ function renderHome(){
     return '<div class="item-card '+it.status+'" data-edit-id="'+it.id+'">'+
       (it.pinned?'<span class="pin-mark">📌</span>':'')+
       '<div class="item-top"><div class="thumb">'+(it.photo?'<img src="'+it.photo+'" alt="">':esc(it.emoji||'📦'))+'</div>'+
-      '<div class="item-main"><div class="item-name">'+esc(it.name)+'</div><div class="item-cat">'+esc(it.category||'其他')+'</div></div></div>'+
+      '<div class="item-main"><div class="item-name">'+esc(it.name)+'</div><div class="item-cat">'+esc(catLabel(it))+'</div></div></div>'+
       '<div class="item-daily">'+fmtMoney(d)+'<small> /天</small></div>'+
       '<div class="item-foot"><span>已用 '+fmtInt(days)+' 天</span><span class="status-badge '+it.status+'">'+STATUS_LABEL[it.status]+'</span></div>'+
       statusNote+expireHtml+goal+stockHtml+'</div>';
@@ -708,7 +764,7 @@ function renderWish(){
       var need=Math.ceil(w.price/w.targetDaily);
       tags+='<span class="wtag">降到 ¥'+w.targetDaily+'/天需用 '+fmtInt(need)+' 天</span>';
     }
-    if(w.category)tags+='<span class="wtag">'+esc(w.category)+'</span>';
+    if(w.category)tags+='<span class="wtag">'+esc(catLabel(w))+'</span>';
     return '<div class="wish-card">'+
       '<div class="wish-top"><div class="thumb">'+(w.photo?'<img src="'+w.photo+'" alt="">':esc(w.emoji||'🛍️'))+'</div>'+
       '<div class="wish-info"><div class="wish-name">'+esc(w.name)+'</div><div class="wish-meta">加入于 '+esc(w.addedDate)+'</div></div>'+
@@ -781,7 +837,7 @@ function renderStats(){
   html+='<div class="section-title">日均成本排行 <small>使用中 Top 8</small></div><div class="panel top-list">';
   if(!sortedAct.length)html+='<div style="font-size:12px;color:var(--sub)">暂无使用中物品</div>';
   sortedAct.slice(0,8).forEach(function(i,idx){
-    html+='<div class="top-item"><div class="rank">'+(idx+1)+'</div><div class="mini-thumb">'+(i.photo?'<img src="'+i.photo+'" alt="">':esc(i.emoji||'📦'))+'</div><div class="top-main"><div class="top-name">'+esc(i.name)+'</div><div class="top-sub">'+esc(i.category||'其他')+' · 已用 '+fmtInt(itemDays(i))+' 天</div></div><div class="top-val">'+fmtMoney(itemDaily(i))+'/天</div></div>';
+    html+='<div class="top-item"><div class="rank">'+(idx+1)+'</div><div class="mini-thumb">'+(i.photo?'<img src="'+i.photo+'" alt="">':esc(i.emoji||'📦'))+'</div><div class="top-main"><div class="top-name">'+esc(i.name)+'</div><div class="top-sub">'+esc(catLabel(i))+' · 已用 '+fmtInt(itemDays(i))+' 天</div></div><div class="top-val">'+fmtMoney(itemDaily(i))+'/天</div></div>';
   });
   html+='</div>';
 
@@ -858,6 +914,12 @@ function updateWishPreview(){
   if(pendingWishPhoto){box.innerHTML='<img src="'+pendingWishPhoto+'" alt="">';$('wRemovePhoto').classList.remove('hidden');}
   else{box.textContent=emoji;$('wRemovePhoto').classList.add('hidden');}
 }
+function fillSubSelect(subId,cat,val){
+  var sel=$(subId);if(!sel)return;
+  var arr=allSubcategories(cat);
+  sel.innerHTML=arr.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join('');
+  sel.value=(val&&arr.indexOf(val)>=0)?val:arr[0];
+}
 function syncCatField(cat){
   var arr=allCategories();
   if(cat&&arr.indexOf(cat)<0)arr.push(cat);
@@ -907,8 +969,10 @@ function openItemSheet(id,prefill){
   $('itemWishId').value=(p.wishId||'');
   $('iName').value=it?it.name:(p.name||'');
   var initCat=it?(it.category||'其他'):(p.category||'其他');
+  var initSub=it?(it.subcategory||''):(p.subcategory||'');
   syncCatField(initCat);
   $('iCat').value=initCat;
+  fillSubSelect('iSub',initCat,initSub);
   $('iPrice').value=it?it.price:(p.price!=null?p.price:'');
   $('iBuyDate').value=it?it.buyDate:(p.buyDate||todayStr());
   $('iBuyDate').max=todayStr();
@@ -946,7 +1010,9 @@ function saveItemForm(ev){
   if(buy>todayStr())buy=todayStr();
   var st=$('iStatus').value;
   var cat=$('iCat').value.trim()||'其他';
+  var sub=$('iSub').value.trim()||'未分类';
   if(cat.length>20)cat=cat.slice(0,20);
+  if(sub.length>20)sub=sub.slice(0,20);
   var old=editingId?S.items.find(function(x){return x.id===editingId;}):null;
   var cons=$('iConsumable').checked;
   var qtyTotal=cons?Math.floor(Number($('iQtyTotal').value)||1):(old?old.qtyTotal:1);
@@ -955,7 +1021,7 @@ function saveItemForm(ev){
   if(cons&&(!isFinite(qtyLeft)||qtyLeft<0||qtyLeft>qtyTotal)){toast('剩余数量要在 0 到总数量之间');$('iQtyLeft').focus();return;}
   var unit=cons?($('iUnit').value.trim().slice(0,6)||'份'):(old&&old.unit?old.unit:'份');
   var obj={
-    id:editingId||uid(),name:name,category:cat,price:price,buyDate:buy,status:st,
+    id:editingId||uid(),name:name,category:cat,subcategory:sub,price:price,buyDate:buy,status:st,
     emoji:$('iEmoji').value.trim()||'📦',photo:pendingPhoto||'',note:$('iNote').value.trim(),
     targetDaily:parseFloat($('iTarget').value)>0?parseFloat($('iTarget').value):0,
     source:$('iSource').value.trim(),orderNo:$('iOrderNo').value.trim(),
@@ -1007,8 +1073,10 @@ function openWishSheet(id,prefill){
   $('wishId').value=w?w.id:'';
   $('wName').value=w?w.name:(p.name||'');
   var initWCat=w?(w.category||'其他'):(p.category||'其他');
+  var initWSub=w?(w.subcategory||''):(p.subcategory||'');
   syncCatField(initWCat);
   $('wCat').value=initWCat;
+  fillSubSelect('wSub',initWCat,initWSub);
   $('wPrice').value=w?(w.price||''):(p.price!=null?p.price:'');
   $('wAdded').value=w?w.addedDate:(p.addedDate||todayStr());
   $('wMonths').value=w&&w.expectedMonths?w.expectedMonths:(p.expectedMonths||'');
@@ -1029,9 +1097,10 @@ function saveWishForm(ev){
   var price=parseFloat($('wPrice').value);if(!(price>=0))price=0;
   var added=$('wAdded').value||todayStr();
   var cat=$('wCat').value.trim()||'其他';
+  var sub=$('wSub').value.trim()||'未分类';
   var old=editingWishId?S.wishlist.find(function(x){return x.id===editingWishId;}):null;
   var obj={
-    id:editingWishId||uid(),name:name,category:cat,price:price,addedDate:added,
+    id:editingWishId||uid(),name:name,category:cat,subcategory:sub,price:price,addedDate:added,
     expectedMonths:parseFloat($('wMonths').value)>0?parseFloat($('wMonths').value):0,
     targetDaily:parseFloat($('wTarget').value)>0?parseFloat($('wTarget').value):0,
     emoji:$('wEmoji').value.trim()||'🛍️',photo:pendingWishPhoto||'',note:$('wNote').value.trim(),
@@ -1046,7 +1115,7 @@ function saveWishForm(ev){
 function convertWishToItem(id){
   var w=S.wishlist.find(function(x){return x.id===id;});if(!w)return;
   hideSheet('wish');
-  openItemSheet(null,{name:w.name,category:w.category,price:w.price||'',buyDate:todayStr(),emoji:w.emoji,photo:w.photo,note:w.note,targetDaily:w.targetDaily,wishId:w.id});
+  openItemSheet(null,{name:w.name,category:w.category,subcategory:w.subcategory,price:w.price||'',buyDate:todayStr(),emoji:w.emoji,photo:w.photo,note:w.note,targetDaily:w.targetDaily,wishId:w.id});
 }
 
 /* ---------- 买前算一算 ---------- */
@@ -1106,11 +1175,11 @@ function exportJson(){
   download('日计库-备份-'+todayStr()+'.json',JSON.stringify(S,null,2),'application/json;charset=utf-8');
 }
 function exportCsv(){
-  var head=['id','名称','分类','买入价','购买日期','状态','结束日期','卖出价','目标日均','已用天数','日均成本','图标','备注','来源','订单号','消耗品','单位','总数量','剩余数量','家人使用日期','到期日期'];
+  var head=['id','名称','分类','二级分类','买入价','购买日期','状态','结束日期','卖出价','目标日均','已用天数','日均成本','图标','备注','来源','订单号','消耗品','单位','总数量','剩余数量','家人使用日期','到期日期'];
   function cell(v){v=v==null?'':String(v);return '"'+v.replace(/"/g,'""')+'"';}
   var lines=[head.map(cell).join(',')];
   S.items.forEach(function(i){
-    lines.push([i.id,i.name,i.category,i.price,i.buyDate,STATUS_LABEL[i.status],i.endDate||'',i.soldPrice||'',i.targetDaily||'',itemDays(i),itemDaily(i).toFixed(2),i.emoji||'',i.note||'',i.source||'',i.orderNo||'',i.consumable?'是':'否',i.unit||'',i.qtyTotal||'',i.qtyLeft,i.familyDate||'',i.expireDate||''].map(cell).join(','));
+    lines.push([i.id,i.name,i.category,i.subcategory||'',i.price,i.buyDate,STATUS_LABEL[i.status],i.endDate||'',i.soldPrice||'',i.targetDaily||'',itemDays(i),itemDaily(i).toFixed(2),i.emoji||'',i.note||'',i.source||'',i.orderNo||'',i.consumable?'是':'否',i.unit||'',i.qtyTotal||'',i.qtyLeft,i.familyDate||'',i.expireDate||''].map(cell).join(','));
   });
   download('日计库-'+todayStr()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
 }
@@ -1169,7 +1238,8 @@ function mapOrderItem(o){
   var price=parseMoney(priceRaw);
   if(!name||!hasPrice||!(price>=0))return null;
   var buy=normDate(firstKey(o,['buyDate','buydate','购买日期','日期','date','下单时间','下单日期','订单日期','付款时间']));
-  var cat=String(firstKey(o,['category','分类','类别','类型'])).trim()||'其他';
+  var cat=String(firstKey(o,['category','分类','一级分类','类别','类型'])).trim()||'其他';
+  var sub=String(firstKey(o,['subcategory','二级分类','子分类','小类'])).trim();
   var stRaw=String(firstKey(o,['status','状态'])).trim();
   var st='active';if(stRaw==='已退役'||stRaw==='retired')st='retired';if(stRaw==='已卖出'||stRaw==='sold')st='sold';if(stRaw==='已送出'||stRaw==='送人'||stRaw==='送掉了'||stRaw==='gifted'||stRaw==='given')st='gifted';if(stRaw==='家人使用'||stRaw==='在家人处'||stRaw==='给家人'||stRaw==='爸妈使用'||stRaw==='family')st='family';
   var photoRaw=String(firstKey(o,['photo','图片','主图','图片链接','image','img','pic'])).trim();
@@ -1179,7 +1249,7 @@ function mapOrderItem(o){
   var unit=String(firstKey(o,['unit','单位'])).trim().slice(0,6)||'份';
   var consRaw=firstKey(o,['consumable','消耗品']);
   var cons=(consRaw===true||String(consRaw).toLowerCase()==='true'||String(consRaw)==='是'||String(consRaw)==='1');
-  var item={id:uid(),name:name,category:cat,price:price,buyDate:buy,status:st,emoji:String(firstKey(o,['emoji','图标','表情'])).trim()||'📦',photo:photoRaw,
+  var item={id:uid(),name:name,category:cat,subcategory:sub,price:price,buyDate:buy,status:st,emoji:String(firstKey(o,['emoji','图标','表情'])).trim()||'📦',photo:photoRaw,
     note:String(firstKey(o,['note','备注','说明'])).trim(),
     source:String(firstKey(o,['source','来源','平台','渠道'])).trim(),
     orderNo:String(firstKey(o,['orderNo','order_no','orderid','订单号','订单编号','订单ID'])).trim(),
@@ -1203,7 +1273,12 @@ function importItemsArray(arr,replace){
     var k=itemKey(it), ex=keys[k];
     if(ex){
       var changed=false;
-      if(it.category&&it.category!=='其他'&&(!ex.category||ex.category==='其他')){ex.category=it.category;updated++;changed=true;ex.updatedAt=Date.now();}
+      var oldIncoming=(it.category&&it.subcategory&&!ex.subcategory)||(LEGACY_CATS.indexOf(ex.category)>=0&&it.category&&it.category!=='电子数码');
+      if(oldIncoming&&(ex.category!==it.category||ex.subcategory!==it.subcategory)){
+        ex.category=it.category;ex.subcategory=it.subcategory||'';updated++;changed=true;ex.updatedAt=Date.now();
+      }else if(it.category&&it.category!=='其他'&&(!ex.category||ex.category==='其他')){
+        ex.category=it.category;if(it.subcategory)ex.subcategory=it.subcategory;updated++;changed=true;ex.updatedAt=Date.now();
+      }
       if(it.expireDate&&!ex.expireDate){ex.expireDate=it.expireDate;ex.updatedAt=Date.now();}
       // 兼容旧导入：把旧版雅虎“多商品平均分摊”的估算价格和备注更新为修正版本，保留用户自己改过的状态/库存/其他字段
       var oldYahooEst=(ex.source==='雅虎邮箱')&&ex.note&&ex.note.indexOf('多商品订单按商品项数平均分摊整单实付')>=0;
@@ -1220,7 +1295,7 @@ function importItemsArray(arr,replace){
   });
   save();renderAll();
   var msg=['新增 '+added+' 件'];
-  if(updated)msg.push('补全分类 '+updated+' 件');
+  if(updated)msg.push('补全/更新分类 '+updated+' 件');
   if(fixed)msg.push('更新雅虎多商品估算 '+fixed+' 件');
   if(skipped)msg.push('跳过重复 '+skipped+' 件');
   toast('导入完成：'+msg.join('，'));
@@ -1278,8 +1353,8 @@ function importOrderFile(file){
 }
 function downloadCsvTemplate(){
   var rows=[
-    ['名称','价格','购买日期','分类','备注','来源','订单号'],
-    ['示例：MacBook Pro','22000','2021-12-28','电子数码','示例行，可删除','京东','ORDER123']
+    ['名称','价格','购买日期','一级分类','二级分类','备注','来源','订单号'],
+    ['示例：MacBook Pro','22000','2021-12-28','电子产品','电脑办公','示例行，可删除','京东','ORDER123']
   ];
   function cell(v){return '"'+String(v).replace(/"/g,'""')+'"';}
   download('日计库-导入模板.csv','\ufeff'+rows.map(function(r){return r.map(cell).join(',');}).join('\r\n'),'text/csv;charset=utf-8');
@@ -1309,7 +1384,8 @@ function bindEvents(){
 
   // 首页筛选/搜索/排序
   $('statusTabs').addEventListener('click',function(e){var b=e.target.closest('[data-status]');if(b){homeStatus=b.dataset.status;renderHome();}});
-  $('catChips').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(b){homeCat=b.dataset.cat;renderHome();}});
+  $('catChips').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(b){homeCat=b.dataset.cat;homeSub='all';renderHome();}});
+  $('subCatChips').addEventListener('click',function(e){var b=e.target.closest('[data-sub]');if(b){homeSub=b.dataset.sub;renderHome();}});
   $('searchInput').addEventListener('input',function(e){searchText=e.target.value.trim().toLowerCase();renderHome();});
   $('sortSelect').addEventListener('change',function(e){homeSort=e.target.value;renderHome();});
   $('itemsGrid').addEventListener('click',function(e){
@@ -1344,6 +1420,7 @@ function bindEvents(){
   });
   $('btnRemovePhoto').addEventListener('click',function(){pendingPhoto=null;updateItemPreview();});
   $('iEmoji').addEventListener('input',updateItemPreview);
+  $('iCat').addEventListener('change',function(){fillSubSelect('iSub',this.value,'');});
   $('iStatus').addEventListener('change',function(){toggleEndRow();updateItemLive();});
   $('iConsumable').addEventListener('change',function(){
     if(this.checked){
@@ -1376,6 +1453,7 @@ function bindEvents(){
   });
   $('wRemovePhoto').addEventListener('click',function(){pendingWishPhoto=null;updateWishPreview();});
   $('wEmoji').addEventListener('input',updateWishPreview);
+  $('wCat').addEventListener('change',function(){fillSubSelect('wSub',this.value,'');});
   ['wPrice','wMonths','wTarget'].forEach(function(id){$(id).addEventListener('input',updateWishLive);});
   $('wishForm').addEventListener('submit',saveWishForm);
   $('btnDeleteWish').addEventListener('click',function(){
