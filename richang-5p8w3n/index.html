@@ -1198,13 +1198,19 @@ function importItemsArray(arr,replace){
   if(!mapped.length){toast('没有识别到有效物品（至少要有名称和价格）');return;}
   if(replace){S.items=[];}
   var keys={};S.items.forEach(function(i){keys[itemKey(i)]=i;});
-  var added=0,skipped=0,updated=0;
+  var added=0,skipped=0,updated=0,fixed=0;
   mapped.forEach(function(it){
     var k=itemKey(it), ex=keys[k];
     if(ex){
       var changed=false;
       if(it.category&&it.category!=='其他'&&(!ex.category||ex.category==='其他')){ex.category=it.category;updated++;changed=true;ex.updatedAt=Date.now();}
       if(it.expireDate&&!ex.expireDate){ex.expireDate=it.expireDate;ex.updatedAt=Date.now();}
+      // 兼容旧导入：把旧版雅虎“多商品平均分摊”的估算价格和备注更新为修正版本，保留用户自己改过的状态/库存/其他字段
+      var oldYahooEst=(ex.source==='雅虎邮箱')&&ex.note&&ex.note.indexOf('多商品订单按商品项数平均分摊整单实付')>=0;
+      var newYahooEst=it.source==='雅虎邮箱'&&it.note&&it.note.indexOf('本单共')>=0&&it.note.indexOf('整单总价准确')>=0;
+      if(oldYahooEst&&newYahooEst){
+        ex.price=it.price;ex.note=it.note;ex.updatedAt=Date.now();fixed++;changed=true;
+      }
       if(!changed)skipped++;
       if(it.category&&S.categories.indexOf(it.category)<0)S.categories.push(it.category);
       return;
@@ -1212,7 +1218,12 @@ function importItemsArray(arr,replace){
     keys[k]=it;S.items.push(it);added++;
     if(it.category&&S.categories.indexOf(it.category)<0)S.categories.push(it.category);
   });
-  save();renderAll();toast('导入完成：新增 '+added+' 件'+(updated?'，补全分类 '+updated+' 件':'')+(skipped?'，跳过重复 '+skipped+' 件':''));
+  save();renderAll();
+  var msg=['新增 '+added+' 件'];
+  if(updated)msg.push('补全分类 '+updated+' 件');
+  if(fixed)msg.push('更新雅虎多商品估算 '+fixed+' 件');
+  if(skipped)msg.push('跳过重复 '+skipped+' 件');
+  toast('导入完成：'+msg.join('，'));
 }
 function importJsonFile(file){
   if(!file)return;
