@@ -360,7 +360,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
     <input type="hidden" id="itemWishId">
     <div class="form-row">
       <div class="field" style="flex:1.25"><label>名称 *</label><input id="iName" maxlength="40" placeholder="如 MacBook Pro" autocomplete="off"></div>
-      <div class="field" style="flex:.75"><label>分类</label><input id="iCat" list="catList" placeholder="选择或输入" autocomplete="off"><datalist id="catList"></datalist></div>
+      <div class="field" style="flex:.75"><label>分类</label><select id="iCat"></select></div>
     </div>
     <div class="form-row">
       <div class="field"><label>买入价 ¥ *</label><input id="iPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>
@@ -416,7 +416,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
     <input type="hidden" id="wishId">
     <div class="form-row">
       <div class="field" style="flex:1.25"><label>想买什么 *</label><input id="wName" maxlength="40" placeholder="如 索尼 A7C2" autocomplete="off"></div>
-      <div class="field" style="flex:.75"><label>分类</label><input id="wCat" list="catList" placeholder="分类" autocomplete="off"></div>
+      <div class="field" style="flex:.75"><label>分类</label><select id="wCat"></select></div>
     </div>
     <div class="form-row">
       <div class="field"><label>价格 ¥</label><input id="wPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>
@@ -606,6 +606,7 @@ function useOneItem(id){
 /* ---------- 渲染 ---------- */
 function allCategories(){
   var arr=DEFAULT_CATS.slice();
+  (S.categories||[]).forEach(function(c){if(c&&arr.indexOf(c)<0)arr.push(String(c));});
   S.items.forEach(function(i){if(i.category&&arr.indexOf(i.category)<0)arr.push(i.category);});
   S.wishlist.forEach(function(w){if(w.category&&arr.indexOf(w.category)<0)arr.push(w.category);});
   return arr;
@@ -808,8 +809,6 @@ function renderMine(){
   var kb=Math.max(1,Math.round(size/1024));
   $('mineStats').textContent='本地数据约 '+kb+' KB · 物品 '+S.items.length+' 件 · 心愿 '+S.wishlist.length+' 件';
   $('catManage').innerHTML=S.categories.map(function(c){return '<span class="cat-tag">'+esc(c)+'<button data-cat-del="'+esc(c)+'" title="移除分类">✕</button></span>';}).join('')||'<span style="font-size:11px;color:#98a299">暂无分类</span>';
-  var cats=allCategories();
-  $('catList').innerHTML=cats.map(function(c){return '<option value="'+esc(c)+'"></option>';}).join('');
 }
 function renderAll(){renderHome();renderWish();renderStats();renderMine();}
 
@@ -862,7 +861,10 @@ function updateWishPreview(){
 function syncCatField(cat){
   var arr=allCategories();
   if(cat&&arr.indexOf(cat)<0)arr.push(cat);
-  $('catList').innerHTML=arr.map(function(c){return '<option value="'+esc(c)+'"></option>';}).join('');
+  ['iCat','wCat'].forEach(function(id){
+    var sel=$(id);if(!sel)return;
+    sel.innerHTML=arr.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
+  });
 }
 
 /* ---------- 物品表单 ---------- */
@@ -904,8 +906,9 @@ function openItemSheet(id,prefill){
   $('itemId').value=it?it.id:'';
   $('itemWishId').value=(p.wishId||'');
   $('iName').value=it?it.name:(p.name||'');
-  syncCatField(it?it.category:(p.category||''));
-  $('iCat').value=it?(it.category||''):(p.category||'');
+  var initCat=it?(it.category||'其他'):(p.category||'其他');
+  syncCatField(initCat);
+  $('iCat').value=initCat;
   $('iPrice').value=it?it.price:(p.price!=null?p.price:'');
   $('iBuyDate').value=it?it.buyDate:(p.buyDate||todayStr());
   $('iBuyDate').max=todayStr();
@@ -1003,8 +1006,9 @@ function openWishSheet(id,prefill){
   $('wishSheetTitle').textContent=w?'编辑心愿':'添加心愿';
   $('wishId').value=w?w.id:'';
   $('wName').value=w?w.name:(p.name||'');
-  syncCatField(w?w.category:(p.category||''));
-  $('wCat').value=w?(w.category||''):(p.category||'其他');
+  var initWCat=w?(w.category||'其他'):(p.category||'其他');
+  syncCatField(initWCat);
+  $('wCat').value=initWCat;
   $('wPrice').value=w?(w.price||''):(p.price!=null?p.price:'');
   $('wAdded').value=w?w.addedDate:(p.addedDate||todayStr());
   $('wMonths').value=w&&w.expectedMonths?w.expectedMonths:(p.expectedMonths||'');
