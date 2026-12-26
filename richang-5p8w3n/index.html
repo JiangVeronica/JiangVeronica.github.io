@@ -307,6 +307,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
       <button class="mine-row" id="btnCopyJson"><span class="ico">📋</span><div class="txt"><div class="t">复制备份文本</div><div class="d">下载不方便时，复制文本粘贴到备忘录</div></div><span class="arr">›</span></button>
       <div class="import-mode"><span>导入方式</span><select id="importMode"><option value="merge">合并（保留现有，跳过重复）</option><option value="replace">覆盖（清空现有后导入）</option></select></div>
       <button class="mine-row" id="btnImportJson"><span class="ico">⬆️</span><div class="txt"><div class="t">导入 JSON 备份</div><div class="d">选择之前导出的备份文件</div></div><span class="arr">›</span></button>
+      <button class="mine-row" id="btnDedupe"><span class="ico">🧹</span><div class="txt"><div class="t">清理重复物品</div><div class="d">合并导入后出现重复时用，每组保留最早一条和你的修改</div></div><span class="arr">›</span></button>
       <button class="mine-row" id="btnExportCsv"><span class="ico">📄</span><div class="txt"><div class="t">导出 CSV</div><div class="d">可用 Excel / WPS 打开查看</div></div><span class="arr">›</span></button>
       <input type="file" id="fileJson" accept=".json,application/json" hidden>
       <input type="file" id="fileOrder" accept=".csv,.json,text/csv,application/json" hidden>
@@ -1263,6 +1264,48 @@ function itemKey(i){
   if(i.orderNo&&String(i.orderNo).trim())return 'o:'+String(i.orderNo).trim();
   return 'n:'+String(i.name).trim().toLowerCase()+'|'+Number(i.price).toFixed(2)+'|'+i.buyDate;
 }
+function dedupeKeys(i){
+  var keys=[];
+  var no=String(i.orderNo||'').trim();
+  if(no)keys.push('o:'+no);
+  var src=String(i.source||'').trim().toLowerCase();
+  if(src&&i.name&&i.buyDate)keys.push('n:'+src+'|'+String(i.name).trim().toLowerCase()+'|'+Number(i.price||0).toFixed(2)+'|'+i.buyDate);
+  return keys;
+}
+function mergeDuplicateInto(keep,dup){
+  // 保留最早录入那条的状态、库存、到期日、备注等；如果它还是旧分类/没有二级，则用新导入的补齐
+  if(!keep.subcategory&&dup.subcategory){keep.category=dup.category||keep.category;keep.subcategory=dup.subcategory;}
+  else if((!keep.category||keep.category==='其他')&&dup.category&&dup.category!=='其他'){keep.category=dup.category;if(dup.subcategory)keep.subcategory=dup.subcategory;}
+  ['expireDate','photo','source','orderNo','note','emoji'].forEach(function(f){if(!keep[f]&&dup[f])keep[f]=dup[f];});
+  keep.updatedAt=Date.now();
+}
+function duplicateGroups(){
+  var items=S.items,parent=[],hasKey=[],owner={};
+  for(var i=0;i<items.length;i++){parent[i]=i;hasKey[i]=false;}
+  function find(x){while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x];}return x;}
+  items.forEach(function(it,idx){
+    dedupeKeys(it).forEach(function(k){
+      hasKey[idx]=true;
+      if(owner[k]===undefined)owner[k]=idx;
+      else{var a=find(owner[k]),b=find(idx);if(a!==b)parent[b]=a;}
+    });
+  });
+  var map={};
+  items.forEach(function(it,idx){if(!hasKey[idx])return;var r=find(idx);(map[r]=map[r]||[]).push(it);});
+  return Object.keys(map).map(function(k){return map[k];}).filter(function(g){return g.length>1;});
+}
+function cleanDuplicateItems(){
+  var groups=duplicateGroups();if(!groups.length)return 0;
+  var remove=[],removed=0;
+  groups.forEach(function(arr){
+    arr.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});
+    var keep=arr[0];
+    for(var i=1;i<arr.length;i++){mergeDuplicateInto(keep,arr[i]);remove.push(arr[i]);removed++;}
+  });
+  S.items=S.items.filter(function(i){return remove.indexOf(i)<0;});
+  save();renderAll();
+  return removed;
+}
 function importItemsArray(arr,replace){
   var mapped=(arr||[]).map(mapOrderItem).filter(Boolean);
   if(!mapped.length){toast('没有识别到有效物品（至少要有名称和价格）');return;}
@@ -1317,12 +1360,29 @@ function importJsonFile(file){
         S=incoming;save();renderAll();toast('已覆盖导入 '+S.items.length+' 件物品');
         return;
       }
-      var idSet={};S.items.forEach(function(i){idSet[i.id]=true;});S.wishlist.forEach(function(w){idSet[w.id]=true;});
-      var ai=0,aw=0;
-      incoming.items.forEach(function(i){if(!idSet[i.id]){S.items.push(i);idSet[i.id]=true;ai++;}});
+      var idSet={},keyMap={};
+      S.items.forEach(function(i){idSet[i.id]=true;var k=itemKey(i);if(k)keyMap[k]=i;});
+      S.wishlist.forEach(function(w){idSet[w.id]=true;});
+      var ai=0,aw=0,dupUpdated=0,dupSkipped=0;
+      incoming.items.forEach(function(i){
+        if(idSet[i.id]){dupSkipped++;return;}
+        var k=itemKey(i),ex=k?keyMap[k]:null;
+        if(ex){
+          if(!ex.subcategory&&i.subcategory){ex.category=i.category;ex.subcategory=i.subcategory;dupUpdated++;ex.updatedAt=Date.now();}
+          else if((!ex.category||ex.category==='其他')&&i.category&&i.category!=='其他'){ex.category=i.category;if(i.subcategory)ex.subcategory=i.subcategory;dupUpdated++;ex.updatedAt=Date.now();}
+          if(i.expireDate&&!ex.expireDate)ex.expireDate=i.expireDate;
+          if(i.photo&&!ex.photo)ex.photo=i.photo;
+          dupSkipped++;return;
+        }
+        S.items.push(i);idSet[i.id]=true;if(k)keyMap[k]=i;ai++;
+      });
       incoming.wishlist.forEach(function(w){if(!idSet[w.id]){S.wishlist.push(w);idSet[w.id]=true;aw++;}});
       incoming.categories.forEach(function(c){if(S.categories.indexOf(c)<0)S.categories.push(c);});
-      save();renderAll();toast('合并完成：物品 +'+ai+'，心愿 +'+aw);
+      save();renderAll();
+      var msg=['物品 +'+ai+'，心愿 +'+aw];
+      if(dupUpdated)msg.push('补全分类 '+dupUpdated+' 件');
+      if(dupSkipped)msg.push('跳过已有 '+dupSkipped+' 件');
+      toast('合并完成：'+msg.join('，'));
     }catch(err){toast('读取失败：不是有效的 JSON');}
   };
   reader.readAsText(file,'utf-8');
@@ -1475,6 +1535,14 @@ function bindEvents(){
   $('btnExportCsv').addEventListener('click',exportCsv);
   $('btnCsvTemplate').addEventListener('click',downloadCsvTemplate);
   $('btnImportJson').addEventListener('click',function(){$('fileJson').click();});
+  $('btnDedupe').addEventListener('click',function(){
+    var groups=duplicateGroups(),n=0;
+    groups.forEach(function(g){n+=g.length-1;});
+    if(!n){toast('没有发现重复物品');return;}
+    if(!confirm('发现 '+n+' 件重复物品。将每条重复记录合并成一条，保留最早录入那条的状态、库存、备注，并用新导入的补齐一级/二级分类。继续吗？'))return;
+    var removed=cleanDuplicateItems();
+    toast('已清理 '+removed+' 件重复物品，现在共 '+S.items.length+' 件');
+  });
   $('btnImportOrder').addEventListener('click',function(){$('fileOrder').click();});
   $('btnDownloadHelper').addEventListener('click',function(){
     var el=$('tbHelperSource');
