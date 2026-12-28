@@ -72,6 +72,8 @@ button{cursor:pointer;border:none;background:none;padding:0}
 .item-card.gifted{opacity:.72}
 .item-card.forother{opacity:.76}
 .item-card.family{opacity:.86}
+.item-card.future{background:linear-gradient(135deg,#fffdf8,#fffaf0);border-color:#f1e2c2}
+.item-card.future .item-daily{color:#9a6412}
 .item-top{display:flex;gap:11px;align-items:flex-start;min-width:0}
 .thumb{width:44px;height:44px;border-radius:12px;background:#f1f5f1;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex:0 0 44px}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -89,6 +91,20 @@ button{cursor:pointer;border:none;background:none;padding:0}
 .status-badge.gifted{background:#eaf1fb;color:#42679b}
 .status-badge.forother{background:#fff0f4;color:#a34a67}
 .status-badge.family{background:#f3eefb;color:#7a5aa6}
+.status-badge.future{background:#fff3dd;color:#9a6412}
+.wait-wrap{margin-top:7px}
+.wait-bar{height:5px;border-radius:3px;background:#f4ead9;overflow:hidden}
+.wait-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#e7a13a,#f4c46d)}
+.wait-text{font-size:10px;color:#9b8060;margin-top:3px;display:flex;justify-content:space-between;gap:5px;white-space:nowrap;overflow:hidden}
+.future-actions{display:flex;justify-content:flex-end;margin-top:7px}
+.quick-date{display:flex;gap:5px;margin-top:5px}
+.quick-date button{font-size:11px;padding:5px 9px;border-radius:8px;background:#f2f7f3;border:1px solid #dce9df;color:#42634e;white-space:nowrap}
+.stats-future-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #f2f5f2}
+.stats-future-row:last-child{border-bottom:none}
+.stats-future-row .future-main{flex:1;min-width:0}
+.stats-future-row .future-name{font-size:12.5px;font-weight:650;white-space:normal;word-break:break-word;line-height:1.4}
+.stats-future-row .future-sub{font-size:10.5px;color:#98a299;margin-top:2px;line-height:1.45}
+.stats-future-row .future-val{font-size:12.5px;font-weight:750;white-space:nowrap;color:#9a6412}
 .pin-mark{position:absolute;top:9px;right:9px;font-size:11px;opacity:.65}
 .goal-wrap{margin-top:7px}
 .goal-bar{height:4px;border-radius:2px;background:#eef3ee;overflow:hidden}
@@ -316,14 +332,16 @@ button{cursor:pointer;border:none;background:none;padding:0}
       <button class="mine-row" id="btnExportCsv"><span class="ico">📄</span><div class="txt"><div class="t">导出 CSV</div><div class="d">可用 Excel / WPS 打开查看</div></div><span class="arr">›</span></button>
       <input type="file" id="fileJson" accept=".json,application/json" hidden>
       <input type="file" id="fileOrder" accept=".csv,.json,text/csv,application/json" hidden>
+      <input type="file" id="fileGuzi" accept=".json,application/json" hidden>
     </div>
 
     <div class="section-title">订单 / 批量导入 <small>为以后自动导入订单留好接口</small></div>
     <div class="mine-list">
       <button class="mine-row" id="btnImportOrder"><span class="ico">🧾</span><div class="txt"><div class="t">导入订单 CSV / JSON</div><div class="d">支持淘宝订单助手导出的 JSON，自动按订单号去重</div></div><span class="arr">›</span></button>
-      <button class="mine-row" id="btnCsvTemplate"><span class="ico">📑</span><div class="txt"><div class="t">下载 CSV 模板</div><div class="d">列：名称、价格、购买日期、一级分类、二级分类、备注、来源、订单号</div></div><span class="arr">›</span></button>
+      <button class="mine-row" id="btnImportGuzi"><span class="ico">🔗</span><div class="txt"><div class="t">导入谷子管理器联动 JSON</div><div class="d">在途订单 → 期货；之后变成已到货的会自动转正，按谷子条目去重</div></div><span class="arr">›</span></button>
+      <button class="mine-row" id="btnCsvTemplate"><span class="ico">📑</span><div class="txt"><div class="t">下载 CSV 模板</div><div class="d">列：名称、价格、购买日期、一级分类、二级分类、备注、来源、订单号、状态、预计到手日、到手日期</div></div><span class="arr">›</span></button>
     </div>
-    <div class="note-box">以后你把淘宝 / 京东 / 拼多多 / 邮件的订单历史发给我，我可以直接整理成这个导入格式；导入时会按「订单号」或「名称 + 价格 + 日期」自动跳过重复项。</div>
+    <div class="note-box">以后你把淘宝 / 京东 / 拼多多 / 邮件的订单历史发给我，我可以直接整理成这个导入格式；导入时会按「订单号」或「名称 + 价格 + 日期」自动跳过重复项。<br>谷子管理器联动：先在谷子管理器点「导出日计库联动」，再到本页点「导入谷子管理器联动 JSON」；重复导入只更新在途/到货状态，不会翻倍。</div>
 
     <div class="section-title">淘宝订单助手 <small>电脑 Edge 用，只抓当前页</small></div>
     <div class="mine-list">
@@ -380,7 +398,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
       <div class="field"><label>购买日期 *</label><input id="iBuyDate" type="date"></div>
     </div>
     <div class="form-row">
-      <div class="field"><label>状态</label><select id="iStatus"><option value="active">使用中（在手边）</option><option value="family">家人使用（不在手边）</option><option value="usedup">用完了</option><option value="forother">给别人买的</option><option value="retired">已退役（坏了/不能用了）</option><option value="sold">已卖出</option><option value="gifted">已送出（送人）</option></select></div>
+      <div class="field"><label>状态</label><select id="iStatus"><option value="active">使用中（在手边）</option><option value="future">期货（已付款·待到货）</option><option value="family">家人使用（不在手边）</option><option value="usedup">用完了</option><option value="forother">给别人买的</option><option value="retired">已退役（坏了/不能用了）</option><option value="sold">已卖出</option><option value="gifted">已送出（送人）</option></select></div>
       <div class="field"><label>目标日均 ¥/天（可选）</label><input id="iTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="如 10"></div>
     </div>
     <div class="form-row">
@@ -395,6 +413,12 @@ button{cursor:pointer;border:none;background:none;padding:0}
     <div class="form-row hidden" id="rowEnd">
       <div class="field"><label id="endLabel">结束日期</label><input id="iEndDate" type="date"></div>
       <div class="field hidden" id="rowSold"><label>卖出价 ¥（可选）</label><input id="iSoldPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="实际卖了多少钱"></div>
+    </div>
+    <div class="form-row hidden" id="rowFuture">
+      <div class="field"><label>预计到手日（可选）</label><input id="iEtaDate" type="date"><div class="quick-date"><button type="button" data-eta-add="200">+200 天</button><button type="button" data-eta-add="300">+300 天</button></div></div>
+    </div>
+    <div class="form-row hidden" id="rowArrival">
+      <div class="field"><label>到手日期（可选，填了从到手日开始摊日均）</label><input id="iArrivalDate" type="date"></div>
     </div>
     <div class="field"><label>图标 / 照片</label>
       <div class="icon-photo-row">
@@ -504,7 +528,7 @@ var DEFAULT_CAT_TREE={
 var DEFAULT_CATS=Object.keys(DEFAULT_CAT_TREE);
 var LEGACY_CATS=['电子数码'];
 var EMOJIS=['💻','📱','📷','🎧','⌚','🎮','🎸','📚','👕','👟','👜','🛋️','🪑','🏠','✈️','🚲','🧘','🔧','🎁','📦'];
-var STATUS_LABEL={active:'使用中',family:'家人使用',usedup:'用完了',forother:'给别人买的',retired:'已退役',sold:'已卖出',gifted:'已送出'};
+var STATUS_LABEL={active:'使用中',future:'期货',family:'家人使用',usedup:'用完了',forother:'给别人买的',retired:'已退役',sold:'已卖出',gifted:'已送出'};
 var activeTab='home', homeStatus='all', homeCat='all', homeSub='all', homeSort='daily_desc', searchText='';
 var editingId=null, editingWishId=null;
 var pendingPhoto=null, pendingWishPhoto=null;
@@ -518,10 +542,25 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function pad(n){return n<10?'0'+n:''+n;}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function parseDate(s){var p=String(s||'').split('-').map(Number);if(p.length!==3||!p[0])return new Date();return new Date(p[0],p[1]-1,p[2]);}
+function isDateStr(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''));}
+function dateAddStr(s,days){var d=parseDate(s);d.setDate(d.getDate()+Number(days||0));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function daysIncl(a,b){var diff=Math.round((parseDate(b)-parseDate(a))/86400000);return Math.max(1,diff+1);}
 function daysDiff(a,b){var diff=Math.round((parseDate(b)-parseDate(a))/86400000);return Math.max(0,diff);}
-function itemDays(it){var end=(it.status==='active'||it.status==='family')?todayStr():(it.endDate||it.soldDate||todayStr());return daysIncl(it.buyDate,end);}
-function itemDaily(it){var days=itemDays(it);var price=Number(it.price)||0;if(it.status==='sold'&&Number(it.soldPrice)>0){return Math.max(0,price-Number(it.soldPrice))/days;}return price/days;}
+function itemStartDate(it){
+  if((it.status==='active'||it.status==='family'||it.status==='usedup'||it.status==='retired'||it.status==='gifted'||it.status==='sold')&&it.arrivalDate&&isDateStr(it.arrivalDate)&&it.arrivalDate>=it.buyDate)return it.arrivalDate;
+  return it.buyDate;
+}
+function itemDays(it){
+  if(it.status==='future')return 0;
+  var start=itemStartDate(it);
+  var end=(it.status==='active'||it.status==='family')?todayStr():(it.endDate||it.soldDate||todayStr());
+  if(start>end)start=it.buyDate;
+  return daysIncl(start,end);
+}
+function itemDaily(it){
+  if(it.status==='future')return 0;
+  var days=itemDays(it);var price=Number(it.price)||0;if(it.status==='sold'&&Number(it.soldPrice)>0){return Math.max(0,price-Number(it.soldPrice))/days;}return price/days;
+}
 function fmtMoney(n,dec){var v=Number(n)||0;return '¥'+v.toLocaleString('zh-CN',{minimumFractionDigits:dec==null?2:dec,maximumFractionDigits:dec==null?2:dec});}
 function fmtInt(n){return (Number(n)||0).toLocaleString('zh-CN');}
 function defaultState(){return {version:1,items:[],wishlist:[],categories:DEFAULT_CATS.slice()};}
@@ -529,7 +568,7 @@ function defaultState(){return {version:1,items:[],wishlist:[],categories:DEFAUL
 function normalizeItem(x){
   if(!x||!x.name)return null;
   var price=Number(x.price); if(!isFinite(price)||price<0)price=0;
-  var st=(x.status==='family'||x.status==='usedup'||x.status==='forother'||x.status==='retired'||x.status==='sold'||x.status==='gifted')?x.status:'active';
+  var st=(x.status==='future'||x.status==='family'||x.status==='usedup'||x.status==='forother'||x.status==='retired'||x.status==='sold'||x.status==='gifted')?x.status:'active';
   var buy=x.buyDate&&/^\d{4}-\d{2}-\d{2}$/.test(x.buyDate)?x.buyDate:todayStr();
   if(buy>todayStr())buy=todayStr();
   var qtyTotal=Math.floor(Number(x.qtyTotal)||1);
@@ -549,11 +588,18 @@ function normalizeItem(x){
     expireDate:(x.expireDate&&/^\d{4}-\d{2}-\d{2}$/.test(x.expireDate)?x.expireDate:''),
     createdAt:x.createdAt||Date.now(), updatedAt:Date.now()
   };
+  if(st==='future'){
+    var eta=x.etaDate&&isDateStr(x.etaDate)?x.etaDate:'';
+    if(eta)it.etaDate=eta;
+  }
+  if(st!=='future'&&x.arrivalDate&&isDateStr(x.arrivalDate)&&x.arrivalDate>=buy&&x.arrivalDate<=todayStr()){
+    it.arrivalDate=x.arrivalDate;
+  }
   if(st==='family'){
     var fdate=x.familyDate||x.endDate||'';
     if(fdate&&/^\d{4}-\d{2}-\d{2}$/.test(fdate))it.familyDate=fdate;
   }
-  if(st!=='active'&&st!=='family'&&st!=='forother'){
+  if(st!=='active'&&st!=='family'&&st!=='forother'&&st!=='future'){
     var end=x.endDate&&/^\d{4}-\d{2}-\d{2}$/.test(x.endDate)?x.endDate:todayStr();
     it.endDate=end;
   }
@@ -603,10 +649,29 @@ function totals(cat,sub){
   var act=activeItems().filter(inCat);
   var asset=0,daily=0;
   act.forEach(function(i){asset+=Number(i.price)||0;daily+=itemDaily(i);});
+  var futureList=S.items.filter(function(i){return inCat(i)&&i.status==='future';});
+  var futureAmount=futureList.reduce(function(s,i){return s+(Number(i.price)||0);},0);
   var cnt=function(st){return S.items.filter(function(i){return inCat(i)&&i.status===st;}).length;};
-  return {asset:asset,daily:daily,active:act.length,home:cnt('active'),family:cnt('family'),usedup:cnt('usedup'),forother:cnt('forother'),retired:cnt('retired'),sold:cnt('sold'),gifted:cnt('gifted'),total:S.items.filter(inCat).length};
+  return {asset:asset,daily:daily,active:act.length,home:cnt('active'),family:cnt('family'),future:cnt('future'),futureAmount:futureAmount,usedup:cnt('usedup'),forother:cnt('forother'),retired:cnt('retired'),sold:cnt('sold'),gifted:cnt('gifted'),total:S.items.filter(inCat).length};
+}
+function futureInfo(it){
+  var waited=daysDiff(it.buyDate,todayStr());
+  var hasEta=!!(it.etaDate&&isDateStr(it.etaDate));
+  if(!hasEta)return {waited:waited,hasEta:false,pct:0,remaining:0,overdue:0};
+  var totalSpan=daysDiff(it.buyDate,it.etaDate);
+  var remaining=daysDiff(todayStr(),it.etaDate);
+  var overdue=daysDiff(it.etaDate,todayStr());
+  var pct=totalSpan<=0?100:Math.max(0,Math.min(100,Math.round(waited/totalSpan*100)));
+  return {waited:waited,hasEta:true,pct:pct,remaining:remaining,overdue:overdue};
+}
+function arriveItem(id){
+  var it=S.items.find(function(x){return x.id===id;});if(!it)return;
+  if(it.status!=='future'){toast('该物品状态：'+STATUS_LABEL[it.status]);return;}
+  it.status='active';it.arrivalDate=todayStr();delete it.etaDate;it.updatedAt=Date.now();
+  save();renderAll();toast('「'+it.name+'」已到手，从今天开始算日均');
 }
 function targetInfo(it){
+  if(it.status==='future')return null;
   var target=Number(it.targetDaily)||0;
   if(target<=0)return null;
   var base=(it.status==='sold'&&Number(it.soldPrice)>0)?Math.max(0,(Number(it.price)||0)-Number(it.soldPrice)):(Number(it.price)||0);
@@ -672,7 +737,7 @@ function renderHome(){
     if(homeSub!=='all'&&(i.subcategory||'')!==homeSub)return false;
     return true;
   }).length;
-  var tabs=[['all','全部',t.total],['active','在手',t.home],['family','家人使用',t.family],['consumable','消耗品',consCount],['usedup','用完了',t.usedup],['forother','给别人买的',t.forother],['retired','已退役',t.retired],['sold','已卖出',t.sold],['gifted','已送出',t.gifted]];
+  var tabs=[['all','全部',t.total],['active','在手',t.home],['future','期货',t.future],['family','家人使用',t.family],['consumable','消耗品',consCount],['usedup','用完了',t.usedup],['forother','给别人买的',t.forother],['retired','已退役',t.retired],['sold','已卖出',t.sold],['gifted','已送出',t.gifted]];
   $('statusTabs').innerHTML=tabs.map(function(x){return '<button class="s-tab '+(homeStatus===x[0]?'active':'')+'" data-status="'+x[0]+'">'+x[1]+'<span class="cnt">'+x[2]+'</span></button>';}).join('');
   var cats=allCategories();
   if(homeCat!=='all'&&cats.indexOf(homeCat)<0){homeCat='all';homeSub='all';}
@@ -715,7 +780,9 @@ function renderHome(){
     return;
   }
   $('itemsGrid').innerHTML=list.map(function(it){
-    var days=itemDays(it),d=itemDaily(it);
+    var fut=it.status==='future';
+    var days=fut?0:itemDays(it),d=fut?0:itemDaily(it);
+    var fi=fut?futureInfo(it):null;
     var ti=targetInfo(it);
     var goal='';
     if(ti){
@@ -723,7 +790,17 @@ function renderHome(){
     }
     var soldNote=it.status==='sold'&&Number(it.soldPrice)>0?' · 卖价 '+fmtMoney(it.soldPrice,0):'';
     var statusNote='';
-    if(it.status==='family')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.familyDate?it.familyDate+' 起在家人处 · ':'')+'不在手边 · 继续计入日均</div>';
+    if(fut){
+      var etaLine='未填预计到手日';
+      if(fi.hasEta){
+        if(fi.overdue>0)etaLine='预计 '+esc(it.etaDate)+' · 已超 '+fmtInt(fi.overdue)+' 天';
+        else if(fi.remaining===0)etaLine='预计 '+esc(it.etaDate)+' · 今天到期';
+        else etaLine='预计 '+esc(it.etaDate)+' · 还剩 '+fmtInt(fi.remaining)+' 天';
+      }
+      statusNote='<div class="wait-wrap"><div class="wait-bar"><i style="width:'+fi.pct+'%"></i></div><div class="wait-text"><span>已等 '+fmtInt(fi.waited)+' 天</span><span>'+etaLine+'</span></div></div>'+
+        '<div class="future-actions"><button class="stock-use" data-arrive-id="'+it.id+'">✓ 到手了</button></div>';
+    }
+    else if(it.status==='family')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.familyDate?it.familyDate+' 起在家人处 · ':'')+'不在手边 · 继续计入日均</div>';
     else if(it.status==='sold'&&it.endDate)statusNote='<div class="goal-text" style="margin-top:4px">'+it.endDate+' 卖出'+soldNote+'</div>';
     else if(it.status==='gifted')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.endDate?it.endDate+' 送出':'已送出')+'</div>';
     else if(it.status==='retired')statusNote='<div class="goal-text" style="margin-top:4px">'+(it.endDate?it.endDate+' 停用/损坏':'已退役')+'</div>';
@@ -746,8 +823,8 @@ function renderHome(){
       (it.pinned?'<span class="pin-mark">📌</span>':'')+
       '<div class="item-top"><div class="thumb">'+(it.photo?'<img src="'+it.photo+'" alt="">':esc(it.emoji||'📦'))+'</div>'+
       '<div class="item-main"><div class="item-name">'+esc(it.name)+'</div><div class="item-cat">'+esc(catLabel(it))+'</div></div></div>'+
-      '<div class="item-daily">'+fmtMoney(d)+'<small> /天</small></div>'+
-      '<div class="item-foot"><span>已用 '+fmtInt(days)+' 天</span><span class="status-badge '+it.status+'">'+STATUS_LABEL[it.status]+'</span></div>'+
+      '<div class="item-daily">'+(fut?fmtMoney(it.price,0)+'<small> 已付款 · 到手后起算日均</small>':fmtMoney(d)+'<small> /天</small>')+'</div>'+
+      '<div class="item-foot"><span>'+(fut?'付款 '+esc(it.buyDate):'已用 '+fmtInt(days)+' 天')+'</span><span class="status-badge '+it.status+'">'+STATUS_LABEL[it.status]+'</span></div>'+
       statusNote+expireHtml+goal+stockHtml+'</div>';
   }).join('');
 }
@@ -794,6 +871,11 @@ function renderStats(){
   var act=activeItems();
   var sortedAct=act.slice().sort(function(a,b){return itemDaily(b)-itemDaily(a);});
   var top=sortedAct[0];
+  var futureList=S.items.filter(function(i){return i.status==='future';}).sort(function(a,b){
+    if(!!a.etaDate!==!!b.etaDate)return a.etaDate?-1:1;
+    return String(a.etaDate||'9999-99-99').localeCompare(String(b.etaDate||'9999-99-99'));
+  });
+  var futureAmount=futureList.reduce(function(s,i){return s+(Number(i.price)||0);},0);
   var totalBought=S.items.reduce(function(s,i){return s+(Number(i.price)||0);},0);
   var soldBack=S.items.filter(function(i){return i.status==='sold';}).reduce(function(s,i){return s+(Number(i.soldPrice)||0);},0);
   var soldCount=t.sold;
@@ -810,6 +892,7 @@ function renderStats(){
   html+='<div class="stat-grid">'+
     '<div class="stat-box"><div class="k">使用中资产（买入价）</div><div class="v">'+fmtMoney(t.asset)+'</div><div class="s">'+t.active+' 件在用（其中 '+t.family+' 件在家人处）</div></div>'+
     '<div class="stat-box"><div class="k">总日均成本</div><div class="v" style="color:var(--green-dark)">'+fmtMoney(t.daily)+'</div><div class="s">使用中物品每天摊下来</div></div>'+
+    '<div class="stat-box"><div class="k">期货在途</div><div class="v" style="color:#9a6412">'+fmtMoney(futureAmount)+'</div><div class="s">'+futureList.length+' 件已付款待到货 · 不计入资产/日均</div></div>'+
     '<div class="stat-box"><div class="k">日均最贵</div><div class="v">'+(top?fmtMoney(itemDaily(top)):'—')+'</div><div class="s">'+(top?esc(top.name)+' · 已用 '+fmtInt(itemDays(top))+' 天':'暂无')+'</div></div>'+
     '<div class="stat-box"><div class="k">已卖出回血</div><div class="v">'+fmtMoney(soldBack)+'</div><div class="s">'+soldCount+' 件已卖出</div></div>'+
     '<div class="stat-box"><div class="k">历史购入总额</div><div class="v">'+fmtMoney(totalBought)+'</div><div class="s">共 '+t.total+' 件，含退役/卖出/送出</div></div>'+
@@ -819,6 +902,23 @@ function renderStats(){
     '<div class="stat-box"><div class="k">给别人买的</div><div class="v">'+t.forother+' 件</div><div class="s">不是自己使用，不计入资产/总日均</div></div>'+
     '<div class="stat-box"><div class="k">家人使用</div><div class="v">'+t.family+' 件</div><div class="s">不在手边，继续计入资产/总日均</div></div>'+
   '</div>';
+
+  html+='<div class="section-title">期货等待清单 <small>'+futureList.length+' 件 · 合计 '+fmtMoney(futureAmount)+'</small></div><div class="panel">';
+  if(!futureList.length){
+    html+='<div style="font-size:12px;color:var(--sub);line-height:1.6">还没有期货。把物品状态设为「期货（已付款·待到货）」并填付款日和预计到手日，等待期间不计日均、不算在手资产。</div>';
+  }else{
+    futureList.forEach(function(i){
+      var fi=futureInfo(i);
+      var sub='付款 '+esc(i.buyDate)+' · 已等 '+fmtInt(fi.waited)+' 天';
+      if(fi.hasEta){
+        if(fi.overdue>0)sub+=' · 已超预计 '+fmtInt(fi.overdue)+' 天';
+        else if(fi.remaining===0)sub+=' · 今天预计到手';
+        else sub+=' · 还剩 '+fmtInt(fi.remaining)+' 天';
+      }else{sub+=' · 未填预计到手日';}
+      html+='<div class="stats-future-row"><div class="mini-thumb">'+(i.photo?'<img src="'+i.photo+'" alt="">':esc(i.emoji||'🧸'))+'</div><div class="future-main"><div class="future-name">'+esc(i.name)+'</div><div class="future-sub">'+sub+'</div></div><div class="future-val">'+fmtMoney(i.price)+'</div><button class="stock-use" data-arrive-id="'+i.id+'">✓ 到手</button></div>';
+    });
+  }
+  html+='</div>';
 
   var consList=S.items.filter(function(i){return i.consumable&&(i.status==='active'||i.status==='family');}).sort(function(a,b){return stockPct(a)-stockPct(b);});
   var consVal=consList.reduce(function(s,i){return s+stockValue(i);},0);
@@ -952,19 +1052,38 @@ function toggleStockRow(){
 }
 function toggleEndRow(){
   var st=$('iStatus').value;
-  $('rowEnd').classList.toggle('hidden',st==='active'||st==='forother');
+  $('rowEnd').classList.toggle('hidden',st==='active'||st==='forother'||st==='future');
   $('rowSold').classList.toggle('hidden',st!=='sold');
+  $('rowFuture').classList.toggle('hidden',st!=='future');
+  $('rowArrival').classList.toggle('hidden',st!=='active'&&st!=='family');
   $('endLabel').textContent=st==='sold'?'卖出日期':(st==='gifted'?'送出日期':(st==='family'?'交给家人日期（可选）':(st==='usedup'?'用完日期':'停用/损坏日期')));
-  if(st!=='active'&&st!=='family'&&st!=='forother'&&!$('iEndDate').value)$('iEndDate').value=todayStr();
+  if(st!=='active'&&st!=='family'&&st!=='forother'&&st!=='future'&&!$('iEndDate').value)$('iEndDate').value=todayStr();
+  if(st==='future'&&$('iEtaDate').value&&$('iBuyDate').value&&$('iEtaDate').value<$('iBuyDate').value)$('iEtaDate').value='';
 }
 function updateItemLive(){
-  var price=parseFloat($('iPrice').value),buy=$('iBuyDate').value,st=$('iStatus').value,end=$('iEndDate').value,sold=parseFloat($('iSoldPrice').value),target=parseFloat($('iTarget').value);
+  var price=parseFloat($('iPrice').value),buy=$('iBuyDate').value,st=$('iStatus').value,end=$('iEndDate').value,sold=parseFloat($('iSoldPrice').value),target=parseFloat($('iTarget').value),eta=$('iEtaDate').value,arr=$('iArrivalDate').value;
   var hint=$('iLiveHint');
   if(!(price>=0)||!buy){hint.textContent='填好价格和日期后，这里会显示日均成本';return;}
+  if(st==='future'){
+    var waited=daysDiff(buy,todayStr());
+    var text='期货待到货：已等 '+fmtInt(waited)+' 天';
+    if(eta&&isDateStr(eta)){
+      var totalSpan=daysDiff(buy,eta),remaining=daysDiff(todayStr(),eta),overdue=daysDiff(eta,todayStr());
+      if(overdue>0)text+='；预计 '+eta+'，已超 '+fmtInt(overdue)+' 天';
+      else if(remaining===0)text+='；预计 '+eta+'，今天到期';
+      else text+='；预计 '+eta+'，还剩 '+fmtInt(remaining)+' 天';
+      text+='（进度 '+(totalSpan<=0?100:Math.min(100,Math.round(waited/totalSpan*100)))+'%）';
+    }else text+='；还没填预计到手日';
+    text+='。等待期间不计日均、不算在手资产，点「✓ 到手了」后才从到手日开始摊。';
+    hint.textContent=text;return;
+  }
+  var start=(st==='active'||st==='family')&&arr&&isDateStr(arr)&&arr>=buy?arr:buy;
   var endUse=(st==='active'||st==='family')?todayStr():(end||todayStr());
-  var days=daysIncl(buy,endUse);
+  if(start>endUse)start=buy;
+  var days=daysIncl(start,endUse);
   var d=(st==='sold'&&sold>0)?Math.max(0,price-sold)/days:price/days;
   var text='已用 '+fmtInt(days)+' 天 · 日均 '+fmtMoney(d)+'/天';
+  if(start!==buy)text+='（按到手日 '+start+' 起算）';
   if(st==='sold'&&sold>0)text+='（已扣除卖价 '+fmtMoney(sold,0)+'）';
   if(target>0){var base=(st==='sold'&&sold>0)?Math.max(0,price-sold):price;var need=base>0?Math.ceil(base/target):1;var left=need-days;text+='；目标 ¥'+target+'/天：'+(left<=0||d<=target+1e-9?'已达标':'需用 '+fmtInt(need)+' 天，还差 '+fmtInt(left)+' 天');}
   hint.textContent=text;
@@ -994,6 +1113,10 @@ function openItemSheet(id,prefill){
   toggleStockRow();
   $('iEndDate').value=it?(it.status==='family'?(it.familyDate||''):(it.endDate||'')):(p.familyDate||p.endDate||'');
   $('iEndDate').max=todayStr();
+  $('iEtaDate').value=it&&it.etaDate?it.etaDate:(p.etaDate||'');
+  $('iArrivalDate').value=it&&it.arrivalDate?it.arrivalDate:(p.arrivalDate||'');
+  $('iEtaDate').min=$('iBuyDate').value||'';
+  $('iArrivalDate').max=todayStr();
   $('iSoldPrice').value=it&&it.soldPrice?it.soldPrice:(p.soldPrice||'');
   $('iEmoji').value=it?(it.emoji||'📦'):(p.emoji||'📦');
   $('iNote').value=it?(it.note||''):(p.note||'');
@@ -1032,6 +1155,13 @@ function saveItemForm(ev){
   }
   if(cons&&st==='usedup')qtyLeft=0;
   var unit=cons?($('iUnit').value.trim().slice(0,6)||'份'):(old&&old.unit?old.unit:'份');
+  var etaDate=$('iEtaDate').value||'';
+  var arrivalDate=$('iArrivalDate').value||'';
+  if(st==='future'&&etaDate&&etaDate<buy){toast('预计到手日不能早于付款日期');$('iEtaDate').focus();return;}
+  if(arrivalDate){
+    if(arrivalDate>todayStr())arrivalDate=todayStr();
+    if(arrivalDate<buy){toast('到手日期不能早于购买日期');$('iArrivalDate').focus();return;}
+  }
   var obj={
     id:editingId||uid(),name:name,category:cat,subcategory:sub,price:price,buyDate:buy,status:st,
     emoji:$('iEmoji').value.trim()||'📦',photo:pendingPhoto||'',note:$('iNote').value.trim(),
@@ -1041,12 +1171,14 @@ function saveItemForm(ev){
     expireDate:$('iExpireDate').value||'',
     pinned:old?old.pinned:false,createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()
   };
+  if(st==='future'&&etaDate)obj.etaDate=etaDate;
+  if(st!=='future'&&arrivalDate)obj.arrivalDate=arrivalDate;
   if(st==='family'){
     var fdate=$('iEndDate').value||'';
     if(fdate&&fdate>todayStr())fdate=todayStr();
     if(fdate)obj.familyDate=fdate;
   }
-  if(st!=='active'&&st!=='family'&&st!=='forother'){
+  if(st!=='active'&&st!=='family'&&st!=='forother'&&st!=='future'){
     obj.endDate=$('iEndDate').value||todayStr();
     if(obj.endDate>todayStr())obj.endDate=todayStr();
   }
@@ -1187,11 +1319,11 @@ function exportJson(){
   download('日计库-备份-'+todayStr()+'.json',JSON.stringify(S,null,2),'application/json;charset=utf-8');
 }
 function exportCsv(){
-  var head=['id','名称','分类','二级分类','买入价','购买日期','状态','结束日期','卖出价','目标日均','已用天数','日均成本','图标','备注','来源','订单号','消耗品','单位','总数量','剩余数量','家人使用日期','到期日期'];
+  var head=['id','名称','分类','二级分类','买入价','购买日期','状态','结束日期','卖出价','目标日均','已用天数','日均成本','图标','备注','来源','订单号','消耗品','单位','总数量','剩余数量','家人使用日期','到期日期','预计到手日','到手日期'];
   function cell(v){v=v==null?'':String(v);return '"'+v.replace(/"/g,'""')+'"';}
   var lines=[head.map(cell).join(',')];
   S.items.forEach(function(i){
-    lines.push([i.id,i.name,i.category,i.subcategory||'',i.price,i.buyDate,STATUS_LABEL[i.status],i.endDate||'',i.soldPrice||'',i.targetDaily||'',itemDays(i),itemDaily(i).toFixed(2),i.emoji||'',i.note||'',i.source||'',i.orderNo||'',i.consumable?'是':'否',i.unit||'',i.qtyTotal||'',i.qtyLeft,i.familyDate||'',i.expireDate||''].map(cell).join(','));
+    lines.push([i.id,i.name,i.category,i.subcategory||'',i.price,i.buyDate,STATUS_LABEL[i.status],i.endDate||'',i.soldPrice||'',i.targetDaily||'',itemDays(i),itemDaily(i).toFixed(2),i.emoji||'',i.note||'',i.source||'',i.orderNo||'',i.consumable?'是':'否',i.unit||'',i.qtyTotal||'',i.qtyLeft,i.familyDate||'',i.expireDate||'',i.etaDate||'',i.arrivalDate||''].map(cell).join(','));
   });
   download('日计库-'+todayStr()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
 }
@@ -1260,6 +1392,7 @@ function mapOrderItem(o){
   if(stRaw==='家人使用'||stRaw==='在家人处'||stRaw==='给家人'||stRaw==='爸妈使用'||stRaw==='family')st='family';
   if(stRaw==='用完了'||stRaw==='已用完'||stRaw==='usedup'||stRaw==='used_up')st='usedup';
   if(stRaw==='给别人买的'||stRaw==='给别人买'||stRaw==='forother'||stRaw==='for_other')st='forother';
+  if(stRaw==='期货'||stRaw==='待到货'||stRaw==='待到'||stRaw==='future'||stRaw==='preorder')st='future';
   var photoRaw=String(firstKey(o,['photo','图片','主图','图片链接','image','img','pic'])).trim();
   if(photoRaw.indexOf('data:image/')!==0)photoRaw='';
   var qtyTotal=Math.floor(Number(firstKey(o,['qtyTotal','总数量','数量','quantity','qty']))||1);if(!(qtyTotal>0))qtyTotal=1;
@@ -1274,6 +1407,8 @@ function mapOrderItem(o){
     soldPrice:parseMoney(firstKey(o,['soldPrice','卖价','卖出价'])),
     familyDate:String(firstKey(o,['familyDate','家人使用日期','交给家人日期','家人日期'])).trim(),
     expireDate:String(firstKey(o,['expireDate','到期日期','有效期','有效期至','expire','expiry'])).trim(),
+    etaDate:String(firstKey(o,['etaDate','预计到手日','预计到手日期','eta','estimatedDate'])).trim(),
+    arrivalDate:String(firstKey(o,['arrivalDate','到手日期','到手日','arrival'])).trim(),
     consumable:cons,unit:unit,qtyTotal:qtyTotal,qtyLeft:(qtyLeftRaw!==''&&qtyLeftRaw!=null)?qtyLeftRaw:qtyTotal};
   return normalizeItem(item);
 }
@@ -1424,6 +1559,7 @@ function importOrderFile(file){
     if(isJson){
       try{
         var raw=JSON.parse(text);
+        if(raw&&raw.type==='guzi-richang-sync'){importGuziSyncData(raw);return;}
         if(Array.isArray(raw)){importItemsArray(raw,false);return;}
         if(raw&&Array.isArray(raw.items)){importItemsArray(raw.items,false);return;}
         toast('JSON 里没有找到 items 列表');return;
@@ -1439,10 +1575,63 @@ function importOrderFile(file){
   };
   reader.readAsText(file,'utf-8');
 }
+function importGuziSyncData(raw){
+  if(!raw||raw.type!=='guzi-richang-sync'){toast('不是谷子管理器联动文件');return;}
+  var future=Array.isArray(raw.items)?raw.items:[];
+  var arrived=Array.isArray(raw.arrivedItems)?raw.arrivedItems:[];
+  var byNo={};
+  S.items.forEach(function(i){if(i.orderNo&&String(i.orderNo).indexOf('guzi:')===0)byNo[i.orderNo]=i;});
+  var added=0,updated=0,converted=0,skipped=0;
+  future.forEach(function(o){
+    var it=mapOrderItem(o);if(!it)return;
+    if(o.id)it.id=String(o.id);
+    var ex=byNo[it.orderNo];
+    if(ex){
+      if(ex.status==='future'){
+        var changed=false;
+        ['name','price','buyDate','etaDate','category','subcategory'].forEach(function(k){
+          var nv=it[k]==null?'':it[k];
+          if(ex[k]!==nv){ex[k]=nv;changed=true;}
+        });
+        if(changed){ex.updatedAt=Date.now();updated++;}else skipped++;
+      }else{skipped++;}
+      return;
+    }
+    byNo[it.orderNo]=it;S.items.push(it);added++;
+    if(it.category&&S.categories.indexOf(it.category)<0)S.categories.push(it.category);
+  });
+  arrived.forEach(function(o){
+    var it=mapOrderItem(o);if(!it)return;
+    var ex=byNo[it.orderNo];if(!ex){skipped++;return;}
+    if(ex.status==='future'){
+      ex.status='active';
+      ex.arrivalDate=it.arrivalDate||it.buyDate||todayStr();
+      delete ex.etaDate;
+      ex.updatedAt=Date.now();converted++;
+    }else skipped++;
+  });
+  save();renderAll();
+  var msg=['新增期货 '+added+' 件','更新 '+updated+' 件'];
+  if(converted)msg.push('到货转正 '+converted+' 件');
+  if(skipped)msg.push('跳过 '+skipped+' 件');
+  toast('谷子联动完成：'+msg.join('，'));
+}
+function importGuziSyncFile(file){
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var raw=JSON.parse(String(e.target.result||'').replace(/^\ufeff/,''));
+      importGuziSyncData(raw);
+    }catch(err){toast('读取失败：不是有效的谷子联动 JSON');}
+  };
+  reader.readAsText(file,'utf-8');
+}
 function downloadCsvTemplate(){
   var rows=[
-    ['名称','价格','购买日期','一级分类','二级分类','备注','来源','订单号'],
-    ['示例：MacBook Pro','22000','2021-12-28','电子产品','电脑办公','示例行，可删除','京东','ORDER123']
+    ['名称','价格','购买日期','一级分类','二级分类','备注','来源','订单号','状态','预计到手日','到手日期'],
+    ['示例：MacBook Pro','22000','2021-12-28','电子产品','电脑办公','示例行，可删除','京东','ORDER123','','',''],
+    ['示例：预售手办','399','2026-12-01','兴趣收藏','手办模型','期货示例：预计 2027-06-19 到手','淘宝','ORDER456','期货','2027-06-19','']
   ];
   function cell(v){return '"'+String(v).replace(/"/g,'""')+'"';}
   download('日计库-导入模板.csv','\ufeff'+rows.map(function(r){return r.map(cell).join(',');}).join('\r\n'),'text/csv;charset=utf-8');
@@ -1477,12 +1666,16 @@ function bindEvents(){
   $('searchInput').addEventListener('input',function(e){searchText=e.target.value.trim().toLowerCase();renderHome();});
   $('sortSelect').addEventListener('change',function(e){homeSort=e.target.value;renderHome();});
   $('itemsGrid').addEventListener('click',function(e){
+    var arrive=e.target.closest('[data-arrive-id]');
+    if(arrive){e.stopPropagation();arriveItem(arrive.dataset.arriveId);return;}
     var use=e.target.closest('[data-use-unit]');
     if(use){e.stopPropagation();useOneItem(use.dataset.useUnit);return;}
     var card=e.target.closest('[data-edit-id]');
     if(card){openItemSheet(card.dataset.editId);}
   });
   $('statsBody').addEventListener('click',function(e){
+    var arrive=e.target.closest('[data-arrive-id]');
+    if(arrive){arriveItem(arrive.dataset.arriveId);return;}
     var use=e.target.closest('[data-use-unit]');
     if(use){useOneItem(use.dataset.useUnit);}
   });
@@ -1517,7 +1710,13 @@ function bindEvents(){
     }
     toggleStockRow();
   });
-  ['iPrice','iBuyDate','iEndDate','iSoldPrice','iTarget'].forEach(function(id){$(id).addEventListener('input',updateItemLive);$(id).addEventListener('change',updateItemLive);});
+  ['iPrice','iBuyDate','iEndDate','iSoldPrice','iTarget','iEtaDate','iArrivalDate'].forEach(function(id){$(id).addEventListener('input',updateItemLive);$(id).addEventListener('change',updateItemLive);});
+  $('itemForm').addEventListener('click',function(e){
+    var b=e.target.closest('[data-eta-add]');if(!b)return;
+    var buy=$('iBuyDate').value||todayStr();
+    $('iEtaDate').value=dateAddStr(buy,Number(b.dataset.etaAdd)||200);
+    updateItemLive();
+  });
   $('itemForm').addEventListener('submit',saveItemForm);
   $('btnDeleteItem').addEventListener('click',function(){
     if(!editingId)return;
@@ -1563,6 +1762,8 @@ function bindEvents(){
     toast('已清理 '+removed+' 件重复物品，现在共 '+S.items.length+' 件');
   });
   $('btnImportOrder').addEventListener('click',function(){$('fileOrder').click();});
+  $('btnImportGuzi').addEventListener('click',function(){$('fileGuzi').click();});
+  $('fileGuzi').addEventListener('change',function(e){importGuziSyncFile(e.target.files&&e.target.files[0]);e.target.value='';});
   $('btnDownloadHelper').addEventListener('click',function(){
     var el=$('tbHelperSource');
     var src=el?el.textContent.trim():'';
