@@ -534,12 +534,24 @@
   // 兼容旧调用名
   function pushProgressNow() { return flushPendingProgress(); }
 
+  function cleanToken(s) {
+    // 去掉换行、空格、全角空格、零宽字符（从记事本/聊天窗口复制长令牌时常带进来）
+    return String(s == null ? '' : s).replace(/[\s\u200b-\u200d\ufeff]+/g, '');
+  }
+  function tokenFormatHint(t) {
+    if (/^github_pat_[A-Za-z0-9_]{60,}$/.test(t)) return '';
+    if (/^ghp_[A-Za-z0-9]{30,}$/.test(t)) return '';
+    if (!/^(github_pat_|ghp_)/.test(t)) return '令牌应以 github_pat_ 开头（或旧版 ghp_ 开头），看起来复制错了内容';
+    return '令牌不完整（当前只有 ' + t.length + ' 个字符；完整 fine-grained 令牌通常是 93 位左右），请重新完整复制';
+  }
   async function checkConnection() {
     const box = $('#connStatus');
     const input = $('#tokenInput');
     let token = state.token;
-    if (input && input.value.trim()) token = input.value.trim();
+    if (input && input.value) token = cleanToken(input.value);
     if (!token) { if (box) box.textContent = '还没有填写令牌。'; return; }
+    const fmt = tokenFormatHint(token);
+    if (fmt) { if (box) box.textContent = '连接失败：' + fmt; return; }
     if (box) box.textContent = '正在检查连接…';
     try {
       const headers = {
@@ -1103,8 +1115,10 @@
         break;
       case 'save-token': {
         const inp = $('#tokenInput');
-        const val = inp ? inp.value.trim() : '';
+        const val = cleanToken(inp ? inp.value : '');
         if (!val) { toast('先粘贴 GitHub 令牌'); break; }
+        const fmt = tokenFormatHint(val);
+        if (fmt) { toast(fmt, 3600); break; }
         state.token = val;
         localStorage.setItem('bm_ipad_token', val);
         if (inp) { inp.value = ''; inp.placeholder = '已保存（不显示）；粘贴新令牌可替换'; }
