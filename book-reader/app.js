@@ -854,6 +854,12 @@
     const old = state.progress[key] || {};
     const pct = R.restoring ? clamp(Number(R.percent) || 0, 0, 1) : currentPercent();
     R.percent = pct;
+    // 打开书时恢复到的位置和本机记录一样：不刷新时间戳，避免离线只翻开没读就覆盖电脑端更新的进度
+    if (opts.initial && old && old.spine === R.idx && Math.abs(Number(old.yview || 0) - round4(pct)) < 0.002
+        && !!old.finished === !!(old.finished || opts.finished)) {
+      setReaderSync(pendingStatusText());
+      return;
+    }
     const entry = {
       spine: R.idx,
       yview: round4(pct),
